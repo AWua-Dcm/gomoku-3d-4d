@@ -335,7 +335,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.12.02
 
-- 🔧 **v4.2.3 Fixed several issues**
+- 🔧 **v4.2.3** Fixed several issues
 
 ### 2026.11.11
 
