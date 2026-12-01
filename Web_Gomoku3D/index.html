@@ -142,9 +142,8 @@ html.app-loading body { visibility: hidden; }
     font-size: 14px; user-select: none;
   }
   /* 衬线/楷体只用在标题和铭牌上。正文保持无衬线 —— 小字号下楷体在屏幕上很难读。 */
-  .serif {
-    font-family: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif;
-  }
+  :root { --zh-serif: "KaiTi", "STKaiti", "Kaiti SC", "Songti SC", "SimSun", serif; }
+  .serif { font-family: var(--zh-serif); }
   /* 高度写两遍不是笔误：100vh 在手机浏览器上指的是【地址栏收起时】的视口高度，
      而本页 overflow:hidden、根本不会滚动，地址栏永远不会收起 —— 于是底部那一条
      （竖屏下正好是按钮排）被地址栏压住。100dvh 是当前真实可见高度。
@@ -659,7 +658,7 @@ html.app-loading body { visibility: hidden; }
     width: 46px; height: 46px; flex: 0 0 auto; border-radius: 4px;
     background: var(--danger); color: #f7f2e8;
     display: flex; align-items: center; justify-content: center;
-    font-size: 27px; line-height: 1; padding-bottom: 3px;
+    font-family: var(--zh-serif); font-size: 27px; line-height: 1; padding-bottom: 3px;
     box-shadow:
       inset 0 0 0 1px rgba(247,242,232,.55),
       0 0 10px rgba(156,52,40,.42),
@@ -1078,9 +1077,7 @@ html.app-loading body { visibility: hidden; }
     position: fixed; top: 14px; right: 14px; z-index: 60;
     display: flex; align-items: center; gap: 8px;
   }
-  /* #historyBtn（对局记录）和「具体规则」同一套砖头样式。
-     新键都排在语言键右边：#langList 的 left:0 锚的是"第一个孩子"（语言键）——
-     新键插到最前，语言列表就会对着它展开，而那个错位只有肉眼能看见。 */
+  /* #historyBtn（对局记录）和「具体规则」同一套砖头样式。 */
   #rulesBtn, #historyBtn {
     font-size: 13px; padding: 7px 13px;
     background: var(--panel-hi); color: var(--text);
@@ -1121,38 +1118,49 @@ html.app-loading body { visibility: hidden; }
      （桌面 28px / 紧凑 26px），改前改后按钮一个像素都不动。
      剩下三个单字/双字的（日 / 한 / РУ）等哪天一起改 —— 一次只动一处，
      不然"状态行被挤成两行"到底是谁干的就说不清了。 */
-  #langBtn { font-size: 13px; padding: 7px 11px; width: 52px; }
-
-  /* 更多菜单沿用联机版尺寸、颜色与阴影，桌面和手机均使用同一入口。 */
-  #compactNav { display: block; position: relative; flex: 0 0 auto; }
-  #compactNav > summary { list-style: none; cursor: pointer; font-size: 12px; padding: 8px 10px; min-height: 36px; box-sizing: border-box; border: 1px solid var(--border); border-radius: 5px; background: var(--panel); color: var(--text); }
+  #langBtn { width: 52px; }
+  #langBtn, #compactNav > summary {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 36px; padding: 4px 8px;
+    font: inherit; font-size: 13px; line-height: 1.35;
+    white-space: nowrap; cursor: pointer;
+    background: var(--panel); color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; box-shadow: none;
+  }
+  #compactNav { position: static; }
+  #compactNav { display: block; flex: 0 0 auto; }
+  #introReopen { display: none; }
+  #compactNav > summary { list-style: none; }
   #compactNav > summary::-webkit-details-marker { display: none; }
-  #compactNav > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  #compactNavItems { position: absolute; right: 0; top: calc(100% + 8px); min-width: 168px; max-width: calc(100vw - 32px); max-height: calc(55dvh - 60px); overflow-y: auto; padding: 8px; border-radius: 8px; background: var(--panel); box-shadow: 0 10px 30px rgba(60,44,22,.25); }
-  #compactNavItems button { display: block; width: 100%; min-height: 42px; margin: 0; border: 0; border-radius: 0; box-shadow: none; background: transparent; text-align: left; padding: 10px 12px; }
-  #compactNavItems button:hover { background: var(--panel-hi); }
-  #compactNavItems button[hidden], #introReopen { display: none; }
+  :is(#langBtn, #compactNav > summary):hover { background: var(--cell); }
+  :is(#langBtn, #compactNav > summary):focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 3px;
+  }
 
-  /* 语言列表。锚在 #langBtn 上（#topRight 是 fixed，所以绝对定位以它为参照），
-     往下展开；left:0 对齐按钮的左边缘 —— 按钮是 #topRight 的第一个孩子。
-     【为什么不塞进 #topRight 的流里】那是个 flex 行，塞进去会把「具体规则」挤走。
-     当前那种用 .sel 高亮：和界面上其它互斥选中（幽灵层/切片、只看黑/白）同一套视觉，
-     不为它单独发明一个"打勾"。 */
-  #langList {
-    position: absolute; top: calc(100% + 6px); left: 0; z-index: 61;
-    display: flex; flex-direction: column; gap: 2px; padding: 5px;
-    min-width: 124px;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+  /* 两个下拉菜单与工具栏右缘对齐，窄屏上也能完整展开。 */
+  #langList, #compactNavItems {
+    position: absolute; top: calc(100% + 6px); left: auto; right: 0; z-index: 61;
+    display: grid; gap: 2px; padding: 5px;
+    box-sizing: border-box; width: min(168px, calc(100vw - 32px));
+    max-height: calc(55vh - 60px); max-height: calc(55dvh - 60px);
+    overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 8px;
     box-shadow: 0 10px 28px rgba(60,44,22,.24);
   }
-  #langList.off { display: none; }
-  #langList button {
-    display: block; width: 100%; text-align: left;
-    padding: 5px 9px; font-size: 13px; font-weight: 400;
-    background: transparent; border: 0; border-radius: 4px; color: var(--text);
+  #langList.off, #compactNav:not([open]) #compactNavItems, #compactNavItems button[hidden] { display: none; }
+  :is(#langList, #compactNavItems) button {
+    display: block; width: 100%; min-height: 44px; margin: 0; padding: 6px 9px;
+    font: inherit; font-size: 13px; line-height: 1.35; text-align: left;
+    overflow-wrap: anywhere;
+    background: transparent; color: var(--text);
+    border: 0; border-radius: 4px; box-shadow: none;
   }
-  #langList button:hover { background: var(--cell); }
+  :is(#langList, #compactNavItems) button:hover { background: var(--cell); }
+  :is(#langList, #compactNavItems) button:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: -2px;
+  }
   #langList button.sel { background: var(--accent); color: #fdfaf2; font-weight: 600; }
+  #langList button.sel:focus-visible { outline-color: currentColor; }
   /* 对局时把状态行的右边留出来 —— 不然按钮会压在"黑棋落子（第 N 手）"上面。
      状态文字是左对齐的，右边本来就是空的，留白不影响观感。
      这个 104px 只是【JS 跑起来之前】的兜底值；真实值由 layoutTopRight() 实测写入。 */
@@ -1613,8 +1621,8 @@ html.app-loading body { visibility: hidden; }
     /* 【width 而不是 min-width】：上面那条按 id 写了 width: 52px，
        光收 min-width 是收不下来的（width 更硬），而多这 6px 就足够把中文状态行
        从一行挤成两行（实测 34px → 58px，棋盘跟着往下掉）。46px 是改动前那个值。 */
-    #compactNavItems button { font-size: 12.5px; }
-    #langBtn { min-height: 36px; font-size: 12.5px; padding: 5px 9px; width: 46px; }
+    #langBtn { width: 46px; }
+    #langBtn, #compactNav > summary { font-size: 12.5px; }
   }
 
   /* ---------- 再窄一档：320px 那类老小屏 ----------
@@ -1778,6 +1786,19 @@ html.app-loading body { visibility: hidden; }
      是可以的，所以栈里留了它 —— 子集缺字时（比如以后名字改了）还能接上。 */
   html.lang-zh #setup h1 {
     font-family: "BrushSub", "STXingkai", "华文行楷", "KaiTi", "SimSun", serif;
+  }
+
+  @font-face {
+    font-family: "Gomoku Lettering";
+    /* GOMOKU LETTERING */
+    src: url(data:font/woff2;base64,d09GMgABAAAAAAiUAAoAAAAADtAAAAhIAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAAgWgKkwiPKAE2AiQDZAs0AAQgBYIsB4IUGw0MEdWsTiF+HsbGyscymcSjarptG3NnaXe3SDL+VRT7e536vq2QFGBQGEr8vp4TDdZVBQJ7tQq4E4LTq+CuG048dSIePm9vfwUaaxRCAuMk764A43EE3e7/9U11z5LhhdVVql4y64TvwtKKDDJJ3rN5ZShsgM5AZ0cOXIDkTL8ChCqRwvClFAIqfDGFmvvcz////Urve1OtX6fIhscw8v439WYomzZSt73ieApEBGgCrZfRAi77rO2TtgZWoaTRr4uPBm7XC7YDQkAAsrsYE4B0AwwdNTzZXfR/IOiWgK8ALBeIC905JgJjrEkAE2WX5xEg1ijQYSbMh4WwGFYKCUKt0CZ0CF1Cv3xaviTb8kf5i/znRuxO5JPC4cn/kyCHTf8Zyxv8P5A7c1tuzg3/b3vrjfeepweHgp3BqmBlMHnEgj6p9VfNE2AAUI2EUAgHlgakDoqVrts6Yb5MSDFwDSJjfUJQoXBTtw+vXhYbXVeUnSglhmQk5hRm5URFhYZmpkeHR6dD08RYITxLEkK9WqtH22jS1cG0LG45zjjyU74GBiCats0OOMRHPbXy9tl+Su5TkhFnfhiKTy3wmab4CMB/JxWsXPQhSOwJI2eUgbhvQDa+G/WU+uBK2VFsHA2jYtMLFniQRqXb+emyFCi3lZjtGMLjymFUy00VT0JTsgjTiNkFaropLsvF8ACJxLujx5IMxyHHtkfaQdsOOiMs9JnDDc8UXS/i1oHv+5JF1aYSIOZIBs62xUDHxI04svlp3nnJ8YKBHh9CVEEyVJUsPkrRTDWluS7sYhMNjlJFz4q7Xfr4JYaeodS3wW3Wze83bAvrS7uKYFQi+XlQT+KDmebYN6Wvphx3HFIv2s+yZFRsYqvTbw1cMs2OtUqSsUH7iAE86ASfOs3OvoYBpLTJddQ6pkfVktq2QH/OJ9kKf82nZd28nBA74Dgft6hbQZOY3q9oJB6hzeeIvcQ1mKJz0rtS3ocJTGVj51js4YvrlS59UVOhVSgqCwJqQEs3cYpDu9BUTX/dO85W+OLC88+D7Thok2vXk6Kxq25i9gnRzeD7TTTLold2kQf0kP5nI7VO01HzYKcORG1enLAYF8i9Oi6YzAmriCRsJUb9CqoTvZ6qxWo1okbVg2EhHFaxnvpOvA51tGUtbN+b1Re6umNIq18/SphUY6zQ9YQR0SulxUXXeoBXaxw2jgPaQHFUJwzmjA+2hP0DuibMDLPzmW32qXWEz0XDRjksKgv1WKdX+NtmewqtFcu1qldnhPO6232cl2RNrSga1OEpUn2T6muL5BZnISIXNWA3/jrAQH2syhS+FkwOgIDkRln9XNfEj2zyqdSIv6bGu+qid/srxHTgYBjY0EGAboDI1nMR2akOlMR3n6JW9RQFfZm++p6sPqaZbsPkUcFtMk2Aesp/RghyyW0yhF/KIYDfh3OdJugmiM03iCrwbtK8WVc6VQG74QbjgQDo2LuZKwv5Dxh4I/lTsJ6K+aGSRVZuLbR3F5R/YALXscNtMLOAC5kDmIFBDXze+wpHX/3aj49b2FDArOXWrpr8FRXapPaZeRWrQV99jwsBPRDTyOrwZBxFd97MZQ3hRVWhVWFtYvvUPC0KevSe4JoBPX5727jSkfLGXMoAkRZYCIy8qQmg0zdGQSNfbeOgRE9Bsgz2AyJdDe8GS5iBelNlAAweGZFT+5vBEjilWrttA9A3TGkSol7DG0Ao9rVu85sq08mmiEYWSR1djWxNCm47Rb+h4Xv7t0KUyhRBp5Sw/dO2KwaJf+GwfVGfVl9KWCKelOldyiEpEuIGYQwoGvVsNk+NeSljqnw5OL72wvoK37zufGFduWtd2nIrGztnZrBiDTe+U4LorVBGi4ETsZKs+jr/0JnBfPtHWTPTRPqsmkaU+xHzGYbE99jE/E+c0BV8adkouLT1nMLihHPCIU7Yu4QxBZkrNmMYtibBvdvXAMa2mMANl+IpV5OtACJchpcQVkdg9SMwifgeo3EHPpdUgEUSCjG8TLMNY7kJAUtcsV9dhC15lIv1OoWZDf68GEHRZqw7sBLzQoSwbJK7RMeuR5E6jJQtvGy+kiTMhhuQawCP3CHGo0f7z1TLG43FW8WbA4XtGdyJxpecI5wrHIjCHJgxBX26eTqsY5WGldUuFS3pPV5sy3UX2hVG2DS88Er98GDOyMqAVtW4yiO6D4C+ZHpebXoMGgIvl6Jz77rGfw1aGURy6QH7xsWxlv66xo7Ep9EIBjOC9TqFmZfwQhPwuWVo9V5FONIJCBtJRv7EwEbhwYTFgJy7p4Py9U34eplOftsPSxSmgzItjt7fTA77X8Zkpz+KQS8D0O+BpQ6DXoeTXw8mzF2YqbAlV72XwmzyqPZ5wIcz+gf+zrBYvkMAPsTfRezBYqbXdSm/IOCWEuh/0cHTAX4vgSSUSit/we4LGhFOJNdalBmzB2I3ZZb/8QcVWYAPAavFdDHqZR5Sm1CgliIVXawyTvD4T8Sp6PwGyhTts/Yu2JyGskzjQjnR8tUzMQN8otUl3QCrm51jquDWCtXfOAeTNEFuqBy0puhnstVC1TLVinulybShpMvoap//99RzrZ3NH4M5oqU61DXRWQbTbqhEF2OyXbv5hqrUaF7u6oZ3a9WpWa2IzeatdZilO8ClXuMykdN1tHwWKegt0yAWkkWySqlSmpQuZUgg9ZJ6S32kvlI/qb80QLJJz0lYsksDpeclh/SCJKfP72x1Oj1+VufTZMXSoNbv1fmozCtx6zwunTskLYp6TNRVdTuDHtAyqi0q1jKvVgupi31CyEc9QrCoKFsodnqd1SBzhhadcDMA) format('woff2');
+    font-weight: 400 600;
+    font-display: block;
+  }
+  html:is(.lang-en,.lang-ja,.lang-ko,.lang-ru,.lang-fr) #setup h1 {
+    font-family: "Gomoku Lettering";
+    font-weight: 400;
+    letter-spacing: 0;
   }
 
   /* ---------- 3. 主标题：代码生成的墨韵 ----------
@@ -2183,12 +2204,35 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
 #introScreen .intro-brand svg { width: 29px; height: 34px; color: var(--intro-blue); }
 .intro-wordmark { display: block; margin-top: 3px; font-size: 9px; letter-spacing: .19em; color: var(--intro-muted); }
 .intro-topnav { display: flex; gap: 28px; align-items: center; }
+#introLangPicker { position: relative; flex: none; }
+#introLang { list-style: none; cursor: pointer; white-space: nowrap; }
+#introLang::-webkit-details-marker { display: none; }
+#introLang:focus-visible { outline: 2px solid var(--intro-blue); outline-offset: 3px; }
+.intro-header { position: relative; z-index: 5; }
+#introLangOptions {
+  position: absolute; top: 100%; right: 0; width: 150px;
+  display: grid; gap: 2px; padding: 5px;
+  background: var(--intro-paper); border: 1px solid var(--intro-rule); border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(60,44,22,.22);
+}
+#introLangPicker:not([open]) #introLangOptions { display: none; }
+#introScreen #introLangOptions button {
+  padding: 6px 10px; min-height: 44px; background: transparent; color: var(--intro-ink);
+  border: 0; border-radius: 4px; font-size: 13px; text-align: left;
+}
+#introScreen #introLangOptions button:hover { background: #e8e0d1; }
+#introScreen #introLangOptions button[aria-pressed="true"] { background: var(--intro-blue); color: #fdfaf2; }
+#introScreen #introLangOptions button:focus-visible { outline-offset: -2px; }
 #introScreen .intro-text-button { border: 0; background: transparent; color: var(--intro-ink); display: inline-flex; align-items: center; justify-content: center; gap: 12px; padding: 12px 0; border-radius: 0; font-size: 13px; min-height: 44px; transition: color .18s ease-out, transform .18s ease-out; }
 #introScreen .intro-text-button:hover { color: var(--intro-blue); transform: translateY(-1px); }
 #introScreen .intro-text-button:active { transform: translateY(1px); }
 .intro-body { display: grid; grid-template-columns: minmax(280px,.84fr) minmax(0,1.45fr); gap: 10px; min-height: 0; align-items: center; }
-.intro-copy { padding: 20px 0 26px; position: relative; z-index: 2; }
+.intro-copy { padding: 20px 0 26px; position: relative; z-index: 2; container-type: inline-size; }
 #introTitle { font-family: "BrushSub", "STXingkai", "KaiTi", serif; font-size: clamp(62px,6.9vw,104px); font-weight: 400; line-height: 1.2; letter-spacing: -.035em; margin: 0 0 30px; white-space: nowrap; color: var(--intro-ink); }
+#introScreen:not(:lang(zh)) #introTitle {
+  font-family: "Gomoku Lettering"; font-size: min(clamp(46px,6vw,92px), 20.6cqw);
+  letter-spacing: 0; filter: url(#inkTitle);
+}
 .intro-chapter-copy { min-height: 176px; }
 #introChapterTitle { font-family: "KaiTi", "STKaiti", "Songti SC", serif; font-size: clamp(27px,2.65vw,39px); font-weight: 400; line-height: 1.48; letter-spacing: .03em; margin: 0 0 18px; text-wrap: balance; }
 #introChapterText { font-size: 14px; line-height: 1.95; margin: 0; color: var(--intro-muted); max-width: 31ch; }
@@ -2505,11 +2549,21 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   <header class="intro-header">
     <a class="intro-brand" href="#" aria-label="五子魔方，重新查看介绍" id="introHome">
       <svg viewBox="0 0 32 36" aria-hidden="true"><path d="M16 2 30 10v16l-14 8L2 26V10Z M2 10l14 8 14-8M16 18v16M9 6l14 8v16M23 6 9 14v16M2 18l14 8 14-8"/></svg>
-      <span>五子魔方<span class="intro-wordmark">GOMOKUBE</span></span>
+      <span><span id="introBrandName">五子魔方</span><span class="intro-wordmark">GOMOKUBE</span></span>
     </a>
     <nav class="intro-section-nav" aria-label="介绍章节"><button type="button" data-scroll="introHeroRun" data-j="nav0">入局</button><button type="button" data-scroll="intro2D" data-j="nav2">二维</button><button type="button" data-scroll="intro3D" data-j="nav3">三维</button><button type="button" data-scroll="intro4D" data-j="nav4">四维</button></nav>
     <nav class="intro-topnav" aria-label="介绍操作">
-      <button id="introLang" type="button" class="intro-text-button">EN</button>
+      <details id="introLangPicker">
+        <summary id="introLang" class="intro-text-button" aria-controls="introLangOptions">中文</summary>
+        <div id="introLangOptions">
+          <button type="button" lang="zh-CN" data-intro-lang="zh">中文</button>
+          <button type="button" lang="en" data-intro-lang="en">English</button>
+          <button type="button" lang="ja" data-intro-lang="ja">日本語</button>
+          <button type="button" lang="ko" data-intro-lang="ko">한국어</button>
+          <button type="button" lang="ru" data-intro-lang="ru">Русский</button>
+          <button type="button" lang="fr" data-intro-lang="fr">Français</button>
+        </div>
+      </details>
       <button id="introTopEnter" type="button" class="intro-text-button"><span data-intro="enter">进入游戏</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button>
     </nav>
   </header>
@@ -2664,7 +2718,17 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     fr: {enter:'Entrer dans le jeu',back:'Retour aux réglages',play:'Démo automatique',pause:'Mettre en pause',again:'Revoir la démo',skip:'Ignorer cette introduction à la prochaine visite',flat:'Plan',turn:'Perspective',unfold:'Déployer',line:'Relier',demo:'Position illustrative',progress:'Progression',gesture:'Défilez pour déployer',touch:'Glissez vers le haut',reverse:'Inversez pour replier',reopen:'Introduction',loading:'Préparation du plateau…',slow:'La préparation prend du temps. Patientez ou réessayez.',retry:'Recharger',failure:'Le jeu ne peut pas démarrer. Rechargez la page.',stages:['15 × 15 · Un plateau familier','15 × 15 · La profondeur','15 couches · Dans l’espace','Cinq pierres · Une ligne'],titles:['Un plateau familier.<br>Un nouvel horizon.','Changez d’angle.<br>Découvrez la profondeur.','Couche après couche,<br>l’espace se déploie.','Cinq pierres alignées.<br>Au-delà du plan.'],desc:['Partez du jeu que vous connaissez.<br>Jouez votre prochain coup dans l’espace.','Les pierres prennent du volume.<br>Le plateau révèle sa profondeur.','Regardez au-delà d’un seul plan.<br>Chaque couche ouvre des possibilités.','Les autres pierres s’effacent.<br>Une ligne traverse l’espace.']},
     ru: {enter:'Войти в игру',back:'К настройкам',play:'Автопоказ',pause:'Пауза',again:'Повторить',skip:'Пропускать вступление при следующем входе',flat:'Плоскость',turn:'Ракурс',unfold:'Объём',line:'Линия',demo:'Демонстрация',progress:'Ход раскрытия',gesture:'Прокрутите для раскрытия',touch:'Проведите вверх',reverse:'Обратный жест свернёт доску',reopen:'Об игре',loading:'Подготовка доски…',slow:'Подготовка затянулась. Можно подождать или повторить.',retry:'Перезагрузить',failure:'Не удалось запустить игру. Перезагрузите страницу.',stages:['15 × 15 · Знакомая доска','15 × 15 · Глубина','15 слоёв · Пространство','Пять камней · Одна линия'],titles:['Знакомая доска.<br>Новый горизонт.','Новый ракурс.<br>Новая глубина.','Слой за слоем<br>раскрывается объём.','Пять камней в ряд.<br>За пределами плоскости.'],desc:['Начните со знакомой игры.<br>Сделайте следующий ход в пространстве.','Камни обретают объём.<br>Доска показывает глубину.','Посмотрите за пределы плоскости.<br>В каждом слое есть возможности.','Остальные камни бледнеют.<br>Линия проходит сквозь пространство.']}
   };
-  let lang='zh', manualLang=false, game=null, ink=null, active=false, ready=false, failed=false;
+  const languageNames = {
+    zh:['中文','五子魔方','切换语言','重新查看介绍','返回介绍','介绍章节','介绍操作','从平面展开为空间','棋盘视角','演示阶段','二维附加玩法','三维玩法','时间节奏'],
+    en:['EN','Gomokube','Change language','Restart introduction','Back to introduction','Introduction sections','Introduction controls','From plane to space','Board views','Demo steps','2D variants','3D variants','Time controls'],
+    ja:['日','ゴモキューブ','言語を変更','紹介を最初から見る','紹介に戻る','紹介の章','紹介の操作','平面から空間へ','盤面の視点','デモの段階','二次元の追加ルール','三次元のルール','時間の操作'],
+    ko:['한','오목큐브','언어 변경','소개 처음부터 보기','소개로 돌아가기','소개 목차','소개 조작','평면에서 공간으로','판의 시점','시연 단계','2차원 추가 규칙','3차원 규칙','시간 조작'],
+    ru:['RU','Гомокуб','Сменить язык','Начать вступление сначала','К вступлению','Разделы вступления','Управление вступлением','От плоскости к пространству','Ракурсы доски','Этапы показа','Правила 2D','Правила 3D','Темп времени'],
+    fr:['FR','Gomocube','Changer la langue','Revoir l’introduction','Retour à l’introduction','Chapitres de l’introduction','Commandes de l’introduction','Du plan à l’espace','Vues du plateau','Étapes de la démo','Variantes 2D','Variantes 3D','Commandes temporelles']
+  };
+  const savedLanguage = store.get('gomoku.lang');
+  let lang=Object.hasOwn(text,savedLanguage)?savedLanguage:'zh';
+  let manualLang=false, game=null, ink=null, active=false, ready=false, failed=false;
   let p=0, target=0, frame=0, lastTime=0, auto=false, exiting=false, chapter=-1;
   let width=0,height=0,dpr=1, introAnimation=null, transition=null, slowTimer=0;
   let gestureUsed=false, pointer=null, rewatch=false, gamePaused=false;
@@ -2696,8 +2760,8 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     }
     $('introPresets').querySelector('summary').setAttribute('aria-label',vt().orbit);
     for(const b of root.querySelectorAll('[data-intro-view]'))b.textContent=vt()[b.dataset.introView];
-    if(visible)$('introGestureText').textContent=orbitMode?vt().hint:vt().drag;
-    else $('introGestureText').textContent=lang==='zh'?'向下滚动，展开棋局':'Scroll down to unfold the board';
+    $('introGestureText').textContent=visible?(orbitMode?vt().hint:vt().drag)
+      :gestureUsed?tr().reverse:('ontouchstart' in window?tr().touch:tr().gesture);
   }
   function resetView(){yawOffset=0;pitchOffset=0;zoom=1;pointer=null;cv.classList.remove('is-dragging');wake();}
   function setZoom(value){auto=false;zoom=Math.max(.65,Math.min(1.55,value));syncPlay();wake();}
@@ -2715,16 +2779,33 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   }
   function syncText() {
     const t=tr();
+    const [short,title,change,restart,loadingBack,...labels]=languageNames[lang];
     root.lang={zh:'zh-CN',en:'en',fr:'fr',ru:'ru',ja:'ja',ko:'ko'}[lang];
     for (const el of root.querySelectorAll('[data-intro]')) el.textContent=el.dataset.intro==='enter'&&rewatch?t.back:t[el.dataset.intro]||'';
-    $('introLang').textContent=lang==='zh'?'EN':'中文';
+    $('introTitle').textContent=title;
+    $('introBrandName').textContent=title;
+    $('introHome').setAttribute('aria-label',title+' · '+restart);
+    $('introLang').textContent=short;
+    $('introLang').setAttribute('aria-label',change+' · '+short);
+    $('introLangOptions').setAttribute('aria-label',change);
+    for(const button of root.querySelectorAll('[data-intro-lang]')){
+      button.setAttribute('aria-pressed',String(button.dataset.introLang===lang));
+    }
+    const labelled=['.intro-section-nav','.intro-topnav','#introHeroRun','#introViewTools','.intro-chapters',
+      '#intro2D .journey-tabs','#intro3D .journey-feature-choices','#intro4D .journey-tabs'];
+    labelled.forEach((selector,index)=>root.querySelector(selector)?.setAttribute('aria-label',labels[index]));
     $('introReopen').textContent=t.reopen;
-    $('introLoadingBack').textContent={zh:'返回介绍',en:'Back to introduction',ja:'紹介に戻る',ko:'소개로 돌아가기',fr:'Retour à l’introduction',ru:'К вступлению'}[lang];
+    $('introLoadingBack').textContent=loadingBack;
     $('introProgressLabel').textContent=t.progress;
     $('introCanvas').setAttribute('aria-label',t.gesture+' · 15 × 15 × 15');
     range.setAttribute('aria-label',t.progress);
-    $('introGestureText').textContent=gestureUsed?t.reverse:('ontouchstart' in window?t.touch:t.gesture);
     chapter=-1; syncProgress(); syncPlay();syncViewTools();root.dispatchEvent(new Event('introlanguage'));
+  }
+  function setLanguage(next) {
+    if (!Object.hasOwn(text,next)||next===lang)return;
+    lang=next;
+    syncText();
+    resize();
   }
   function syncProgress() {
     const n=p<.18?0:p<.42?1:p<.78?2:3;
@@ -2859,7 +2940,8 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
         ctx.fillStyle='#2f5d7c';ctx.fillText(label,v[0]+9,v[1]);
       }
       ctx.textBaseline='alphabetic';
-      $('introBoardLabel').textContent=lang==='zh'?'跨越五层 · 局部放大':lang==='ja'?'五層を貫く · 拡大':lang==='ko'?'다섯 층 · 확대':'Five layers · Close-up';
+      $('introBoardLabel').textContent={zh:'跨越五层 · 局部放大',en:'Five layers · Close-up',
+        ja:'五層を貫く · 拡大',ko:'다섯 층 · 확대',ru:'Пять слоёв · Крупный план',fr:'Cinq couches · Vue rapprochée'}[lang];
     } else $('introBoardLabel').textContent=tr().stages[p<.18?0:p<.42?1:p<.78?2:3];
     // Minimal edge notation makes the 15-line board immediately legible.
     ctx.globalAlpha=.65*(1-expand);ctx.fillStyle='#6d6353';ctx.font='9px system-ui,sans-serif';ctx.textAlign='center';
@@ -2932,13 +3014,11 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     if(pendingDimension){$(pendingDimension==='2d'?'mode2d':pendingDimension==='4d'?'mode4d':'mode3d').click();pendingDimension=null;}
     const originalLoop=game.loop;
     game.loop=function(...args){if(active){gamePaused=true;return;}return originalLoop.apply(this,args);};
-    const tag=document.documentElement.lang.split('-')[0];
-    if(!manualLang)lang=text[tag]?tag:'zh';else game.setLang(lang);
+    if(manualLang)game.setLang(lang);
+    else setLanguage(game.lang);
     for(const name of ['openSetup','closeSetup']) {
       const orig=game[name];game[name]=function(...args){const result=orig.apply(this,args);$('introReopen').hidden=active||!this.setupOpen;return result;};
     }
-    const originalLang=game.applyLang;
-    game.applyLang=function(...args){const result=originalLang.apply(this,args);const t=document.documentElement.lang.split('-')[0];lang=text[t]?t:'zh';syncText();return result;};
     $('introReopen').onclick=()=>{if(game.setupOpen)open(true);};
     $('introReopen').hidden=active||!game.setupOpen;
     if(active){setInert(true);ink.stop();}syncText();
@@ -2948,7 +3028,29 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   $('introHome').onclick=e=>{e.preventDefault();manual(0);};
   $('introSkip').checked=store.get('gomokube.intro.skip.v1')==='1';
   $('introSkip').onchange=()=>store.set('gomokube.intro.skip.v1',$('introSkip').checked?'1':'0');
-  $('introLang').onclick=()=>{manualLang=true;lang=lang==='zh'?'en':'zh';if(ready)game.setLang(lang);syncText();resize();};
+  const languagePicker=$('introLangPicker'), languageTrigger=$('introLang');
+  for(const button of root.querySelectorAll('[data-intro-lang]')){
+    button.onclick=()=>{
+      const next=button.dataset.introLang;
+      languagePicker.open=false;
+      languageTrigger.focus({preventScroll:true});
+      if(ready)game.setLang(next);
+      else {
+        manualLang=true;
+        store.set('gomoku.lang',next);
+        setLanguage(next);
+      }
+    };
+  }
+  root.addEventListener('pointerdown',event=>{
+    if(!languagePicker.contains(event.target))languagePicker.open=false;
+  });
+  root.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!languagePicker.open)return;
+    event.preventDefault();
+    languagePicker.open=false;
+    languageTrigger.focus({preventScroll:true});
+  });
   play.onclick=()=>{
     resetView();orbitMode=false;
     if(reduce.matches){manual(p<.99?1:0);return;}
@@ -3007,6 +3109,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     ready:readyWith,
     fail(){failed=true;ready=false;if(active){$('introChapterTitle').textContent=tr().failure;for(const el of root.querySelectorAll('[data-intro="enter"]'))el.textContent=tr().retry;}},
     open,
+    setLanguage(next){if(ready||!manualLang)setLanguage(next);},
     setFromScroll(value){if(!active||auto||exiting||reduce.matches)return;target=clamp(value);if(target<=.42)orbitMode=false;wake();},
     chooseDimension(mode){if(!['2d','3d','4d'].includes(mode))return;if(ready)$(mode==='2d'?'mode2d':mode==='4d'?'mode4d':'mode3d').click();else pendingDimension=mode;enter();},
     get language(){return lang;},
@@ -3033,6 +3136,52 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     ko:{nav0:'시작',nav2:'2차원',nav3:'3차원',nav4:'4차원',twoTitle1:'익숙한 판.',twoTitle2:'새로운 가능성.',hole:'블랙홀',float:'공중의 돌',age:'돌의 수명',threeTitle1:'깊이를 보고,',threeTitle2:'새로운 길을 찾다.',spaceLine:'13방향 오목',spin:'층 회전',wrap:'경계 연결',fourTitle1:'다음 차원은',fourTitle2:'시간입니다.',dawn:'새벽',night:'밤',normal:'보통',slow:'지연',fast:'촉진',knowledge:'개념 알아보기',back:'이전 페이지',backDemo:'시연으로 돌아가기',reset:'초기화',endTitle1:'다음 한 수는,',endTitle2:'당신의 선택.'},
     fr:{nav0:'Début',nav2:'2D',nav3:'3D',nav4:'4D',twoTitle1:'Un plateau familier.',twoTitle2:'De nouvelles possibilités.',hole:'Trous noirs',float:'Pierres flottantes',age:'Durée des pierres',threeTitle1:'Voyez la profondeur.',threeTitle2:'Trouvez une autre ligne.',spaceLine:'Treize directions',spin:'Rotation',wrap:'Bords connectés',fourTitle1:'La dimension suivante,',fourTitle2:'c’est le temps.',dawn:'Aube',night:'Nuit',normal:'Normal',slow:'Retarder',fast:'Accélérer',knowledge:'Comprendre le concept',back:'Page précédente',backDemo:'Retour à la démo',reset:'Réinitialiser',endTitle1:'Le prochain coup,',endTitle2:'c’est le vôtre.'},
     ru:{nav0:'Начало',nav2:'2D',nav3:'3D',nav4:'4D',twoTitle1:'Знакомая доска.',twoTitle2:'Новые возможности.',hole:'Чёрные дыры',float:'Парящие камни',age:'Срок жизни',threeTitle1:'Увидеть глубину.',threeTitle2:'Найти другую линию.',spaceLine:'Тринадцать направлений',spin:'Вращение слоя',wrap:'Связанные грани',fourTitle1:'Следующее измерение —',fourTitle2:'это время.',dawn:'Рассвет',night:'Ночь',normal:'Обычно',slow:'Задержать',fast:'Ускорить',knowledge:'Объяснение',back:'Назад',backDemo:'К демонстрации',reset:'Сбросить',endTitle1:'Ваш следующий ход.',endTitle2:'Ваше измерение.'}
+  };
+  const detailsCopy = {
+    ja:{
+      scroll:'下へスクロールして続きを見る',twoLead:'ブラックホールが着点を変え、土台が石を支え、時間が局面を変えます。平面にも意外な一手があります。',
+      localDemo:'局面のルールデモ',comboTitle:'組み合わせて広がる可能性。',comboDesc:'ブラックホール、浮遊、寿命は自由に組み合わせられます。ブラックホールの近くでは石の寿命の減り方が遅くなります。',
+      choose2:'二次元で遊ぶ',threeLead:'十三方向に五連を探しましょう。盤の一層を回転させたり、向かい合う境界をつないだりできます。',
+      orbitHint:'ドラッグで回転 · 矢印キーで調整',fourLead:'立体盤に回転、境界の接続、黎明と永夜を組み合わせます。座標は三軸のまま、手を進めるたび局面が変わります。',
+      phaseTitle:'同じ盤面、二つの位相。',phaseDesc:'石は置かれたときの位相を保ちます。別位相の石も交点を占め、現在の位相の列だけが勝敗判定の対象です。',
+      timeDrag:'時間軸をドラッグして位相を切り替える',tempoTitle:'着手で時間の進み方も変わる。',showMove:'一手を試す',
+      phaseNote:'位相の切り替えだけでは勝敗は決まりません。五連には着手か回転が必要で、別位相の石も消えません。',
+      endLead:'次元を選んで設定画面で対局を準備しましょう。',end2:'ブラックホール · 浮遊 · 寿命',end3:'空間の五連 · 層の回転 · 境界の接続',end4:'変わる局面 · 黎明と永夜',
+      learn2:'ブラックホールとは？',learn3:'空間の解説を読む',learn4:'このゲームの「四次元」とは？',close:'解説を閉じる',phasePrefix:'現在の位相 · ',period:'デモの周期は8目盛りです。対局の初期値とは異なります。'
+    },
+    ko:{
+      scroll:'아래로 스크롤해 더 보기',twoLead:'블랙홀이 놓을 자리를 바꾸고, 받침돌이 윗돌을 받치며, 시간은 판세를 바꿉니다. 평면에도 새로운 수가 숨어 있습니다.',
+      localDemo:'부분 규칙 시연',comboTitle:'규칙을 조합하면 가능성이 더 늘어납니다.',comboDesc:'블랙홀, 공중의 돌, 수명 규칙은 자유롭게 조합할 수 있습니다. 블랙홀 근처에서는 돌의 수명이 더 천천히 줄어듭니다.',
+      choose2:'2차원 플레이',threeLead:'열세 방향에서 오목을 찾아보세요. 한 층을 돌리거나 서로 마주 보는 경계를 이을 수도 있습니다.',
+      orbitHint:'드래그로 회전 · 방향키로 조정',fourLead:'입체 판에 회전, 경계 연결, 새벽과 밤을 더합니다. 좌표는 여전히 세 축이지만 행동할 때마다 판이 바뀝니다.',
+      phaseTitle:'한 판, 두 가지 위상.',phaseDesc:'돌은 놓였을 때의 위상을 유지합니다. 다른 위상의 돌도 자리를 차지하며, 현재 위상의 줄만 승리 판정에 쓰입니다.',
+      timeDrag:'시간축을 드래그해 위상 전환',tempoTitle:'한 수로 시간의 속도도 바꿀 수 있습니다.',showMove:'한 수 시연',
+      phaseNote:'위상만 바뀌어서는 승리가 결정되지 않습니다. 오목을 만들려면 착수나 회전이 필요하며 다른 위상의 돌도 사라지지 않습니다.',
+      endLead:'차원을 고르고 설정 화면에서 대국을 준비하세요.',end2:'블랙홀 · 공중의 돌 · 수명',end3:'입체 오목 · 층 회전 · 경계 연결',end4:'바뀌는 판세 · 새벽과 밤',
+      learn2:'블랙홀이란?',learn3:'입체 규칙 알아보기',learn4:'이 게임에서 4차원이란?',close:'설명 닫기',phasePrefix:'현재 위상 · ',period:'시연 주기는 8칸입니다. 실제 대국의 기본값과 다릅니다.'
+    },
+    ru:{
+      scroll:'Прокрутите вниз, чтобы продолжить',twoLead:'Чёрные дыры меняют точки хода, основания держат камни, а время меняет позицию. Даже на плоскости есть место неожиданным ходам.',
+      localDemo:'Демонстрация правила',comboTitle:'Сочетайте правила и открывайте новые возможности.',comboDesc:'Чёрные дыры, основания и срок жизни можно сочетать. Рядом с чёрной дырой камни стареют медленнее.',
+      choose2:'Играть в 2D',threeLead:'Ищите пять в ряд по тринадцати направлениям. Можно также повернуть слой доски или соединить противоположные грани.',
+      orbitHint:'Перетащите для поворота · Настройте стрелками',fourLead:'К объёмной доске добавляются повороты, связанные грани, рассвет и ночь. Координат по-прежнему три, но действия меняют позицию.',
+      phaseTitle:'Одна доска, две фазы.',phaseDesc:'Камень сохраняет фазу, в которой его поставили. Камни другой фазы занимают точки, однако при подсчёте учитываются только линии текущей фазы.',
+      timeDrag:'Перетащите ползунок времени, чтобы сменить фазу',tempoTitle:'Ход может изменить темп времени.',showMove:'Показать ход',
+      phaseNote:'Смена фазы сама не даёт победы. Линию нужно завершить постановкой камня или поворотом слоя. Камни другой фазы остаются на месте.',
+      endLead:'Выберите измерение и настройте партию.',end2:'Чёрные дыры · Парящие камни · Срок жизни',end3:'Пять в пространстве · Вращение слоя · Связанные грани',end4:'Меняющаяся позиция · Рассвет и ночь',
+      learn2:'Что такое чёрная дыра?',learn3:'Как устроена объёмная доска?',learn4:'Что здесь означает «4D»?',close:'Закрыть объяснение',phasePrefix:'Текущая фаза · ',period:'Цикл в примере: 8 делений. В самой игре значение по умолчанию другое.'
+    },
+    fr:{
+      scroll:'Défilez vers le bas pour continuer',twoLead:'Les trous noirs changent les cases jouables, les fondations soutiennent les pierres et le temps transforme la position. Même en 2D, chaque coup peut surprendre.',
+      localDemo:'Démonstration de la règle',comboTitle:'Combinez les règles pour ouvrir de nouvelles possibilités.',comboDesc:'Les trous noirs, les fondations et la durée de vie se combinent librement. Les pierres vieillissent plus lentement près des trous noirs.',
+      choose2:'Jouer en 2D',threeLead:'Cherchez cinq pierres alignées dans treize directions. Vous pouvez aussi tourner une couche ou relier les bords opposés.',
+      orbitHint:'Glissez pour tourner · Ajustez avec les flèches',fourLead:'Le plateau 3D associe rotation, bords reliés et phases d’aube et de nuit. Il conserve trois axes, mais chaque action peut modifier la position.',
+      phaseTitle:'Un même plateau, deux phases.',phaseDesc:'Une pierre garde la phase de sa pose. Les pierres de l’autre phase occupent leur case, tandis que seuls les alignements de la phase active comptent.',
+      timeDrag:'Faites glisser le curseur pour changer de phase',tempoTitle:'Un coup peut modifier le rythme du temps.',showMove:'Montrer un coup',
+      phaseNote:'Changer de phase ne suffit pas à gagner. Il faut terminer l’alignement par une pose ou une rotation. Les pierres de l’autre phase restent en place.',
+      endLead:'Choisissez une dimension, puis réglez votre partie.',end2:'Trous noirs · Pierres flottantes · Durée de vie',end3:'Cinq en 3D · Rotation de couche · Bords reliés',end4:'Position changeante · Aube et nuit',
+      learn2:'Qu’est-ce qu’un trou noir ?',learn3:'Comprendre le plateau 3D',learn4:'Que signifie « 4D » ici ?',close:'Fermer l’explication',phasePrefix:'Phase active · ',period:'Le cycle de cette démo compte 8 crans. Le réglage par défaut en jeu est différent.'
+    }
   };
   let lang='zh', words=ZH, live=false, raf=0, triggers=[], resizeFrame=0;
   const scenes=[{id:'journey2Canvas',mode:'hole',step:0,motion:0,depth:1,visible:false,dirty:true,hover:null}, {id:'journey3Canvas',mode:'line',motion:0,angle:0,yaw:0,pitch:0,scrollYaw:0,manualCamera:false,visible:false,dirty:true,drag:null}, {id:'journey4Canvas',motion:0,time:25,phaseLength:4,tempo:'normal',done:false,touched:false,yaw:0,pitch:0,visible:false,dirty:true}];
@@ -3063,39 +3212,152 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     spin:{zh:['转一层，局势随之改变。','选定一层，转动九十度。层内棋子随之搬移，层外棋子保持原位。','转动这一层'],en:['Rotate a layer. Change the position.','Turn a selected layer by ninety degrees. Its stones move with it; stones outside the layer stay in place.','Rotate this layer']},
     wrap:{zh:['走出边界，从另一侧继续。','棋盘相对的面彼此连通。沿同一方向跨过边界，五连仍然可以继续。','显示贯通路径'],en:['Past the edge. Back on the other side.','Opposite faces connect. A line can keep going in the same direction across the boundary.','Trace the connected path']}
   };
+  const demoDetails = {
+    zh:{
+      actions:['对比推进四手','交换两行','放入对方顶子','演示推进二十手','推进至灰期','推进至消失'],
+      holes:['黑洞换了位置，落点顶子被吞。其余棋子未移动。','点击画面，移动引力井。','引力井 · 视觉类比'],
+      float:['地基归属','白棋','黑棋','排斥倒计时','新的白棋地基','顶层棋盘 · 仅此层参与五连','地基棋盘 · 显示归属','新地基寿命 20','排斥倒计时'],
+      life:['剩余寿命','手；灰期仍占位。','留下空交点','灰子仍占位','寿命环随行动减少'],
+      combo:['黑洞＋昙花','同样推进四手：内圈减少1，外圈减少2，远处减少4。','内圈','外圈','远处'],
+      demo:['层转动为规则示意；正式对局还需满足冷却与合法性检查。','局部规则演示，不计入正式对局。','重置时间与视角'],
+      tempo:['正常落子，时间前进一格。','时间暂不前进，向下一相位借一格。完整周期总长不变。','此例先借过一格：催让时间前进两格，并归还借用。'],
+      learn:['什么是黑洞？','什么是地基与排斥？','为什么棋子会变灰？','黑洞附近为什么老化更慢？'],
+      aria:['二维玩法互动示意，点击体验','三维玩法示意，拖动改变视角','时间和相位演示']
+    },
+    en:{
+      actions:['Compare four moves','Swap two rows','Place an opposing top stone','Advance twenty demo moves','Advance to the gray period','Advance to disappearance'],
+      holes:['The hole moved and consumed its destination stone. Other stones stayed.','Click the scene to move the gravity well.','Gravity well · Visual metaphor'],
+      float:['Foundation','white','black','Countdown','New white foundation','Top board · Winning lines','Foundation board · Ownership','New foundation lifetime 20','Repulsion'],
+      life:['Remaining lifetime','moves. Gray stones still occupy their point.','An empty point remains','Gray still occupies the point','The lifetime ring counts down'],
+      combo:['Hole + lifetime','After four moves: inner −1, outer −2, distant −4.','Inner','Outer','Distant'],
+      demo:['Illustrative rotation. Real games also enforce cooldown and legality checks.','An illustrative position, separate from your game.','Reset time and view'],
+      tempo:['A normal move advances time by one step.','Delay leaves time in place and borrows one step from the next phase. The total cycle stays constant.','This example starts with one borrowed step: hasten advances time by two steps and returns the loan.'],
+      learn:['What is a black hole?','How do foundations work?','Why do stones turn gray?','Why do nearby stones age more slowly?'],
+      aria:['Interactive 2D rules demo. Click to try.','Interactive 3D rules demo. Drag to change the view.','Time and phase demo']
+    },
+    ja:{
+      modes2:{
+        combo:['同じ四手、場所ごとに違う寿命。','内側では一手で0.25、外側では0.5、離れた場所では1だけ寿命が減ります。','光輪が重なっても加算せず、最も遅い速度を採用します。ブラックホールを動かしても寿命は戻りません。'],
+        hole:['ブラックホールを動かす。','二つの列を交換し、ブラックホールだけを動かします。移動先の頂石は消え、他の石はその場に残ります。','対局中の交換にはクールダウンが必要です。曲がった格子は重力のイメージです。'],
+        float:['石の下には土台がある。','先に土台を作り、上に頂石を置きます。相手の頂石は反発のカウントダウンを始め、ゼロで落ちて新しい土台になります。','五連に数えるのは頂石だけです。デモでは土台をあらかじめ置いています。'],
+        age:['石の寿命を読む。','灰色になっても石は交点を占め、寿命が尽きたときだけ消えます。','着手の勝敗判定が先で、老化はその後です。空いた交点を飛び越えて五連にはなりません。']},
+      modes3:{
+        line:['一つの列が層をまたぐ。','軸、面の対角線、立体の対角線を合わせて十三方向。盤を回して空間の五連を見つけましょう。','空間の五連を表示'],
+        spin:['層を回せば局面が変わる。','選んだ一層を90度回転します。層の中の石だけが一緒に動きます。','この層を回す'],
+        wrap:['境界を越えて反対側へ。','向かい合う面はつながっています。同じ方向の列は境界の向こうでも続きます。','境界をまたぐ経路を表示']},
+      actions:['四手を比較','二列を交換','相手の頂石を置く','二十手進める','灰色になるまで進める','消えるまで進める'],
+      holes:['ブラックホールが移動し、移動先の頂石だけが消えました。','盤面をクリックして重力井戸を動かします。','重力井戸 · 視覚的なたとえ'],
+      float:['土台','白','黒','残り','新しい白の土台','頂層 · 五連の判定対象','土台層 · 石の所属','新しい土台の寿命 20','反発の残り'],
+      life:['残り寿命','手。灰色の石も交点を占めます。','空の交点が残る','灰色の石も交点を占める','行動ごとに寿命が減る'],
+      combo:['ブラックホール＋寿命','四手後の減少：内側1、外側2、遠方4。','内側','外側','遠方'],
+      demo:['回転のイメージです。正式な対局ではクールダウンや合法性を確認します。','実際の対局とは独立した例です。','時間と視点をリセット'],
+      tempo:['通常の着手で時間が一目盛り進みます。','時間は進まず、次の位相から一目盛り借ります。周期全体は変わりません。','すでに一目盛り借りた例です。加速で二目盛り進み、借りを返します。'],
+      learn:['ブラックホールとは？','土台と反発とは？','石はなぜ灰色になる？','ブラックホール付近で老化が遅いのはなぜ？'],
+      aria:['二次元のルールデモ。クリックして試せます。','三次元のルールデモ。ドラッグで視点を変えます。','時間と位相のデモ']
+    },
+    ko:{
+      modes2:{
+        combo:['같은 네 수, 서로 다른 수명.','안쪽에서는 한 수에 0.25, 바깥쪽에서는 0.5, 멀리서는 1만큼 늙습니다.','영역이 겹치면 가장 느린 속도만 적용합니다. 블랙홀을 옮겨도 이미 줄어든 수명은 돌아오지 않습니다.'],
+        hole:['블랙홀을 옮겨 판세를 바꾸다.','두 줄을 바꾸면 블랙홀만 이동합니다. 도착 지점의 윗돌은 사라지고 나머지 돌은 제자리에 남습니다.','실전에서는 다시 바꾸기까지 기다려야 합니다. 휘어진 격자는 중력을 비유한 표현입니다.'],
+        float:['윗돌 아래에는 받침돌이 있다.','먼저 받침돌을 놓고 그 위에 윗돌을 둡니다. 상대 윗돌은 반발 카운트다운을 시작하고, 0이 되면 떨어져 새 받침돌이 됩니다.','색이 있는 윗돌만 오목에 포함됩니다. 받침돌을 미리 놓은 시연입니다.'],
+        age:['돌마다 남은 시간이 있다.','회색 돌도 교차점을 차지합니다. 수명이 끝날 때 비로소 사라집니다.','착수의 승패를 먼저 판정하고 돌을 노화시킵니다. 빈 교차점을 건너 오목이 이어지지는 않습니다.']},
+      modes3:{
+        line:['한 줄이 여러 층을 가로지른다.','축 방향, 면 대각선, 공간 대각선을 합쳐 열세 방향입니다. 판을 돌려 입체 오목을 찾아보세요.','입체 오목 표시'],
+        spin:['층을 돌리면 판세가 바뀐다.','선택한 층을 90도 돌립니다. 그 층의 돌만 함께 움직입니다.','이 층 돌리기'],
+        wrap:['경계를 지나 반대편에서 계속된다.','마주 보는 면은 연결됩니다. 같은 방향의 줄은 경계를 넘어 이어질 수 있습니다.','경계를 잇는 길 표시']},
+      actions:['네 수 진행해 비교','두 줄 바꾸기','상대 윗돌 놓기','스무 수 진행','회색으로 바뀔 때까지 진행','사라질 때까지 진행'],
+      holes:['블랙홀이 옮겨져 도착점의 윗돌만 사라졌습니다.','화면을 눌러 중력 우물을 옮겨 보세요.','중력 우물 · 시각적 비유'],
+      float:['받침돌','백','흑','남은 시간','새 백 받침돌','윗층 · 오목 판정','받침층 · 돌의 소유','새 받침돌 수명 20','반발까지'],
+      life:['남은 수명','수. 회색 돌도 자리를 차지합니다.','빈 교차점이 남습니다','회색 돌도 자리를 차지합니다','행동할 때마다 수명이 줄어듭니다'],
+      combo:['블랙홀＋수명','네 수 뒤 감소량: 안쪽 1, 바깥쪽 2, 먼 곳 4.','안쪽','바깥쪽','먼 곳'],
+      demo:['회전 시연입니다. 실제 대국에서는 대기 시간과 규칙도 확인합니다.','정식 대국과 별개인 시연입니다.','시간과 시점 초기화'],
+      tempo:['보통 착수에서는 시간이 한 칸 갑니다.','시간은 멈추고 다음 위상에서 한 칸을 빌립니다. 전체 주기는 그대로입니다.','이미 한 칸을 빌린 예입니다. 촉진하면 두 칸 진행하고 빌린 한 칸을 돌려줍니다.'],
+      learn:['블랙홀이란?','받침과 반발이란?','돌은 왜 회색이 되나요?','블랙홀 근처에서는 왜 늙는 속도가 느린가요?'],
+      aria:['2차원 규칙 시연. 눌러서 체험하세요.','3차원 규칙 시연. 드래그하여 시점을 바꾸세요.','시간과 위상 시연']
+    },
+    ru:{
+      modes2:{
+        combo:['Одинаковые ходы, разный срок жизни.','За ход камни стареют на 0,25 во внутреннем кольце, на 0,5 во внешнем и на 1 вдали от дыры.','При наложении колец действует самая низкая скорость. Перемещение дыры не восстанавливает срок жизни.'],
+        hole:['Переместите дыру и измените позицию.','Поменяйте два ряда: сдвинутся лишь чёрные дыры. Дыра поглощает верхний камень в новой точке. Остальные камни остаются.','В партии перед обменом нужна пауза. Изгиб сетки лишь изображает действие гравитации.'],
+        float:['Под верхним камнем есть основание.','Поставьте основание, затем верхний камень. Верхний камень соперника запускает отсчёт. В конце он падает и становится новым основанием.','В линию входят только цветные верхние камни. Основания в примере уже стоят.'],
+        age:['У каждого камня свой срок.','Серый камень продолжает занимать точку. Он исчезает лишь в конце срока жизни.','Сначала проверяется победа после хода, затем камни стареют. Пустая точка не соединяет разорванные линии.']},
+      modes3:{
+        line:['Линия может пересечь несколько слоёв.','Оси, диагонали граней и пространственные диагонали дают тринадцать направлений. Поверните доску и найдите линию.','Показать линию в пространстве'],
+        spin:['Поворот слоя меняет позицию.','Поверните выбранный слой на 90 градусов. Вместе с ним перемещаются только его камни.','Повернуть этот слой'],
+        wrap:['За краем путь продолжается с другой стороны.','Противоположные грани соединены. Линия может пройти через границу в прежнем направлении.','Показать путь через край']},
+      actions:['Сравнить четыре хода','Поменять два ряда','Поставить верхний камень соперника','Продвинуть на двадцать ходов','Перейти к серому периоду','Продвинуть до исчезновения'],
+      holes:['Дыра переместилась и поглотила верхний камень. Остальные камни остались на месте.','Нажмите на доску, чтобы сместить гравитационный колодец.','Гравитационный колодец · Наглядная аналогия'],
+      float:['Основание','белые','чёрные','отсчёт','Новое белое основание','Верхний слой · Победные линии','Нижний слой · Принадлежность','Срок нового основания: 20','Отталкивание'],
+      life:['Осталось','ходов. Серый камень занимает точку.','Осталась пустая точка','Серый камень занимает точку','Срок жизни уменьшается с каждым ходом'],
+      combo:['Дыра и срок жизни','Через четыре хода: внутри −1, снаружи −2, вдали −4.','Внутри','Снаружи','Вдали'],
+      demo:['Поворот показан схематично. В партии учитываются пауза и допустимость хода.','Это пример, отдельный от настоящей партии.','Сбросить время и ракурс'],
+      tempo:['Обычный ход продвигает время на одно деление.','Задержка оставляет время на месте и заимствует деление у следующей фазы. Цикл остаётся прежним.','При уже заимствованном делении ускорение продвигает время на два деления и возвращает долг.'],
+      learn:['Что такое чёрная дыра?','Как работают основания и отталкивание?','Почему камни сереют?','Почему камни рядом с дырой стареют медленнее?'],
+      aria:['Демонстрация 2D. Нажмите, чтобы попробовать.','Демонстрация 3D. Перетащите, чтобы изменить ракурс.','Демонстрация времени и фаз']
+    },
+    fr:{
+      modes2:{
+        combo:['Les mêmes coups, des vieillissements différents.','Par coup, les pierres vieillissent de 0,25 dans l’anneau intérieur, de 0,5 dans le second et de 1 au-delà.','Si les anneaux se recouvrent, seul le rythme le plus lent s’applique. Déplacer un trou ne rend pas leur durée de vie aux pierres.'],
+        hole:['Déplacez le trou et changez la position.','Échangez deux rangées : seuls les trous se déplacent. Un trou absorbe la pierre supérieure à son arrivée. Les autres restent en place.','En partie, il faut attendre entre deux échanges. La grille courbée illustre la gravité.'],
+        float:['Une fondation sous la pierre.','Posez d’abord une fondation, puis une pierre supérieure. Une pierre supérieure adverse déclenche un compte à rebours, puis tombe et devient une nouvelle fondation.','Seules les pierres supérieures colorées comptent dans un alignement. Les fondations sont déjà posées dans cet exemple.'],
+        age:['Chaque pierre a son temps.','Une pierre grise occupe toujours son intersection. Elle disparaît seulement à la fin de sa durée de vie.','On vérifie la victoire avant le vieillissement. Une intersection vide ne relie pas deux segments.']},
+      modes3:{
+        line:['Une ligne peut traverser plusieurs couches.','Axes, diagonales de faces et diagonales dans l’espace donnent treize directions. Tournez le plateau pour trouver une ligne.','Afficher l’alignement en 3D'],
+        spin:['Tourner une couche change la position.','Tournez une couche de 90 degrés. Seules ses pierres se déplacent.','Tourner cette couche'],
+        wrap:['Au-delà du bord, le chemin continue.','Les faces opposées se rejoignent. Une ligne garde sa direction en franchissant le bord.','Afficher le chemin à travers le bord']},
+      actions:['Comparer quatre coups','Échanger deux rangées','Poser une pierre supérieure adverse','Avancer de vingt coups','Avancer jusqu’à la phase grise','Avancer jusqu’à la disparition'],
+      holes:['Le trou s’est déplacé et a absorbé la pierre à son arrivée. Les autres pierres n’ont pas bougé.','Touchez la scène pour déplacer le puits gravitationnel.','Puits gravitationnel · Analogie visuelle'],
+      float:['Fondation','blanche','noire','compte à rebours','Nouvelle fondation blanche','Couche haute · Alignements','Fondations · Couleur','Nouvelle fondation : 20 coups','Répulsion'],
+      life:['Durée restante','coups. La pierre grise occupe sa place.','Une intersection vide reste','Le gris occupe toujours la place','La durée de vie diminue à chaque action'],
+      combo:['Trou noir et durée de vie','Après quatre coups : intérieur −1, extérieur −2, zone éloignée −4.','Intérieur','Extérieur','Au loin'],
+      demo:['Rotation illustrative. En partie, le délai et la légalité du coup sont vérifiés.','Cet exemple est indépendant de votre partie.','Réinitialiser le temps et la vue'],
+      tempo:['Un coup normal avance le temps d’un cran.','Retarder n’avance pas le temps et emprunte un cran à la phase suivante. La durée du cycle ne change pas.','Un cran a déjà été emprunté : accélérer avance deux crans et rend le cran emprunté.'],
+      learn:['Qu’est-ce qu’un trou noir ?','Comment fonctionnent fondations et répulsion ?','Pourquoi les pierres deviennent-elles grises ?','Pourquoi vieillissent-elles plus lentement près d’un trou noir ?'],
+      aria:['Démo 2D. Touchez pour essayer.','Démo 3D. Glissez pour changer de vue.','Démo du temps et des phases']
+    }
+  };
+  let demo=demoDetails.zh;
   function locale(){
-    lang=api.language||'zh';words=lang==='zh'?ZH:{...EN,...localized[lang]};
-    for(const node of root.querySelectorAll('[data-j]'))node.textContent=words[node.dataset.j]||EN[node.dataset.j]||'';
+    lang=api.language;
+    words=lang==='zh'?ZH:lang==='en'?EN:{...localized[lang],...detailsCopy[lang]};
+    demo=demoDetails[lang];
+    for(const node of root.querySelectorAll('[data-j]'))node.textContent=words[node.dataset.j];
+    for(const [index,id] of ['journey2Canvas','journey3Canvas','journey4Canvas'].entries())$(id).setAttribute('aria-label',demo.aria[index]);
+    $('journeyTimeRange').setAttribute('aria-label',words.timeDrag);
     $('journeyKnowledgeClose').setAttribute('aria-label',words.close);
-    // Long explanations use English as an explicit language fallback outside zh/en.
-    for(const node of root.querySelectorAll('.journey-lead,.journey-description,.journey-rule-note'))if(node.closest('.journey-section'))node.lang=cn()?'zh-CN':'en';
     updateState();for(const s of scenes)invalidate(s);refreshSoon();
   }
   function updateState(){
-    const m2=modes2[s2.mode][cn()?'zh':'en'],m3=modes3[s3.mode][cn()?'zh':'en'];
+    const m2=demo.modes2?.[s2.mode]||modes2[s2.mode][lang];
+    const m3=demo.modes3?.[s3.mode]||modes3[s3.mode][lang];
     $('journey2Name').textContent=m2[0];$('journey2Desc').textContent=m2[1];$('journey2Note').textContent=m2[2];
     $('journey3Name').textContent=m3[0];$('journey3Desc').textContent=m3[1];$('journey3Action').querySelector('span').textContent=m3[2];
-    const action2=s2.mode==='combo'?(s2.step?words.reset:cn()?'对比推进四手':'Compare four moves'):s2.mode==='hole'?(s2.step?words.reset:cn()?'交换两行':'Swap two rows'):s2.mode==='float'?([cn()?'放入对方顶子':'Place an opposing top stone',cn()?'演示推进二十手':'Advance twenty demo moves',words.reset][s2.step]):([cn()?'推进至灰期':'Advance to the gray period',cn()?'推进至消失':'Advance to disappearance',words.reset][s2.step]);
-    $('journey2Action').querySelector('span').textContent=action2;
-    const status2=s2.mode==='hole'?(s2.step?(cn()?'黑洞换了位置，落点顶子被吞。其余棋子未移动。':'The hole moved and consumed its destination stone. Other stones stayed.'):cn()?'点击画面，移动引力井。':'Click the scene to move the gravity well.'):s2.mode==='float'?(cn()?'地基归属：'+(s2.step===2?'白棋':'黑棋')+' · 排斥倒计时 '+Math.max(0,Math.round(20*(1-clamp(s2.motion-1)))):'Foundation: '+(s2.step===2?'white':'black')+' · Countdown '+Math.max(0,Math.round(20*(1-clamp(s2.motion-1))))):(cn()?'剩余寿命：'+Math.round(mix(8,0,s2.motion))+' 手；灰期仍占位。':'Remaining lifetime: '+Math.round(mix(8,0,s2.motion))+' moves. Gray stones still occupy their point.');
-    $('journey2Status').textContent=status2;
-    if(s2.mode==='combo')$('journey2Status').textContent=cn()?'同样推进四手：内圈减少1，外圈减少2，远处减少4。':'After four moves: inner −1, outer −2, distant −4.';
-    root.querySelector('button[data-demo2="combo"]').textContent=cn()?'黑洞＋昙花':'Hole + lifetime';
-    $('journey4Reset').textContent=cn()?'重置时间与视角':'Reset time and view';
-    $('journey3Status').textContent=s3.mode==='spin'?(cn()?'层转动为规则示意；正式对局还需满足冷却与合法性检查。':'Illustrative rotation. Real games also enforce cooldown and legality checks.'):cn()?'局部规则演示，不计入正式对局。':'An illustrative position, separate from your game.';
+    const [compare,swap,place,advance,gray,expire]=demo.actions;
+    const actions={combo:[compare,words.reset],hole:[swap,words.reset],float:[place,advance,words.reset],age:[gray,expire,words.reset]};
+    $('journey2Action').querySelector('span').textContent=actions[s2.mode][s2.step];
+    const countdown=Math.max(0,Math.round(20*(1-clamp(s2.motion-1))));
+    const status={
+      hole:demo.holes[s2.step?0:1],
+      float:`${demo.float[0]}: ${demo.float[s2.step===2?1:2]} · ${demo.float[3]} ${countdown}`,
+      age:`${demo.life[0]}: ${Math.round(mix(8,0,s2.motion))} ${demo.life[1]}`,
+      combo:demo.combo[1]
+    };
+    $('journey2Status').textContent=status[s2.mode];
+    root.querySelector('button[data-demo2="combo"]').textContent=demo.combo[0];
+    $('journey4Reset').textContent=demo.demo[2];
+    $('journey3Status').textContent=demo.demo[s3.mode==='spin'?0:1];
     const phase=s4.time/100>=s4.phaseLength/8;
     $('journeyPhaseName').textContent=words.phasePrefix+(phase?words.night:words.dawn);
     $('journey4Canvas').parentElement.classList.toggle('is-night',phase);
     $('journeyTimeRange').value=String(Math.round(s4.time));
     $('journeyTimeRange').setAttribute('aria-valuetext',(phase?words.night:words.dawn)+' · '+Math.round(s4.time)+'%');
-    $('journeyTempoDesc').textContent=s4.tempo==='normal'?(cn()?'正常落子，时间前进一格。':'A normal move advances time by one step.'):s4.tempo==='slow'?(cn()?'时间暂不前进，向下一相位借一格。完整周期总长不变。':'Delay leaves time in place and borrows one step from the next phase. The total cycle stays constant.'):(cn()?'此例先借过一格：催让时间前进两格，并归还借用。':'This example starts with one borrowed step: hasten advances time by two steps and returns the loan.');
+    $('journeyTempoDesc').textContent=demo.tempo[['normal','slow','fast'].indexOf(s4.tempo)];
     $('journey4Action').querySelector('span').textContent=s4.done?words.reset:words.showMove;
     $('journey4Status').textContent=words.period;
     for(const b of root.querySelectorAll('[data-demo2]'))b.setAttribute('aria-pressed',String(b.dataset.demo2===s2.mode));
     for(const b of root.querySelectorAll('[data-demo3]'))b.setAttribute('aria-pressed',String(b.dataset.demo3===s3.mode));
     for(const b of root.querySelectorAll('[data-tempo]'))b.setAttribute('aria-pressed',String(b.dataset.tempo===s4.tempo));
-    const learn2=cn()?{hole:'什么是黑洞？',float:'什么是地基与排斥？',age:'为什么棋子会变灰？',combo:'黑洞附近为什么老化更慢？'}:{hole:'What is a black hole?',float:'How do foundations work?',age:'Why do stones turn gray?',combo:'Why do nearby stones age more slowly?'};
-    root.querySelector('[data-knowledge="two"] span').textContent=learn2[s2.mode];
+    root.querySelector('[data-knowledge="two"] span').textContent=demo.learn[['hole','float','age','combo'].indexOf(s2.mode)];
     root.dataset.demo2=s2.mode;root.dataset.demo2Step=s2.step;root.dataset.demo2Motion=s2.motion.toFixed(3);root.dataset.demo3=s3.mode;root.dataset.demo3Angle=s3.angle.toFixed(3);root.dataset.phase=phase?'night':'dawn';root.dataset.phaseLength=s4.phaseLength;
   }
   function draw2(){
@@ -3125,18 +3387,18 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
       for(let i=3;i>=0;i--){c.strokeStyle=i===0?'#122c38':'#5e8290';c.globalAlpha=i===0?1:.25;c.lineWidth=i===0?2:1;c.beginPath();c.ellipse(v[0],v[1],r+i*4,(r+i*4)*.43,0,0,Math.PI*2);c.stroke();}
       c.globalAlpha=1;c.fillStyle='#183442';c.beginPath();c.ellipse(v[0],v[1],r,r*.43,0,0,Math.PI*2);c.fill();
       // Small arrows tie the curved sheet to the moving hole, not to fake game physics.
-      c.fillStyle='#2f5d7c';c.font='11px system-ui';c.textAlign='center';c.fillText(cn()?'引力井 · 视觉类比':'Gravity well · Visual metaphor',cx,h-48);
+      c.fillStyle='#2f5d7c';c.font='11px system-ui';c.textAlign='center';c.fillText(demo.holes[2],cx,h-48,w-20);
     }else if(s2.mode==='float'){
       const base=point(4,4),drop=clamp(s2.motion),collapse=clamp(s2.motion-1),top=point(4,4,mix(1.45,.5,drop)*(1-collapse));
       c.strokeStyle=collapse>.99?'#c0b49d':'#353e3a';c.lineWidth=3;c.beginPath();c.ellipse(base[0],base[1]+cell*.55,cell*.45,cell*.18,0,0,Math.PI*2);c.stroke();
       if(s2.motion>.001)stone(c,top[0],top[1],cell*.39,false);
       c.fillStyle='#2f5d7c';c.font='12px system-ui';c.textAlign='center';c.fillText(String(Math.max(0,Math.round(20*(1-collapse)))),base[0],base[1]+cell*.8);
-      if(collapse>.99){c.fillStyle='#2f5d7c';c.fillText(cn()?'新的白棋地基':'New white foundation',cx,h-46);}
+      if(collapse>.99){c.fillStyle='#2f5d7c';c.fillText(demo.float[4],cx,h-46,w-20);}
     }else{
       const life=mix(8,0,s2.motion),v=point(4,4),gray=life<=3,opacity=life<1?life:1;
       if(gray){c.globalAlpha=opacity;c.fillStyle='#a7a79d';c.beginPath();c.arc(v[0],v[1],cell*.37,0,Math.PI*2);c.fill();c.globalAlpha=1;}else stone(c,v[0],v[1],cell*.37,true);
       c.strokeStyle='#a18149';c.lineWidth=2;c.beginPath();c.arc(v[0],v[1],cell*.47,-Math.PI/2,-Math.PI/2+Math.PI*2*life/8);c.stroke();
-      c.fillStyle='#6d6353';c.font='11px system-ui';c.textAlign='center';c.fillText(cn()?(life<=0?'留下空交点':gray?'灰子仍占位':'寿命环随行动减少'):(life<=0?'An empty point remains':gray?'Gray still occupies the point':'The lifetime ring counts down'),cx,h-47);
+      c.fillStyle='#6d6353';c.font='11px system-ui';c.textAlign='center';c.fillText(demo.life[life<=0?2:gray?3:4],cx,h-47,w-20);
     }
     if(s2.hover&&s2.mode!=='hole'){
       const v=point(s2.hover[0],s2.hover[1]);c.strokeStyle='#2f5d7c';c.lineWidth=1;c.strokeRect(v[0]-cell*.45,v[1]-cell*.45,cell*.9,cell*.9);
@@ -3151,7 +3413,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
       c.fillStyle=level?'#e3eaf0':'#e8dcc5';c.globalAlpha=.65;c.beginPath();corners.forEach((p,i)=>i?c.lineTo(...p):c.moveTo(...p));c.closePath();c.fill();c.globalAlpha=1;
       for(let i=0;i<=8;i++){stroke(c,[P(0,i,level),P(8,i,level)],'#7e8c8d',.9,.8);stroke(c,[P(i,0,level),P(i,8,level)],'#7e8c8d',.9,.8);}
       stroke(c,corners,'#4e6d7c',1.3,.9);
-      c.fillStyle='#2f5d7c';c.font='12px system-ui';c.textAlign='left';c.fillText(cn()?(level?'顶层棋盘 · 仅此层参与五连':'地基棋盘 · 显示归属'):(level?'Top board · Winning lines':'Foundation board · Ownership'),24,(level?upper:lower)-unit*2.3);
+      c.fillStyle='#2f5d7c';c.font='12px system-ui';c.textAlign='left';c.fillText(demo.float[level?5:6],24,(level?upper:lower)-unit*2.3,w-38);
     }
     for(const [x,y,b] of [[2,3,1],[3,3,0],[5,3,1],[5,5,0],[3,5,1],[6,4,0]]){
       const p=P(x,y,0);c.strokeStyle=b?'#2e3634':'#8e816d';c.lineWidth=2.5;c.beginPath();c.ellipse(...p,unit*.35,unit*.18,0,0,Math.PI*2);c.stroke();
@@ -3162,7 +3424,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     c.strokeStyle=collapse>.99?'#b1a28a':'#27332f';c.lineWidth=3;c.beginPath();c.ellipse(...to,unit*.44,unit*.23,0,0,Math.PI*2);c.stroke();
     if(s2.motion>.001)stone(c,top[0],top[1]-20*(1-clamp(s2.motion)),unit*.4,false,clamp(s2.motion*3)*(1-smoothStep(.9,1,collapse)));
     if(collapse>.99){c.fillStyle='#fcfaf2';c.beginPath();c.ellipse(...to,unit*.37,unit*.18,0,0,Math.PI*2);c.fill();}
-    c.fillStyle='#2f5d7c';c.font='12px system-ui';c.textAlign='left';c.fillText(collapse>.99?(cn()?'新地基寿命 20':'New foundation lifetime 20'):(cn()?'排斥倒计时 ':'Repulsion ')+Math.max(0,Math.round(20*(1-collapse))),to[0]+unit*.8,(from[1]+to[1])/2);
+    c.fillStyle='#2f5d7c';c.font='12px system-ui';c.textAlign='left';c.fillText(collapse>.99?demo.float[7]:demo.float[8]+' '+Math.max(0,Math.round(20*(1-collapse))),to[0]+unit*.8,(from[1]+to[1])/2,Math.max(1,w-to[0]-unit*.8-12));
   }
   function drawCombination(c,w,h){
     const cell=Math.min((w-60)/9,(h-125)/10),cx=w/2,cy=h*.36;
@@ -3171,7 +3433,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     c.fillStyle='#183442';c.beginPath();c.arc(cx,cy,cell*.32,0,Math.PI*2);c.fill();
     const samples=[{x:1,y:0,rate:.25},{x:2,y:1,rate:.5},{x:4,y:2,rate:1}];
     c.font='12px system-ui';c.textAlign='center';
-    samples.forEach((s,i)=>{const life=8-4*s.rate*s2.motion,x=cx+s.x*cell,y=cy+s.y*cell;stone(c,x,y,cell*.33,true);c.fillStyle='#2f5d7c';c.fillText(life.toFixed(life%1?1:0),x,y-cell*.5);const bx=w*(.19+i*.31),by=h-98;c.fillText((cn()?['内圈','外圈','远处'][i]:['Inner','Outer','Distant'][i])+' ×'+s.rate,bx,by);c.fillStyle='#c5bba9';c.fillRect(bx-30,by+14,60,4);c.fillStyle='#2f5d7c';c.fillRect(bx-30,by+14,60*life/8,4);c.fillStyle='#2f5d7c';c.fillText((cn()?'剩余 ':'Left ')+life.toFixed(life%1?1:0),bx,by+40);});
+    samples.forEach((s,i)=>{const life=8-4*s.rate*s2.motion,x=cx+s.x*cell,y=cy+s.y*cell;stone(c,x,y,cell*.33,true);c.fillStyle='#2f5d7c';c.fillText(life.toFixed(life%1?1:0),x,y-cell*.5);const bx=w*(.19+i*.31),by=h-98;c.fillText(demo.combo[i+2]+' ×'+s.rate,bx,by,w*.28);c.fillStyle='#c5bba9';c.fillRect(bx-30,by+14,60,4);c.fillStyle='#2f5d7c';c.fillRect(bx-30,by+14,60*life/8,4);c.fillText(demo.life[0]+' '+life.toFixed(life%1?1:0),bx,by+40,w*.28);});
   }
   function smoothStep(a,b,x){return ease((x-a)/(b-a));}
   function projection(w,h,yaw,pitch){
@@ -3370,6 +3632,122 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
       ],reading:{href:'https://en.wikipedia.org/wiki/Foundation_(engineering)',label:'Further reading: Wikipedia · Foundation'}}
     }
   };
+  const knowledgeCopy={
+    ja:{
+      concept:'概念',rule:'ゲームのルール',hint:'下線のある用語を選ぶと詳しい解説が開きます。',reading:'参考資料',nasa:'参考資料：NASA · ブラックホール',
+      cards:{
+        hole:['ブラックホール：重力から盤面のルールへ。','[[event-horizon|事象の地平面]]の内側からは光も脱出できません。曲がった格子は[[spacetime-curvature|時空の曲がり]]の比喩です。落ち込むガスは[[accretion-disk|降着円盤]]を作り、光を放つことがあります。','ブラックホールの交点には石を置けません。列や行を交換すると穴だけが移動し、移動先の頂石をのみ込みます。ほかの石は動きません。交換にはクールダウンが必要です。'],
+        float:['浮遊する石：下から何が支える？','最初の八手で[[load-path|土台]]を築き、九手目から頂石を置けます。五連に数えるのは色のある頂石だけです。','相手の頂石は反発のカウントダウンを起こします。ゼロで古い土台が壊れ、落ちた頂石が新しい土台になります。[[maglev|磁気浮上]]に似た見た目を二層のルールで表現しています。'],
+        age:['灰色の石も交点を占める。','[[epiphyllum|月下美人]]にちなんだ石は寿命の最後の三手で灰色になります。色を失い五連には数えませんが、交点を占め続けます。','寿命が尽きると交点が空きます。空点をまたいで列はつながりません。老化の前に着手の勝敗判定を行います。寿命は行動の回数で進み、物理の[[half-life|半減期]]とは異なります。'],
+        line:['立体盤の十三方向。','軸方向三つ、面対角線六つ、空間対角線四つで、[[crystallography|成列方向は十三]]あります。逆から見ても同じ方向です。','回転して隠れた石を見つけましょう。五つの石は異なる層にあっても一直線に並べられます。これは部分的なデモです。'],
+        spin:['視点を変えることと層を回すこと。','ドラッグは見え方を変えます。[[four-dimensional-rotation|層の回転]]は石の座標と局面を変えます。','軸と層を選び、九十度の回転をプレビューして確定します。実戦ではクールダウン、合法性と五連を判定します。'],
+        wrap:['境界を越えると反対側へ。','向かい合う面を同じ方向でつなぐ[[torus|周期境界]]です。','離れて見える石も、境界を通って連続した五連を作れます。同じ方向、連続する交点、通常の勝利条件が必要です。'],
+        time:['このゲームの四次元は時間。','空間座標は三軸のままです。回転や境界の接続に、黎明と永夜の[[phase|位相]]が加わります。','石は置いた位相を保ち、交点を占め続けます。現在の位相だけが成列の対象です。着手か回転で五連を完成させます。遅延と加速は周期全体を変えません。'],
+        combo:['ブラックホールと寿命：時間の光輪。','強い重力のもとでは時計の進み方が変わることを[[gravitational-time-dilation|重力による時間の遅れ]]といいます。ここでは寿命のバーで表します。','[[chebyshev|チェビシェフ距離]]が1なら一手で0.25、2なら0.5、それより遠ければ1だけ老化します。重なる場合は最も遅い速度を採用します。穴を動かしても寿命は戻らず、灰色の石も老化します。']
+      }
+    },
+    ko:{
+      concept:'개념',rule:'게임 규칙',hint:'밑줄이 있는 용어를 누르면 자세한 설명을 볼 수 있습니다.',reading:'더 읽기',nasa:'더 읽기: NASA · 블랙홀',
+      cards:{
+        hole:['블랙홀: 중력에서 게임 규칙으로.','[[event-horizon|사건의 지평선]] 안에서는 빛도 벗어날 수 없습니다. 휘어진 격자는 [[spacetime-curvature|시공간의 휘어짐]]을 비유합니다. 떨어지는 기체는 빛을 내는 [[accretion-disk|강착 원반]]을 만들 수 있습니다.','블랙홀 자리에는 돌을 놓을 수 없습니다. 두 줄을 바꾸면 블랙홀만 이동해 도착점의 윗돌을 삼킵니다. 다른 돌은 그대로입니다. 실제 대국에서는 교환 사이에 대기 시간이 있습니다.'],
+        float:['공중의 돌은 무엇이 받칠까요?','처음 여덟 수로 [[load-path|받침돌]]을 만들고 아홉 번째 수부터 윗돌을 놓습니다. 색이 있는 윗돌만 오목에 포함됩니다.','상대 윗돌이 반발 카운트다운을 시작합니다. 0이 되면 기존 받침이 없어지고 떨어진 윗돌이 새 받침이 됩니다. [[maglev|자기 부상]]과 닮은 모습을 두 층으로 표현합니다.'],
+        age:['회색 돌도 자리를 차지합니다.','[[epiphyllum|야화]]에서 이름을 딴 돌은 수명의 마지막 세 수에 회색이 됩니다. 어느 편에도 속하지 않고 오목에 포함되지 않지만 자리는 계속 차지합니다.','수명이 끝나면 빈 교차점이 생깁니다. 빈자리를 뛰어넘어 줄이 연결되지는 않습니다. 승리를 판정한 뒤에 노화가 진행되며, 행동으로 줄어드는 수명은 물리학의 [[half-life|반감기]]와 다릅니다.'],
+        line:['입체 판의 열세 방향.','세 축 방향, 여섯 면 대각선, 네 공간 대각선을 합치면 [[crystallography|열세 방향]]입니다. 반대쪽에서 본 같은 줄은 한 번만 셉니다.','시점을 돌려 가려진 돌을 찾으세요. 여러 층에 걸쳐 다섯 돌이 일직선으로 이어질 수 있습니다. 이 장면은 부분 시연입니다.'],
+        spin:['시점 회전과 층 회전.','드래그는 보는 방향만 바꿉니다. [[four-dimensional-rotation|층 회전]]은 돌의 좌표와 판세를 바꿉니다.','축과 층을 고른 뒤 90도 회전을 미리 보고 확정합니다. 실제 대국에서는 대기 시간, 규칙과 오목을 확인합니다.'],
+        wrap:['경계를 넘으면 반대편에 닿습니다.','판의 맞은편을 같은 방향으로 잇는 [[torus|주기 경계]]입니다.','양 끝의 돌도 경계를 통해 하나의 오목이 될 수 있습니다. 같은 방향의 연속한 교차점과 일반 승리 조건을 적용합니다.'],
+        time:['이 게임에서 4차원은 시간입니다.','공간 좌표는 세 축입니다. 회전과 경계 연결에 새벽과 밤의 [[phase|위상]]이 더해집니다.','돌은 놓였을 때의 위상을 유지하며 자리를 차지합니다. 현재 위상의 줄만 판정에 사용합니다. 오목을 완성하려면 착수나 회전이 필요합니다. 지연과 촉진은 주기 길이를 바꾸지 않습니다.'],
+        combo:['블랙홀과 수명: 시간의 고리.','강한 중력에서 시계가 다르게 가는 현상을 [[gravitational-time-dilation|중력 시간 지연]]이라고 합니다. 시연에서는 수명 막대가 이 현상을 비유합니다.','[[chebyshev|체비쇼프 거리]]가 1이면 한 수에 0.25, 2이면 0.5, 더 멀면 1만큼 늙습니다. 고리가 겹치면 가장 느린 속도를 적용합니다. 블랙홀을 옮겨도 수명은 복구되지 않고, 회색 돌도 계속 늙습니다.']
+      }
+    },
+    ru:{
+      concept:'Понятие',rule:'Правило игры',hint:'Нажмите на подчёркнутый термин, чтобы открыть подробное объяснение.',reading:'Читать дальше',nasa:'Читать дальше: NASA · Чёрные дыры',
+      cards:{
+        hole:['Чёрная дыра: от гравитации к правилам.','Изнутри [[event-horizon|горизонта событий]] не может выйти даже свет. Изогнутая сетка изображает [[spacetime-curvature|кривизну пространства-времени]]. Падающий газ может образовать светящийся [[accretion-disk|аккреционный диск]].','На точку с дырой нельзя поставить камень. Обмен рядов перемещает только дыры. Верхний камень в точке прибытия поглощается, остальные остаются. Между обменами в партии нужна пауза.'],
+        float:['Что держит парящий камень?','Первые восемь ходов строят [[load-path|основания]], с девятого доступны верхние камни. В линию входят только цветные верхние камни.','Верхний камень соперника запускает отсчёт. В конце старое основание разрушается, а упавший камень становится новым. Это двухслойное правило напоминает [[maglev|магнитную левитацию]].'],
+        age:['Серый камень продолжает занимать точку.','Камень, названный в честь [[epiphyllum|эпифи́ллума]], сереет в последние три хода жизни. Он не принадлежит стороне и не входит в линию, но остаётся на месте.','По окончании срока жизни точка освобождается. Линии через пустоту не соединяются. Победу проверяют перед старением. Срок считается в действиях, в отличие от [[half-life|периода полураспада]].'],
+        line:['Тринадцать направлений в пространстве.','Три оси, шесть диагоналей граней и четыре пространственные диагонали дают [[crystallography|тринадцать направлений]]. Обратный взгляд не создаёт новую линию.','Поверните вид, чтобы увидеть скрытые камни. Пять камней на одной прямой могут стоять на разных слоях. Это схематичный пример.'],
+        spin:['Поворот вида и поворот слоя.','Перетаскивание меняет ракурс. [[four-dimensional-rotation|Поворот слоя]] переносит камни в новые точки и меняет позицию.','Выберите ось и слой, просмотрите поворот на 90 градусов и подтвердите. В партии проверяются пауза, допустимость действия и итоговые линии.'],
+        wrap:['За границей путь продолжается с другой стороны.','Выход с одной грани продолжается на противоположной в том же направлении. Это [[torus|периодическая граница]].','Камни у разных краёв могут образовать непрерывную линию. По-прежнему нужны одинаковое направление, соседние точки и обычные условия победы.'],
+        time:['В этой игре 4D означает время.','Пространственных осей остаётся три. К поворотам и связанным граням добавляются [[phase|фазы]] рассвета и ночи.','Камни сохраняют фазу установки и занимают точки. Учитываются только линии текущей фазы. Победный ход требует постановки или поворота. Задержка и ускорение не меняют длину цикла.'],
+        combo:['Чёрная дыра и срок жизни: ореол времени.','В сильной гравитации часы могут идти иначе. Это [[gravitational-time-dilation|гравитационное замедление времени]]. В примере его изображают полосы срока жизни.','На [[chebyshev|расстоянии Чебышёва]] 1 камень стареет на 0,25 за ход, на расстоянии 2 — на 0,5, дальше — на 1. Из перекрывающихся ореолов действует самый медленный. Дыра не возвращает потраченный срок, а серые камни продолжают стареть.']
+      }
+    },
+    fr:{
+      concept:'Le concept',rule:'La règle du jeu',hint:'Les termes soulignés ouvrent une explication détaillée.',reading:'Pour aller plus loin',nasa:'Pour aller plus loin : NASA · Trous noirs',
+      cards:{
+        hole:['Trous noirs : de la gravité à la règle du jeu.','Même la lumière ne peut s’échapper de l’intérieur de l’[[event-horizon|horizon des événements]]. La grille courbée évoque la [[spacetime-curvature|courbure de l’espace-temps]]. Le gaz qui tombe peut former un [[accretion-disk|disque d’accrétion]] lumineux.','Une case occupée par un trou est bloquée. Échanger deux rangées ou colonnes déplace seulement les trous. Un trou absorbe la pierre supérieure à son arrivée. Les autres pierres restent en place. Il faut attendre entre deux échanges.'],
+        float:['Qu’est-ce qui soutient une pierre flottante ?','Les huit premiers coups posent des [[load-path|fondations]]. À partir du neuvième, on peut poser des pierres supérieures. Seules les pierres supérieures colorées comptent.','Une pierre supérieure adverse déclenche un compte à rebours. À zéro, elle tombe et remplace l’ancienne fondation. La règle à deux couches évoque la [[maglev|lévitation magnétique]].'],
+        age:['Une pierre grise occupe toujours son intersection.','La pierre nommée d’après l’[[epiphyllum|épiphyllum]] grise pendant ses trois derniers coups de vie. Elle n’appartient plus à un camp et ne compte pas dans un alignement, mais reste en place.','Quand elle disparaît, l’intersection vide ne relie pas deux lignes. La victoire est vérifiée avant le vieillissement. La durée se compte en actions et diffère de la [[half-life|demi-vie]] physique.'],
+        line:['Treize directions dans l’espace.','Trois axes, six diagonales de faces et quatre diagonales dans l’espace donnent [[crystallography|treize directions]]. Une ligne vue dans l’autre sens reste la même.','Tournez la vue pour repérer les pierres cachées. Cinq pierres peuvent s’aligner sur plusieurs couches. Cette position est illustrative.'],
+        spin:['Tourner la vue ou tourner une couche.','Faire glisser le plateau change le point de vue. La [[four-dimensional-rotation|rotation d’une couche]] déplace les pierres et transforme la position.','Choisissez l’axe et la couche, prévisualisez la rotation de 90 degrés, puis confirmez. En partie, le délai, la légalité et les alignements sont vérifiés.'],
+        wrap:['Passé le bord, le chemin reprend en face.','Un trajet franchit la face et reprend sur la face opposée dans la même direction. C’est une [[torus|frontière périodique]].','Des pierres aux deux bords peuvent former une ligne continue. Il faut garder la même direction, suivre des intersections consécutives et respecter les conditions de victoire.'],
+        time:['La quatrième dimension représente le temps.','Le plateau garde trois axes. Rotation et bords reliés s’accompagnent de [[phase|phases]] d’aube et de nuit.','Les pierres gardent leur phase de pose et leur intersection. Seuls les alignements de la phase active comptent. Une pose ou une rotation doit achever la ligne. Retarder et accélérer préservent la durée du cycle.'],
+        combo:['Trou noir et durée de vie : un halo temporel.','Une gravité forte peut modifier la cadence des horloges. C’est la [[gravitational-time-dilation|dilatation gravitationnelle du temps]]. Les barres de durée de vie l’évoquent.','À une [[chebyshev|distance de Tchebychev]] de 1, le vieillissement est de 0,25 par coup, à 2 de 0,5 et plus loin de 1. Si les halos se recoupent, le rythme le plus lent s’applique. Un déplacement ne rétablit aucune durée de vie, y compris pour les pierres grises.']
+      }
+    }
+  };
+  const deepCopy={
+    ja:{
+      'event-horizon':['事象の地平面：光も戻れない境界','境界の内側からは光や信号が外の観測者に届きません。物質でできた表面ではありません。','棋盤の穴は置けない交点です。交換で穴が移動先の頂石をのみ込みます。'],
+      'spacetime-curvature':['時空の曲がり：重力と幾何学','一般相対性理論では質量とエネルギーが時空を曲げ、物体と光はその中で自然な経路を進みます。','曲がった格子は重力井戸を示す比喩です。実際の穴の表面でも、石の座標を変える計算でもありません。'],
+      'accretion-disk':['降着円盤：なぜ穴の周りが光るのか','落下するガスは高速で回転し、摩擦や圧縮で熱せられてX線などを放ちます。ブラックホール自体は光りません。','棋盤上の穴には円盤も放射もなく、列全体をのみ込むこともありません。'],
+      epiphyllum:['月下美人：一晩だけ咲く花','月下美人はメキシコと中央アメリカ原産のサボテンです。花は夜に咲き、明け方にはしぼみます。','短い開花になぞらえ、石は置いた手には老化せず、その後の行動で寿命を失います。最後の三手は灰色で、ゼロで消えます。'],
+      'half-life':['半減期：試料の半分が崩壊するまで','放射性試料の核の半分が崩壊するのにかかる時間です。個々の崩壊は確率的で、多数の核では指数的に減少します。','石は行動ごとに決まった量だけ老化し、最後の三手は灰色、ゼロで消えます。確率的な崩壊はありません。'],
+      chebyshev:['チェビシェフ距離：斜めも一歩','二点の距離は max(|x₁−x₂|, |y₁−y₂|) です。チェスの王が斜めを含む八方向へ一歩で動く距離に相当します。','距離1は周囲八交点、距離2は5×5の外周です。光輪が重なれば最も遅い速度を採用します。','縦横だけの距離の輪は菱形、直線距離では円、チェビシェフ距離では正方形になります。'],
+      'gravitational-time-dilation':['重力による時間の遅れ','一般相対性理論では、強い重力の中の時計は遠方の時計より遅く進みます。衛星測位でも相対論の補正が必要です。','穴の近くの石がゆっくり老化する演出です。0.25、0.5、1はゲームの設定値です。'],
+      phase:['位相：周期のどの位置か','波や振動などの周期の進み具合を、角度や0から1の割合で表します。','盤面には黎明と永夜の二つだけがあります。石は置いた位相を保ち、同じ位相の列だけが判定対象です。切り替えだけでは勝てません。'],
+      torus:['トーラス：向かい合う辺をつなぐ','正方形の左右と上下をそれぞれ結ぶと、ドーナツの表面にあたるトーラスができます。片側を出ると反対側へ戻ります。','棋盤の列は対応する面から同じ方向に続きます。五連には連続する交点と通常の勝利条件が必要です。'],
+      'four-dimensional-rotation':['四次元の回転：平面が回る','三次元では軸を固定して回転します。四次元では一つの平面を固定し、垂直な平面を回転できます。','このデモは三次元盤の層を回します。石の座標は変わりますが、空間軸は増えません。'],
+      crystallography:['結晶格子の方向：なぜ十三か','立方格子の無向直線は軸方向⟨100⟩が3、面対角線⟨110⟩が6、空間対角線⟨111⟩が4です。','立体盤でも同じ十三方向です。異なる層の石も、同じ方向に途切れず並べば一列になります。'],
+      maglev:['磁気浮上：触れずに支える','磁気の引力や反発で車両を浮かせ、接触による摩擦を減らします。安定には制御や特殊な材料が必要です。','最初の八手で土台を作り、九手目から頂石を置きます。相手の頂石がカウントダウンを起こし、最後に落ちて土台を置き換えます。'],
+      'load-path':['土台と荷重：重さを地面に伝える','建物の重さは基礎を通して地面に伝わります。杭や基礎版は力を分散し、不均等な沈下を防ぎます。','最初の八手は土台で、五連を作るのは頂石です。反発が終わると古い土台が壊れ、頂石が新しい土台になります。']
+    },
+    ko:{
+      'event-horizon':['사건의 지평선: 빛도 돌아오지 못하는 경계','경계 안에서 나온 빛이나 신호는 바깥 관측자에게 닿을 수 없습니다. 물질로 된 표면은 아닙니다.','판에서 블랙홀은 돌을 놓을 수 없는 점입니다. 옮겼을 때 도착점의 윗돌만 사라집니다.'],
+      'spacetime-curvature':['시공간 곡률: 기하학으로 설명하는 중력','일반 상대성 이론에서 질량과 에너지는 시공간을 휘게 하고, 물체와 빛은 그 안의 자연스러운 경로를 따릅니다.','휘어진 격자는 중력 우물의 비유입니다. 블랙홀 표면의 실제 모양이나 돌의 좌표를 바꾸는 계산은 아닙니다.'],
+      'accretion-disk':['강착 원반: 블랙홀 주변이 빛나는 이유','기체가 빠르게 돌며 마찰과 압축으로 뜨거워져 엑스선 등을 방출합니다. 블랙홀 자체는 빛을 내지 않습니다.','게임의 블랙홀은 막힌 점입니다. 원반과 복사는 없고 한 줄 전체를 삼키지 않습니다.'],
+      epiphyllum:['야화: 하룻밤 피는 선인장 꽃','멕시코와 중앙아메리카에서 자라는 선인장으로 밤에 꽃이 피고 새벽 무렵 시듭니다.','짧은 개화를 본떠 돌에 수명을 줍니다. 놓인 수에는 늙지 않으며 이후 행동으로 줄어듭니다. 마지막 세 수는 회색이고 0이면 사라집니다.'],
+      'half-life':['반감기: 시료의 절반이 붕괴하는 시간','방사성 원자핵의 절반이 붕괴하는 데 걸리는 시간입니다. 개별 붕괴는 확률적이며, 큰 시료는 지수적으로 줄어듭니다.','돌은 행동당 정해진 양만큼 늙습니다. 마지막 세 수는 회색이 되고 0에서 사라집니다. 무작위 붕괴는 없습니다.'],
+      chebyshev:['체비쇼프 거리: 대각선도 한 걸음','두 점의 거리는 max(|x₁−x₂|, |y₁−y₂|)입니다. 체스의 왕처럼 대각선을 포함한 여덟 방향으로 갈 수 있습니다.','거리 1은 인접한 여덟 점, 거리 2는 5×5의 바깥쪽 고리입니다. 겹치면 가장 느린 속도를 적용합니다.','가로세로 거리, 직선 거리, 체비쇼프 거리의 고리는 각각 마름모, 원, 정사각형입니다.'],
+      'gravitational-time-dilation':['중력 시간 지연: 강한 중력에서 시계는 느려진다','일반 상대성 이론에서 강한 중력 속 시계는 멀리 떨어진 시계보다 느립니다. 위성 항법에도 상대론적 보정이 필요합니다.','블랙홀 근처에서 돌이 천천히 늙는 연출입니다. 0.25, 0.5, 1은 게임 설정값입니다.'],
+      phase:['위상: 주기 속 위치','파동이나 진동의 진행 상태를 각도 또는 0에서 1 사이의 비율로 나타냅니다.','판의 위상은 새벽과 밤뿐입니다. 돌은 놓인 위상을 기억하며 현재 위상의 줄만 판정 대상입니다. 위상 전환만으로는 이기지 않습니다.'],
+      torus:['토러스: 마주 보는 변을 잇기','정사각형의 왼쪽과 오른쪽, 위와 아래를 이으면 도넛 표면 모양의 토러스가 됩니다. 한쪽을 나가면 반대쪽으로 돌아옵니다.','판에서도 줄이 맞은편 경계에서 같은 방향으로 계속됩니다. 연속한 교차점과 일반 승리 조건은 그대로입니다.'],
+      'four-dimensional-rotation':['4차원 회전: 평면으로 돌기','3차원에서는 보통 한 축을 고정합니다. 4차원에서는 한 평면을 고정하고 그에 수직인 평면을 돌릴 수 있습니다.','시연에서는 3차원 판의 한 층이 돕니다. 돌의 좌표는 옮겨지지만 공간 축은 늘지 않습니다.'],
+      crystallography:['결정 격자의 방향: 열세 개인 이유','정육면체 격자에는 축 ⟨100⟩ 3개, 면 대각선 ⟨110⟩ 6개, 공간 대각선 ⟨111⟩ 4개가 있습니다. 반대 방향은 같은 줄로 셉니다.','입체 판에서도 같은 열세 방향을 씁니다. 서로 다른 층의 돌이라도 같은 방향에 연속하면 오목이 됩니다.'],
+      maglev:['자기 부상: 닿지 않고 들어 올리기','전자기 인력이나 반발로 차량을 띄워 마찰을 줄입니다. 안정적으로 띄우려면 제어 장치나 특수 재료가 필요합니다.','처음 여덟 수는 받침돌을 놓고 아홉 번째부터 윗돌을 놓습니다. 상대 윗돌은 반발 시간을 시작하며, 끝에서 떨어져 받침을 바꿉니다.'],
+      'load-path':['기초와 하중: 무게가 땅에 닿는 길','건물의 하중은 기초를 거쳐 지면에 전달됩니다. 말뚝과 기초판은 하중을 나누고 고르지 않은 침하를 막습니다.','처음 여덟 수는 받침돌이며 색이 있는 윗돌만 오목을 만듭니다. 반발이 끝나면 윗돌이 떨어져 기존 받침을 대신합니다.']
+    },
+    ru:{
+      'event-horizon':['Горизонт событий: граница, откуда свет не возвращается','Свет и сигналы изнутри границы не доходят до наблюдателя снаружи. Это не материальная поверхность.','На доске дыра занимает недоступную точку. После обмена она поглощает лишь верхний камень в точке прибытия.'],
+      'spacetime-curvature':['Кривизна пространства-времени: геометрия гравитации','В общей теории относительности масса и энергия искривляют пространство-время. Тела и свет движутся по естественным путям этой геометрии.','Изогнутая сетка лишь изображает гравитационный колодец. Она не показывает физическую поверхность и не меняет координат камней.'],
+      'accretion-disk':['Аккреционный диск: почему окрестности дыры светятся','Падающий газ быстро вращается и нагревается из-за трения и сжатия. Он испускает рентгеновское и другое излучение. Сама дыра не светится.','У игровой дыры нет диска или излучения. Она блокирует одну точку и не поглощает целые линии.'],
+      epiphyllum:['Эпифиллум: цветок на одну ночь','Этот кактус родом из Мексики и Центральной Америки цветёт ночью. К рассвету цветок увядает.','В память о коротком цветении камень имеет срок жизни. При постановке он не стареет, затем стареет с каждым действием. Последние три хода он серый, при нуле исчезает.'],
+      'half-life':['Период полураспада: время распада половины образца','Отдельное ядро распадается случайно. Для большого образца число оставшихся ядер убывает по экспоненте.','Камни стареют на заданную величину за действие. Последние три хода они серые, при нуле исчезают. Случайного распада нет.'],
+      chebyshev:['Расстояние Чебышёва: ход короля','Между двумя точками это max(|x₁−x₂|, |y₁−y₂|). Как шахматный король, можно шагнуть в любую из восьми соседних точек.','При расстоянии 1 получается кольцо из восьми соседей, при 2 — внешний край квадрата 5×5. При наложении колец применяется самый медленный темп.','Манхэттенское, евклидово и чебышёвское расстояния дают соответственно ромб, круг и квадрат.'],
+      'gravitational-time-dilation':['Гравитационное замедление времени','В общей теории относительности часы глубже в поле тяготения идут медленнее далёких часов. Спутниковая навигация требует релятивистской поправки.','Камни возле дыры стареют медленнее лишь по правилу. Множители 0,25, 0,5 и 1 задаёт игра.'],
+      phase:['Фаза: положение внутри цикла','У волны или колебания положение внутри цикла можно задать углом или числом от 0 до 1.','На доске есть рассвет и ночь. Камни сохраняют фазу установки. Считаются линии текущей фазы, и сама смена фазы не даёт победу.'],
+      torus:['Тор: соединяем противоположные края','Если соединить две пары противоположных сторон квадрата, получится поверхность тора. Уход с одной стороны возвращает с другой.','На доске линия продолжается с противоположной грани в том же направлении. Для победы нужны последовательные точки и обычные правила.'],
+      'four-dimensional-rotation':['Поворот в 4D: поворот в плоскости','В 3D обычно фиксируется ось. В 4D можно зафиксировать одну плоскость и повернуть перпендикулярную ей плоскость.','Здесь поворачивается слой трёхмерной доски. Координаты камней меняются, число пространственных осей остаётся прежним.'],
+      crystallography:['Направления кристаллической решётки: почему тринадцать','В кубической решётке три оси ⟨100⟩, шесть диагоналей граней ⟨110⟩ и четыре пространственные диагонали ⟨111⟩. Обратный ход не даёт новой линии.','На объёмной доске столько же направлений. Камни на разных слоях входят в линию, если занимают соседние точки одного направления.'],
+      maglev:['Маглев: подъём без контакта','Электромагнитные силы приподнимают вагон и уменьшают трение. Для устойчивости нужны управление или особые материалы.','Первые восемь ходов создают основания, с девятого доступны верхние камни. Верхний камень соперника запускает отсчёт и в конце заменяет основание.'],
+      'load-path':['Фундамент и нагрузка: как вес передаётся грунту','Фундаменты передают вес и другие нагрузки в грунт. Сваи и плиты распределяют нагрузку и предотвращают неравномерную осадку.','Первые восемь ходов создают основания, а в линии участвуют только цветные верхние камни. После отсчёта верхний камень падает и заменяет разрушенное основание.']
+    },
+    fr:{
+      'event-horizon':['Horizon des événements : une limite sans retour','Ni la lumière ni un signal émis au-delà de cette limite ne peuvent atteindre un observateur extérieur. Ce n’est pas une surface matérielle.','Sur le plateau, le trou bloque une intersection. Quand on le déplace, seule la pierre supérieure à son arrivée est absorbée.'],
+      'spacetime-curvature':['Courbure de l’espace-temps : la gravité comme géométrie','En relativité générale, la masse et l’énergie courbent l’espace-temps. Les objets et la lumière suivent les trajectoires naturelles de cette géométrie.','La grille courbée évoque un puits gravitationnel. Elle ne représente pas la surface réelle du trou et ne modifie aucune coordonnée.'],
+      'accretion-disk':['Disque d’accrétion : pourquoi les alentours du trou brillent','Le gaz en chute tourne rapidement. La compression et les frottements le chauffent et il émet des rayons X, entre autres. Le trou lui-même n’émet pas de lumière.','Sur le plateau, le trou bloque une case. Il ne forme pas de disque, n’émet rien et n’absorbe aucune rangée entière.'],
+      epiphyllum:['Épiphyllum : une fleur de cactus qui ne dure qu’une nuit','Ce cactus du Mexique et d’Amérique centrale fleurit la nuit. La fleur se flétrit à l’aube.','La pierre emprunte cette image : elle ne vieillit pas au coup de sa pose, puis chaque action réduit sa durée de vie. Elle grise pendant les trois derniers coups et disparaît à zéro.'],
+      'half-life':['Demi-vie : le temps de désintégration de la moitié d’un échantillon','La désintégration d’un noyau est probabiliste. Dans un grand échantillon, le nombre de noyaux restants décroît de façon exponentielle.','Chaque action réduit la durée de vie d’une quantité fixée. La pierre grise pendant les trois derniers coups et disparaît à zéro, sans tirage aléatoire.'],
+      chebyshev:['Distance de Tchebychev : comme un roi aux échecs','Entre deux points, elle vaut max(|x₁−x₂|, |y₁−y₂|). On peut avancer vers l’un des huit voisins, diagonales comprises.','À distance 1 se trouvent les huit voisins, à distance 2 le contour du carré de 5×5. Les halos superposés appliquent le rythme le plus lent.','Les distances de Manhattan, euclidienne et de Tchebychev produisent respectivement un losange, un cercle et un carré.'],
+      'gravitational-time-dilation':['Dilatation gravitationnelle du temps','Selon la relativité générale, une horloge plongée plus profondément dans un champ de gravité avance plus lentement qu’une horloge distante. La navigation par satellite demande une correction relativiste.','Près du trou, on représente des pierres qui vieillissent plus lentement. Les coefficients 0,25, 0,5 et 1 sont des réglages du jeu.'],
+      phase:['Phase : une position dans un cycle','Pour une onde ou une oscillation, on décrit la position dans le cycle par un angle ou par une fraction entre 0 et 1.','Sur le plateau, les phases sont l’aube et la nuit. Chaque pierre garde sa phase de pose. Seules les lignes de la phase active comptent. Changer de phase ne suffit pas à gagner.'],
+      torus:['Tore : relier les bords opposés','Si l’on relie les côtés opposés d’un carré, on obtient la surface d’un tore. En sortant par un bord, on revient par l’autre.','Une ligne traverse la frontière et reprend en face dans la même direction. Les intersections doivent toujours être consécutives et respecter les règles de victoire.'],
+      'four-dimensional-rotation':['Rotation en 4D : une rotation dans un plan','En 3D, on fixe généralement un axe. En 4D, on peut fixer un plan et faire tourner le plan perpendiculaire.','Ici, on tourne une couche d’un plateau en 3D. Les pierres changent de coordonnées et le nombre d’axes spatiaux reste le même.'],
+      crystallography:['Directions cristallographiques : pourquoi treize ?','Un réseau cubique possède trois axes ⟨100⟩, six diagonales de faces ⟨110⟩ et quatre diagonales spatiales ⟨111⟩. Le sens inverse ne crée pas une autre ligne.','Le plateau 3D utilise les mêmes treize directions. Des pierres de couches différentes peuvent former une ligne si leurs intersections sont consécutives.'],
+      maglev:['Lévitation magnétique : soulever sans contact','Des forces électromagnétiques soulèvent un véhicule et réduisent les frottements. La stabilité demande un contrôle actif ou des matériaux adaptés.','Les huit premiers coups posent les fondations. Dès le neuvième, une pierre supérieure adverse peut déclencher un compte à rebours, puis tomber et remplacer la fondation.'],
+      'load-path':['Fondations et charges : comment le poids atteint le sol','Le bâtiment transmet ses charges au sol par les fondations. Les pieux et les dalles les répartissent et limitent les tassements irréguliers.','Les huit premiers coups posent les fondations. Seules les pierres supérieures colorées comptent. À la fin du compte à rebours, la pierre supérieure tombe et remplace la fondation détruite.']
+    }
+  };
   const knowledgeStack=[];
   let knowledgeTrigger=null;
   const backButton=$('journeyKnowledgeBack');
@@ -3390,7 +3768,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   function renderEntry(record){
     const entry=record.entry,body=$('journeyKnowledgeBody');
     $('journeyKnowledgeTitle').textContent=entry.title;
-    body.replaceChildren();body.lang=cn()?'zh-CN':'en';
+    body.replaceChildren();
     let linked=false;
     for(const [heading,text] of entry.sections){
       const h=document.createElement('h3');h.textContent=heading;body.appendChild(h);
@@ -3399,14 +3777,22 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     if(entry.reading){
       const a=document.createElement('a');a.href=entry.reading.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=entry.reading.label;body.appendChild(a);
     }
-    if(linked){const hint=document.createElement('p');hint.className='journey-knowledge-hint';hint.textContent=cn()?'带下划线的词可以点开细讲。':'Underlined terms open a deeper explanation.';body.appendChild(hint);}
+    if(linked){const hint=document.createElement('p');hint.className='journey-knowledge-hint';hint.textContent=knowledgeCopy[lang]?.hint||(cn()?'带下划线的词可以点开细讲。':'Underlined terms open a deeper explanation.');body.appendChild(hint);}
     backButton.hidden=knowledgeStack.length<2;
     $('journeyKnowledgeClose').setAttribute('aria-label',knowledgeStack.length>1?words.back:words.close);
     knowledge.scrollTop=record.scroll||0;
   }
   function openDeep(key){
     if(knowledgeStack.some(record=>record.key===key))return;
-    const entry=(DEEP[cn()?'zh':'en']||DEEP.zh)[key];if(!entry)return;
+    let entry=DEEP[lang]?.[key];
+    const translated=deepCopy[lang]?.[key];
+    if(translated){
+      const [title,concept,rule,comparison]=translated, copy=knowledgeCopy[lang];
+      const sections=[[copy.concept,concept],[copy.rule,rule]];
+      if(comparison)sections.push([title,comparison]);
+      entry={title,sections,reading:{href:DEEP.en[key].reading.href,label:copy.reading+' · '+title}};
+    }
+    if(!entry)return;
     const current=knowledgeStack[knowledgeStack.length-1];
     current.scroll=knowledge.scrollTop;current.focusKey=key;
     knowledgeStack.push({key,entry,scroll:0});
@@ -3421,8 +3807,13 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     if(record.focusKey){const target=$('journeyKnowledgeBody').querySelector('[data-deep-key="'+record.focusKey+'"]');if(target)target.focus({preventScroll:true});}
     return true;
   }
-  function openKnowledge(kind){
-    const is2=kind==='two',key=is2?s2.mode:kind==='three'?s3.mode:'time';
+  function knowledgeEntry(key){
+    const copy=knowledgeCopy[lang];
+    if(copy){
+      const [title,concept,rule]=copy.cards[key];
+      return {title,sections:[[copy.concept,concept],[copy.rule,rule]],
+        reading:key==='hole'?{href:'https://science.nasa.gov/universe/black-holes/',label:copy.nasa}:null};
+    }
     const data=cn()?{
       hole:['黑洞：从引力井，到棋盘上的变数。','物理中的概念','黑洞是引力极强的天体区域。[[event-horizon|事件视界]]以内，连光也无法逃离。教科书常用弯曲的网格比喻[[spacetime-curvature|时空曲率]]。黑洞本身不发光，周围落入的气体可能形成[[accretion-disk|吸积盘]]。这里的漏斗只是可视化类比，不是黑洞真实表面的形状。','游戏中的规则','棋盘上的黑洞是不可落子的位置。交换两行或两列时，只移动黑洞；移入黑洞的顶子被吞，其余棋子不移动。正式交换还受冷却限制。网格不会真的因“重力”改变棋子坐标。'],
       float:['浮空连珠：谁托起了这一颗子？','地基与顶子','前八次落子先铺[[load-path|地基]]，第九次起可以放顶子。只有顶层有色棋子参与五连。','归属与排斥','同色顶子与地基相安无事；对方的顶子触发排斥倒计时。倒计时归零时，旧地基被摧毁，顶子坠落成为新的同色地基。这种托举与坠落常被拿来和[[maglev|磁悬浮]]比较，但棋局里只是两层规则。'],
@@ -3442,7 +3833,11 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     };
     data.combo=cn()?['黑洞与昙花：时间光环。','概念中的含义','强引力环境中的时间流逝可以与远处不同，广义相对论称这种效应为[[gravitational-time-dilation|引力时间膨胀]]。本页用不同速度的寿命条表达这种意象，不进行真实引力计算。','游戏中的规则','同时开启黑洞与昙花后，以[[chebyshev|切比雪夫距离]]计算光环：距离1的八邻域每个动作老化0.25手，距离2老化0.5手，更远处老化1手。重叠光环取最慢速度，不相加。黑洞移动不重置已经消耗的寿命，灰子也继续老化。']:['Black holes and lifetimes: the time halo.','The concept','Time in a strong gravitational environment can pass differently from time far away; general relativity calls this [[gravitational-time-dilation|gravitational time dilation]]. The lifetime bars are a visual analogy, not a gravity simulation.','The game rule','With both features enabled, [[chebyshev|Chebyshev distance]] 1 ages by 0.25 moves per action; distance 2 ages by 0.5; farther away by 1. Overlapping halos use the slowest rate. Moving a hole does not reset aging; gray stones keep aging.'];
     const d=data[key];if(key!=='hole'){d[1]=cn()?'概念中的含义':'The concept';d[3]=cn()?'游戏中的规则':'The game rule';}
-    const entry={title:d[0],sections:[[d[1],d[2]],[d[3],d[4]]],reading:key==='hole'?{href:'https://science.nasa.gov/universe/black-holes/',label:cn()?'延伸阅读：NASA · 黑洞':'Further reading: NASA · Black holes'}:null};
+    return {title:d[0],sections:[[d[1],d[2]],[d[3],d[4]]],reading:key==='hole'?{href:'https://science.nasa.gov/universe/black-holes/',label:cn()?'延伸阅读：NASA · 黑洞':'Further reading: NASA · Black holes'}:null};
+  }
+  function openKnowledge(kind){
+    const key=kind==='two'?s2.mode:kind==='three'?s3.mode:'time';
+    const entry=knowledgeEntry(key);
     knowledgeTrigger=document.activeElement;
     knowledgeStack.length=0;knowledgeStack.push({key,entry,scroll:0});
     renderEntry(knowledgeStack[0]);
@@ -3558,7 +3953,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   const mask = document.createElement('canvas'), ink = mask.getContext('2d', {willReadFrequently:true});
   if (!ink) return;
   const brush = '"BrushSub", "STXingkai", "华文行楷", "STKaiti", "华文楷体", "KaiTi", serif';
-  const latin = 'Georgia, "Times New Roman", serif';
+  const latin = '"Gomoku Lettering"';
   const chars = '@%#*+=:.';
   let width=0, height=0, layers=[], frame=0, stopped=false, last=0;
   const started=performance.now(), pointer={x:-1000,y:-1000};
@@ -3639,7 +4034,10 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
     canvas.removeEventListener('pointerleave',leave);canvas.removeEventListener('pointerup',leave);canvas.removeEventListener('pointercancel',leave);
   }};
   resize();frame=requestAnimationFrame(tick);
-  if(document.fonts)document.fonts.load('600 100px "BrushSub"','五子魔方').then(resize).catch(()=>{});
+  if(document.fonts)Promise.allSettled([
+    document.fonts.load('600 100px "BrushSub"','五子魔方'),
+    document.fonts.load('600 100px "Gomoku Lettering"','Gomokube'),
+  ]).then(resize);
 })();
 </script>
 <!-- STARTUP-ASCII-END -->
@@ -6298,7 +6696,6 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
   <button id="rulesBtn" title="查看完整规则 / Full rules" data-i18n="rulesBtn">具体规则</button>
 
   <!-- 对局记录。语言键仍是第一个孩子：
-       #langList 的 left:0 锚的就是第一个孩子，插到前面会让语言列表对着别处展开。
        点开是一个浮层（与规则浮层互斥），里面是最近 50 局的一句话摘要。 -->
   <button id="historyBtn" data-i18n="historyBtn">记录</button>
   <!-- 打赏。纯赞助，不绑定任何权益；和规则/记录同一套砖头样式。 -->
@@ -6614,7 +7011,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
 <div id="setup">
   <div class="titleRow">
-    <div class="seal serif">弈</div>
+    <div class="seal" lang="zh-CN" aria-hidden="true">弈</div>
     <div>
       <!-- v3.1.6 起标题是三行：主标题 / 副标题 / 保留的十三向那行。
            【h1 里不许有子元素】applyStatic 是拿 textContent 覆写的，塞进去的任何
@@ -14174,6 +14571,7 @@ const Game = {
     this.rulesRendered = false;
     // 按钮宽度随语言变，状态行的留白要重新量。
     this.layoutTopRight();
+    window.GomokuIntro?.setLanguage?.(LANG);
   },
 
   /** 语言列表里那六个按钮的 id，顺序和 LANGS 一致（语言按钮的顺序就是列表的顺序）。 */
@@ -14195,7 +14593,8 @@ const Game = {
     // 漏了的话那个按钮在无障碍上就永远显示"没展开"
     btn.setAttribute("aria-expanded", want ? "true" : "false");
     if (want) {
-      if (this.el.compactNav) this.el.compactNav.open = false;
+      const menu = document.getElementById("compactNav");
+      if (menu) menu.open = false;
       this.syncLangList();
     }
   },
@@ -20599,7 +20998,7 @@ const GameExport = (function () {
     ctx.globalAlpha = 1;
   }
 
-  function seal(ctx, x, y, s, titleFont) {
+  function seal(ctx, x, y, s) {
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2);
     ctx.rotate(-2 * Math.PI / 180);
@@ -20612,7 +21011,8 @@ const GameExport = (function () {
     roundRect(ctx, -s / 2 + 2, -s / 2 + 2, s - 4, s - 4, s * 0.10);
     ctx.stroke();
     ctx.fillStyle = "#fdfaf2";
-    ctx.font = "600 " + Math.round(s * 0.58) + "px " + titleFont;
+    const sealFont = getComputedStyle(document.documentElement).getPropertyValue("--zh-serif").trim();
+    ctx.font = Math.round(s * 0.58) + "px " + sealFont;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("弈", 0, s * 0.03);
@@ -20773,7 +21173,7 @@ const GameExport = (function () {
     paper(ctx, W, 1440);
     frame(ctx, W, 1440);
 
-    seal(ctx, W - 64 - 92, 62, 92, tf);
+    seal(ctx, W - 64 - 92, 62, 92);
     const title = titleOf(game);
     const ts = fitSize(ctx, title, W - 280, (s) => "600 " + s + "px " + tf, 84, 40);
     ctx.fillStyle = hex("--text");
@@ -20908,7 +21308,7 @@ const GameExport = (function () {
     paper(ctx, W, H);
     frame(ctx, W, H);
 
-    seal(ctx, 64, 62, 84, tf);
+    seal(ctx, 64, 62, 84);
     const title = titleOf(game);
     const ts = fitSize(ctx, title, W - 260, (s) => "600 " + s + "px " + tf, 64, 34);
     ctx.fillStyle = hex("--text");
