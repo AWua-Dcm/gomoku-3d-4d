@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.1.0">
+<meta name="application-version" content="5.1.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -959,17 +959,11 @@ html.app-loading body { visibility: hidden; }
   #aiRange:disabled { opacity: .45; cursor: default; }
   #aiLevel.dim #aiLevelName { opacity: .45; }
 
-  /* 极限档：拉条上移几像素，下方出小字。
-     【两处都必须脱离文档流】这是唯一能同时满足两件事的写法：
-       · 用户要求「不影响其他按键的位置」
-       · browser-check 钉着 #aiLevelRow 高度 <= 48px、拉条水平居中偏差 <= 1px
-     用 transform 而不是 margin/position —— transform 不参与布局计算，
-     行高和下面所有行的位置一个像素都不动。小字用 position:absolute，同理。 */
-  #aiLevel[data-lv="4"] #aiRange { transform: translateY(-5px); }
+  /* 提示独立定位，滑条在切换档位时不移动。 */
   #aiHint {
     position: absolute; top: 100%; left: 50%;
     transform: translateX(-50%);
-    margin-top: -3px;                 /* 拉条上移了 5px，收回来一点，别离太远 */
+    margin-top: 1px;
     font-size: 11px; line-height: 1.2;
     color: var(--dim); white-space: nowrap;
     pointer-events: none;             /* 别挡住下面那一行的点击 */
@@ -2732,7 +2726,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 #setup .deep-control, #highSetup .deep-control {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 0;
   position: relative;
   min-width: 0;
   --deep-purple: #522c6c;
@@ -2743,17 +2737,17 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 }
 #setup .deep-control .deep-switch, #highSetup .deep-control .deep-switch {
   display: inline-grid; place-items: center; width: 27px; flex: 0 0 27px;
+  -webkit-tap-highlight-color: transparent;
 }
 .deep-switch svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .deep-switch[aria-pressed="true"] svg { fill: currentColor; }
 .deep-switch:disabled { opacity: .36; cursor: default; }
 #setup .deep-control .deep-help, #highSetup .deep-control .deep-help {
-  padding-inline: 2px; font: 600 11px/1.2 system-ui, sans-serif; text-align: start;
+  padding-inline: 1px; font: 600 11px/1.2 system-ui, sans-serif; text-align: start;
 }
 .deep-control .deep-help:hover { text-decoration: underline; text-underline-offset: 3px; }
-#setup .deep-control .deep-switch:not(:disabled):hover, #highSetup .deep-control .deep-switch:not(:disabled):hover {
-  border-color: #9c7aaf;
-}
+#setup .deep-control .deep-switch:focus:not(:focus-visible),
+#highSetup .deep-control .deep-switch:focus:not(:focus-visible) { outline: none; }
 .deep-help-popup {
   position: absolute; z-index: 12; bottom: calc(100% + 5px); right: 0;
   display: block; width: min(250px, calc(100vw - 40px)); padding: 10px 12px;
@@ -2762,7 +2756,8 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 }
 .deep-help-popup[hidden] { display: none; }
 #aiLevel .deep-control + #aiHint { width: 100%; }
-#aiLevel #aiLevelName { position: static; margin: 0; }
+#aiLevel #aiLevelName { position: static; margin: 0; min-inline-size: 5.8em; }
+:is(html[lang^="zh"], html[lang^="ja"], html[lang^="ko"]) #aiLevel #aiLevelName { min-inline-size: 2em; }
 #deepMoveNow { margin-inline-start: 5px; flex: 0 0 auto; }
 #deepMoveNow[hidden], #deepPonderState[hidden] { display: none; }
 #deepPonderState { color: var(--dim); font-size: 12px; }
@@ -2789,8 +2784,10 @@ html[lang^="zh"] #highSetup .high-level output { flex-shrink: 0; }
   border-color: #b99bc8;
   color: #482657;
 }
-#highSetup :is(#highTimingBtn, #highConfirmMove, #highTimingPanel button):hover {
-  background: #ebd9f2;
+@media (hover: hover) and (pointer: fine) {
+  #highSetup #highTimingBtn:not([aria-expanded="true"]):hover,
+  #highSetup #highConfirmMove:not([aria-pressed="true"]):hover,
+  #highSetup #highTimingPanel button:not(.sel):hover { background: #ebd9f2; }
 }
 #highSetup #highTimingBtn[aria-expanded="true"] {
   background: #e4ccec;
@@ -7598,7 +7595,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
         <input type="range" id="aiRange" min="0" max="4" step="1" value="1">
         <span id="aiLevelName"></span>
         <span class="deep-control">
-          <button type="button" id="deepThinkToggle" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
+          <button type="button" id="deepThinkToggle" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
           <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="deepThinkHelp">深度思考</button>
           <span class="deep-help-popup" id="deepThinkHelp" hidden></span>
         </span>
@@ -7909,7 +7906,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
             <input type="range" id="highLevel" min="0" max="4" step="1" value="1">
             <output id="highLevelName" for="highLevel"></output>
             <span class="deep-control">
-          <button type="button" id="highDeepThink" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
+          <button type="button" id="highDeepThink" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
           <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="highDeepThinkHelp">深度思考</button>
           <span class="deep-help-popup" id="highDeepThinkHelp" hidden></span>
         </span>

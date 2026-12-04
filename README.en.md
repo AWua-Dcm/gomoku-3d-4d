@@ -339,6 +339,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.12.05
 
+- 🔧 **v5.1.1** Fixed the touch states for the lightning toggle and move confirmation, kept the difficulty slider in place, and refined icon size and spacing.
 - ✨ **v5.1.0** Added the Deep Thought lightning control with background analysis and timed move selection, improved tactical and rotation search, and refined the high-dimensional timing and move confirmation previews.
 
 ### 2026.12.04
