@@ -339,6 +339,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.12.04
 
+- 🔧 **v5.0.1** Aligned the Higher Dimensions settings layout with the main setup, added the reverse transition on return, and kept pixels fixed while revealing the full preview as soon as the transition ends.
 - ✨ **v5.0.0** Added Higher Dimensions with a full-screen pixel transition and interactive board, guide, and settings previews for 5D–7D. Renamed the playable 2D–4D modes, made tutorial hints collapsible, and clarified the rotation and day/night instructions.
 
 ### 2026.12.02

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.0.0">
+<meta name="application-version" content="5.0.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -926,7 +926,7 @@ html.app-loading body { visibility: hidden; }
   #aiLevel[data-lv="2"] { --lv: #2f5d7c; }
   #aiLevel[data-lv="3"] { --lv: #9c6b1f; }
   #aiLevel[data-lv="4"] { --lv: #9c3428; }
-  #aiRange {
+  :is(#aiRange, #highLevel) {
     -webkit-appearance: none; appearance: none;
     width: 104px; height: 26px; margin: 0; padding: 0;
     border: 1px solid var(--border); border-radius: 3px;
@@ -935,15 +935,15 @@ html.app-loading body { visibility: hidden; }
     cursor: pointer;
   }
   /* 轨和槽都清空，让上面那条渐变透出来（滑块本身还是自己画的） */
-  #aiRange::-webkit-slider-runnable-track { height: 100%; background: transparent; border: 0; }
-  #aiRange::-moz-range-track { height: 100%; background: transparent; border: 0; }
-  #aiRange::-webkit-slider-thumb {
+  :is(#aiRange, #highLevel)::-webkit-slider-runnable-track { height: 100%; background: transparent; border: 0; }
+  :is(#aiRange, #highLevel)::-moz-range-track { height: 100%; background: transparent; border: 0; }
+  :is(#aiRange, #highLevel)::-webkit-slider-thumb {
     -webkit-appearance: none; appearance: none;
     width: 12px; height: 24px; margin-top: 0;
     border: 1px solid var(--stone-edge); border-radius: 2px;
     background: #f7f2e8;
   }
-  #aiRange::-moz-range-thumb {
+  :is(#aiRange, #highLevel)::-moz-range-thumb {
     width: 12px; height: 24px;
     border: 1px solid var(--stone-edge); border-radius: 2px;
     background: #f7f2e8;
@@ -2612,8 +2612,6 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 #highSetup::selection, #highSetup *::selection { color: white; background: var(--high-accent); }
 #highSetup:focus { outline: none; }
 #highSetup :focus-visible { outline: 2px solid var(--high-accent); outline-offset: 4px; }
-#highSetup[open] .high-content { animation: high-arrive 320ms cubic-bezier(.22, .7, .32, 1) both; }
-@keyframes high-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
 
 .high-content {
   width: min(100%, 1536px);
@@ -2736,22 +2734,61 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   padding-top: 14px;
   border-top: 1px solid var(--high-edge);
 }
-.high-options fieldset {
-  min-width: 0;
-  margin: 0 0 12px;
-  padding: 0;
-  border: 0;
-  text-align: center;
+.high-setting-rows {
+  display: grid;
+  grid-template-columns: fit-content(36%) minmax(0, clamp(170px, 52vw, 202px));
+  justify-content: center;
+  gap: 10px;
 }
-.high-options legend { float: left; width: 100%; margin-bottom: 8px; font-size: 13px; font-weight: 650; color: var(--high-soft-ink); }
-.high-choices { display: flex; clear: both; flex-wrap: wrap; gap: 8px; justify-content: center; }
-.high-choices button { flex: 0 1 auto; min-width: 116px; }
-#highPresets button { min-width: 128px; }
-.high-preset-copy { margin: 6px auto 0; font-size: 13px; line-height: 1.45; color: var(--high-soft-ink); }
-.high-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; border-top: 1px solid var(--high-edge); padding-top: 13px; }
-.high-level { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 42px; font-size: 13px; }
-.high-level input { width: min(120px, 48%); accent-color: var(--high-accent); }
-.high-status { margin: 3px 0 0; text-align: center; font-size: 12px; color: var(--high-soft-ink); }
+.high-setting-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, auto) minmax(0, 202px);
+  grid-template-columns: subgrid;
+  align-items: center;
+  min-height: 38px;
+  column-gap: 10px;
+}
+.high-setting-label {
+  min-width: 0;
+  color: var(--high-soft-ink);
+  text-align: right;
+  font-size: 14px;
+  line-height: 1.3;
+}
+.high-choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+#highSetup .high-content .high-choices button {
+  min-width: 0;
+  min-height: 38px;
+  padding: 7px 10px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.high-preset-copy {
+  grid-column: 1 / -1;
+  margin: -4px 0 3px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--high-soft-ink);
+}
+.high-level {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  --lv: var(--high-accent);
+  --well: #eadcf2;
+  --border: var(--high-edge);
+  --stone-edge: var(--high-accent);
+}
+.high-level #highLevel { flex: 0 1 104px; min-width: 0; }
+.high-level output { min-width: 0; color: var(--high-accent); font-size: 13.5px; font-weight: 600; }
+.high-status { margin: 11px 0 0; text-align: center; font-size: 12px; color: var(--high-soft-ink); }
 .high-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 @media (max-width: 590px) {
@@ -2770,13 +2807,8 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   .high-card[data-high-side="right"] .high-card-dimension { text-align: end; }
   .high-scene-help { margin-top: 2px; margin-bottom: 12px; }
   .high-options { padding-top: 11px; }
-  .high-match { gap: 5px 6px; }
-  #highSetup .high-content .high-match .high-choices button { flex: 1 1 0; min-width: 0; padding-inline: 5px; font-size: 13px; overflow-wrap: anywhere; }
+  #highSetup .high-content .high-choices button { padding-inline: 6px; font-size: 13px; }
 }
-@media (prefers-reduced-motion: reduce) {
-  #highSetup[open] .high-content { animation: none; }
-}
-
 .high-tools {
   display: flex;
   align-items: center;
@@ -7693,44 +7725,45 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       <summary id="highGuideLabel" aria-controls="highGuideBody">玩法介绍</summary>
       <dl id="highGuideBody"></dl>
     </details>
+
     <div class="high-options">
-      <fieldset>
-        <legend id="highPresetLabel">玩法模式</legend>
-        <div id="highPresets" class="high-choices">
-          <button type="button" data-high-preset="0" aria-pressed="true"></button>
-          <button type="button" data-high-preset="1" aria-pressed="false"></button>
+      <div class="high-setting-rows">
+        <div class="high-setting-row" role="group" aria-labelledby="highPresetLabel" aria-describedby="highPresetCopy">
+          <span class="high-setting-label" id="highPresetLabel" data-high-copy="rowLabelMode">对局模式</span>
+          <div id="highPresets" class="high-choices">
+            <button type="button" data-high-preset="0" aria-pressed="true"></button>
+            <button type="button" data-high-preset="1" aria-pressed="false"></button>
+          </div>
         </div>
         <p id="highPresetCopy" class="high-preset-copy"></p>
-      </fieldset>
-      <div class="high-match">
-        <fieldset>
-          <legend data-high-copy="rowLabelFirst">谁先手</legend>
+        <div class="high-setting-row" role="group" aria-labelledby="highFirstLabel">
+          <span class="high-setting-label" id="highFirstLabel" data-high-copy="rowLabelFirst">谁先手</span>
           <div class="high-choices">
             <button type="button" data-high-field="first" data-high-value="1" data-high-copy="firstBlack" aria-pressed="true">黑棋先手</button>
             <button type="button" data-high-field="first" data-high-value="2" data-high-copy="firstWhite" aria-pressed="false">白棋先手</button>
           </div>
-        </fieldset>
-        <fieldset>
-          <legend data-high-copy="rowLabelAi">对手</legend>
+        </div>
+        <div class="high-setting-row" role="group" aria-labelledby="highOpponentLabel">
+          <span class="high-setting-label" id="highOpponentLabel" data-high-copy="rowLabelAi">对手</span>
           <div class="high-choices">
             <button type="button" data-high-field="opponent" data-high-value="human" data-high-copy="aiHuman" aria-pressed="true">人类</button>
             <button type="button" data-high-field="opponent" data-high-value="cpu" data-high-copy="aiCpu" aria-pressed="false">人机</button>
           </div>
-        </fieldset>
-        <fieldset data-high-cpu hidden>
-          <legend id="highLevelLabel">人机难度</legend>
+        </div>
+        <div class="high-setting-row" data-high-cpu hidden>
+          <label class="high-setting-label" id="highLevelLabel" for="highLevel">人机难度</label>
           <div class="high-level">
-            <input type="range" id="highLevel" min="0" max="4" value="1" aria-labelledby="highLevelLabel">
+            <input type="range" id="highLevel" min="0" max="4" step="1" value="1">
             <output id="highLevelName" for="highLevel"></output>
           </div>
-        </fieldset>
-        <fieldset data-high-cpu hidden>
-          <legend data-high-copy="rowLabelOrder">谁先下</legend>
+        </div>
+        <div class="high-setting-row" data-high-cpu hidden role="group" aria-labelledby="highOrderLabel">
+          <span class="high-setting-label" id="highOrderLabel" data-high-copy="rowLabelOrder">谁先下</span>
           <div class="high-choices">
             <button type="button" data-high-field="order" data-high-value="me" data-high-copy="orderMe" aria-pressed="true">我</button>
             <button type="button" data-high-field="order" data-high-value="cpu" data-high-copy="orderCpu" aria-pressed="false">人机</button>
           </div>
-        </fieldset>
+        </div>
       </div>
       <p class="high-status" id="highStatus">目前仅开放设置预览</p>
     </div>
@@ -22610,12 +22643,12 @@ if (typeof module !== "undefined" && module.exports) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const copy = {
-    zh: ['高维初始界面', '返回', '选择维度', '玩法模式', '人机难度', '目前仅开放设置预览', '左侧', '右侧'],
-    en: ['Higher dimensions', 'Back', 'Choose a dimension', 'Preset', 'AI difficulty', 'Setup preview', 'Left', 'Right'],
-    ja: ['高次元の設定', '戻る', '次元を選択', 'プリセット', 'AI 難易度', '設定のプレビュー', '左', '右'],
-    ko: ['고차원 설정', '뒤로', '차원 선택', '프리셋', 'AI 난이도', '설정 미리보기', '왼쪽', '오른쪽'],
-    ru: ['Высшие измерения', 'Назад', 'Выбор измерения', 'Режим', 'Сложность ИИ', 'Предпросмотр настроек', 'Слева', 'Справа'],
-    fr: ['Dimensions supérieures', 'Retour', 'Choisir une dimension', 'Variante', 'Difficulté de l’IA', 'Aperçu des réglages', 'À gauche', 'À droite'],
+    zh: ['高维初始界面', '返回', '选择维度', '人机难度', '目前仅开放设置预览', '左侧', '右侧'],
+    en: ['Higher dimensions', 'Back', 'Choose a dimension', 'AI difficulty', 'Setup preview', 'Left', 'Right'],
+    ja: ['高次元の設定', '戻る', '次元を選択', 'AI 難易度', '設定のプレビュー', '左', '右'],
+    ko: ['고차원 설정', '뒤로', '차원 선택', 'AI 난이도', '설정 미리보기', '왼쪽', '오른쪽'],
+    ru: ['Высшие измерения', 'Назад', 'Выбор измерения', 'Сложность ИИ', 'Предпросмотр настроек', 'Слева', 'Справа'],
+    fr: ['Dimensions supérieures', 'Retour', 'Choisir une dimension', 'Difficulté de l’IA', 'Aperçu des réglages', 'À gauche', 'À droite'],
   };
   const sceneHelp = {
     zh: ['拖动旋转 · Shift 拖动平移', '单指旋转 · 双指平移或缩放', '方向键旋转，Shift 加方向键平移，Home 复位'],
@@ -22767,6 +22800,7 @@ if (typeof module !== "undefined" && module.exports) {
   let focused = 0;
   let angle = 0;
   let pending = false;
+  let pixelSnapshot = null;
   let rotating = false;
   let frame = 0;
   let wheelUsed = -Infinity;
@@ -22910,6 +22944,7 @@ if (typeof module !== "undefined" && module.exports) {
     });
     cpuOnly.forEach(group => { group.hidden = selection.opponent !== 'cpu'; });
     level.value = selection.level;
+    level.style.setProperty('--pct', (Number(level.value) / Number(level.max) * 100) + '%');
     const levelName = Game.aiLevelNameText(Number(selection.level));
     byId('highLevelName').textContent = levelName;
     level.setAttribute('aria-valuetext', levelName);
@@ -22945,7 +22980,7 @@ if (typeof module !== "undefined" && module.exports) {
       canvas.setAttribute('aria-hidden', String(!active));
       canvas.setAttribute('aria-label', current[index][0] + ' · ' + sceneHelp[LANG][2]);
       picker.hidden = active;
-      const side = index === neighbor(-1) ? labels[6] : labels[7];
+      const side = index === neighbor(-1) ? labels[5] : labels[6];
       picker.setAttribute('aria-label', side + ' · ' + current[index][0]);
     });
     if (announce) byId('highAnnouncement').textContent = current[focused][0];
@@ -22955,7 +22990,7 @@ if (typeof module !== "undefined" && module.exports) {
 
   function localize() {
     const labels = copy[LANG];
-    ['highTitle', 'highBackText', null, 'highPresetLabel', 'highLevelLabel', 'highStatus'].forEach((id, index) => {
+    ['highTitle', 'highBackText', null, 'highLevelLabel', 'highStatus'].forEach((id, index) => {
       if (id) byId(id).textContent = labels[index];
     });
     wheel.setAttribute('aria-label', labels[2]);
@@ -23328,10 +23363,7 @@ if (typeof module !== "undefined" && module.exports) {
   }
 
   function openScreen(resume = false) {
-    pending = false;
-    collapseCanvas.hidden = true;
-    setup.classList.remove('high-collapsing');
-    setup.inert = false;
+    resetPixelTransition();
     if (!Game.setupOpen || screen.open) return;
     if (!resume) {
       focused = 0;
@@ -23421,14 +23453,15 @@ if (typeof module !== "undefined" && module.exports) {
         const dx = x + tile / 2 - width / 2;
         const dy = y + tile / 2 - height / 2;
         const radius = Math.hypot(dx / (width / 2), dy / (height / 2)) / Math.SQRT2;
-        const direction = Math.atan2(dy, dx);
-        const texture = ((col * 67 + row * 101 + col * row * 13) % 97) / 97;
+        const coordinate = Math.imul(col + 1, 374761393) ^ Math.imul(row + 1, 668265263);
+        const grain = (Math.imul(coordinate ^ (coordinate >>> 13), 1274126177) >>> 0) / 4294967296;
+        const stream = Math.sin(Math.atan2(dy, dx) * 11 + radius * 13) * Math.min(1, radius * 3);
         const offset = (row * sample.width + col) * 4;
         const [r, g, b] = data.subarray(offset, offset + 3);
-        const violet = (r > 212 && g > 200 && b > 184 && texture > .48) ? .45 + texture * .4 : .075;
+        const violet = (r > 212 && g > 200 && b > 184 && grain > .36) ? .20 + grain * .54 : .075;
         pixels.push({
-          x, y, direction, radius, texture,
-          delay: radius * .54 + texture * .026,
+          x, y, grain,
+          delay: radius * .56 + grain * .085 + stream * .024,
           color: 'rgb(' + Math.round(r + (156 - r) * violet) + ',' +
             Math.round(g + (121 - g) * violet) + ',' + Math.round(b + (189 - b) * violet) + ')',
         });
@@ -23437,55 +23470,83 @@ if (typeof module !== "undefined" && module.exports) {
     return pixels;
   }
 
-  function collapseSetup() {
-    if (pending || screen.open) return;
+  function resetPixelTransition() {
+    pending = false;
+    collapseCanvas.hidden = true;
+    setup.classList.remove('high-collapsing');
+    setup.inert = false;
+  }
+
+  function playPixelTransition(reverse) {
+    if (pending || screen.open !== reverse) return;
     const ctx = collapseCanvas.getContext('2d');
-    if (!ctx || reduceMotion.matches) { openScreen(); return; }
+    const finish = () => {
+      if (!reverse) { openScreen(); return; }
+      resetPixelTransition();
+      pixelSnapshot = null;
+      if (Game.setupOpen) entry.focus({preventScroll: true});
+    };
+    if (!ctx || reduceMotion.matches) {
+      if (reverse) screen.close();
+      finish();
+      return;
+    }
+
     const width = innerWidth;
     const height = innerHeight;
-    const tile = Math.max(9, Math.round(Math.min(width, height) / 58));
-    const pixels = sampleSetup(width, height, tile);
-    const duration = 820;
+    const tile = Math.max(6, Math.round(Math.min(width, height) / 94));
+    if (!reverse || pixelSnapshot?.width !== width || pixelSnapshot.height !== height || pixelSnapshot.lang !== LANG) {
+      pixelSnapshot = {width, height, lang: LANG, pixels: sampleSetup(width, height, tile)};
+    }
+    const {pixels} = pixelSnapshot;
+    const tileFade = .30;
+    const lastDelay = pixels.reduce((latest, pixel) => Math.max(latest, pixel.delay), 0);
+    const fullWave = lastDelay + tileFade;
     collapseCanvas.width = width;
     collapseCanvas.height = height;
-    collapseCanvas.hidden = false;
-    pending = true;
-    setup.inert = true;
-    setup.classList.add('high-collapsing');
-
     const ground = ctx.createRadialGradient(width * .5, height * .36, 0, width * .5, height * .36, Math.max(width, height) * .68);
     ground.addColorStop(0, '#f0e5f8');
     ground.addColorStop(.53, '#e4d4f0');
     ground.addColorStop(1, '#c9acdc');
-    const started = performance.now();
-    function draw(now) {
-      const progress = Math.min(1, (now - started) / duration);
-      if (progress === 1 || reduceMotion.matches) { openScreen(); return; }
+
+    function drawProgress(progress) {
+      const wave = progress * fullWave;
       ctx.clearRect(0, 0, width, height);
-      // The intact screen stays visible until each square is reached by the wave.
+      // Stagger the grain color across fixed tiles. The return renders the same wave backwards.
       ctx.beginPath();
       for (const pixel of pixels) {
-        if (progress >= pixel.delay) ctx.rect(pixel.x, pixel.y, tile, tile);
+        if (wave > pixel.delay) ctx.rect(pixel.x, pixel.y, tile, tile);
       }
       ctx.fillStyle = ground;
       ctx.fill();
-
       for (const pixel of pixels) {
-        const age = (progress - pixel.delay) / .38;
-        if (age < 0 || age > 1) continue;
-        const launch = 1 - Math.pow(1 - age, 2);
-        const distance = launch * tile * (4.8 + pixel.texture * 7.4 + pixel.radius * 2.7);
-        const size = Math.max(2, Math.round(tile * (1 - age * .74)));
-        const x = pixel.x + Math.cos(pixel.direction) * distance + (tile - size) / 2;
-        const y = pixel.y + Math.sin(pixel.direction) * distance + (tile - size) / 2;
-        ctx.globalAlpha = Math.pow(1 - age, .9);
+        const age = (wave - pixel.delay) / tileFade;
+        if (age <= 0 || age >= 1) continue;
+        ctx.globalAlpha = .28 + .72 * (1 - age) ** (.70 + pixel.grain * 1.30);
         ctx.fillStyle = pixel.color;
-        ctx.fillRect(Math.round(x), Math.round(y), size, size);
+        ctx.fillRect(pixel.x, pixel.y, tile, tile);
       }
       ctx.globalAlpha = 1;
-      requestAnimationFrame(draw);
     }
-    requestAnimationFrame(draw);
+
+    pending = true;
+    if (reverse) drawProgress(1);
+    collapseCanvas.hidden = false;
+    setup.inert = true;
+    setup.classList.add('high-collapsing');
+    if (reverse) screen.close();
+
+    const started = performance.now();
+    function frame(now) {
+      const elapsed = Math.min(1, (now - started) / 760);
+      if (elapsed === 1 || reduceMotion.matches || width !== innerWidth || height !== innerHeight) {
+        finish();
+        return;
+      }
+      drawProgress(reverse ? 1 - elapsed : elapsed);
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
   }
 
   scenes.forEach(({canvas, picker, model}, index) => {
@@ -23501,8 +23562,12 @@ if (typeof module !== "undefined" && module.exports) {
     renderSettings();
   }));
   level.addEventListener('input', () => { selections[focused].level = level.value; renderSettings(); });
-  entry.addEventListener('click', collapseSetup);
-  byId('highBack').addEventListener('click', () => screen.close());
+  entry.addEventListener('click', () => playPixelTransition(false));
+  byId('highBack').addEventListener('click', () => playPixelTransition(true));
+  screen.addEventListener('cancel', event => {
+    event.preventDefault();
+    playPixelTransition(true);
+  });
   langMenu.addEventListener('toggle', () => { if (langMenu.open) moreMenu.open = false; });
   moreMenu.addEventListener('toggle', () => {
     if (!moreMenu.open) return;
@@ -23553,7 +23618,7 @@ if (typeof module !== "undefined" && module.exports) {
     moreMenu.open = false;
     unmountPanels();
     byId('highAnnouncement').textContent = '';
-    if (Game.setupOpen && byId('introScreen').hidden) entry.focus({preventScroll: true});
+    if (!pending && Game.setupOpen && byId('introScreen').hidden) entry.focus({preventScroll: true});
   });
   touchPointer.addEventListener('change', () => {
     if (screen.open) byId('highSceneHelp').textContent = sceneHelp[LANG][touchPointer.matches ? 1 : 0];
