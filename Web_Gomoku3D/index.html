@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.0.1">
+<meta name="application-version" content="5.0.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -2611,6 +2611,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 }
 #highSetup::selection, #highSetup *::selection { color: white; background: var(--high-accent); }
 #highSetup:focus { outline: none; }
+#highSetup.high-pixel-transition::backdrop { background: transparent; }
 #highSetup :focus-visible { outline: 2px solid var(--high-accent); outline-offset: 4px; }
 
 .high-content {
@@ -2776,6 +2777,68 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   font-size: 13px;
   line-height: 1.45;
   color: var(--high-soft-ink);
+}
+.high-extras {
+  width: min(100%, 460px);
+  margin: 14px auto 0;
+}
+.high-extras summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+  min-height: 40px;
+  border: 1px solid var(--high-edge);
+  border-radius: 6px;
+  background: #f4e8f9;
+  cursor: pointer;
+  color: var(--high-ink);
+  font-size: 14px;
+  font-weight: 650;
+}
+.high-extras summary:hover { background: #fbf3ff; }
+.high-extras summary::-webkit-details-marker { display: none; }
+.high-extras summary::after {
+  content: "";
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.high-extras[open] summary::after { transform: rotate(225deg); }
+.high-extras-count {
+  margin-inline-start: auto;
+  text-align: end;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--high-soft-ink);
+}
+.high-extras-list { margin-top: 6px; border: 1px solid var(--high-edge); border-radius: 6px; overflow: hidden; }
+.high-extra-option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 8px 12px;
+  color: var(--high-ink);
+  background: #f5eafa80;
+  cursor: pointer;
+}
+.high-extra-option + .high-extra-option { border-top: 1px solid var(--high-edge); }
+.high-extra-option:hover { background: #faeffc; }
+.high-extra-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--high-accent); }
+.high-extra-name { display: block; font-size: 13px; font-weight: 650; }
+.high-extra-note { display: block; margin-top: 2px; color: var(--high-soft-ink); font-size: 12px; line-height: 1.45; }
+.high-preset-description { grid-column: 1 / -1; contain: inline-size; min-width: 0; text-align: center; }
+.high-preset-description .high-preset-copy { margin-bottom: 0; }
+.high-preset-plain {
+  margin: 4px auto 1px;
+  color: var(--high-soft-ink);
+  font-size: 13px;
+  line-height: 1.45;
 }
 .high-level {
   display: flex;
@@ -7728,14 +7791,17 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
     <div class="high-options">
       <div class="high-setting-rows">
-        <div class="high-setting-row" role="group" aria-labelledby="highPresetLabel" aria-describedby="highPresetCopy">
+        <div class="high-setting-row" role="group" aria-labelledby="highPresetLabel" aria-describedby="highPresetCopy highPresetPlain">
           <span class="high-setting-label" id="highPresetLabel" data-high-copy="rowLabelMode">对局模式</span>
           <div id="highPresets" class="high-choices">
             <button type="button" data-high-preset="0" aria-pressed="true"></button>
             <button type="button" data-high-preset="1" aria-pressed="false"></button>
           </div>
         </div>
-        <p id="highPresetCopy" class="high-preset-copy"></p>
+        <div class="high-preset-description">
+          <p id="highPresetCopy" class="high-preset-copy"></p>
+          <p id="highPresetPlain" class="high-preset-plain"></p>
+        </div>
         <div class="high-setting-row" role="group" aria-labelledby="highFirstLabel">
           <span class="high-setting-label" id="highFirstLabel" data-high-copy="rowLabelFirst">谁先手</span>
           <div class="high-choices">
@@ -7765,6 +7831,13 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
           </div>
         </div>
       </div>
+      <details class="high-extras" id="highExtras">
+        <summary aria-controls="highExtrasList">
+          <span id="highExtrasTitle">额外玩法</span>
+          <span id="highExtrasCount" class="high-extras-count" role="status"></span>
+        </summary>
+        <div id="highExtrasList" class="high-extras-list"></div>
+      </details>
       <p class="high-status" id="highStatus">目前仅开放设置预览</p>
     </div>
     <div class="high-visually-hidden" id="highAnnouncement" role="status"></div>
@@ -22794,7 +22867,144 @@ if (typeof module !== "undefined" && module.exports) {
       ['7D · Issues liées', 'Les deux nuages se fixent ensemble. En lien inverse, l’un donne 0 et l’autre 1.', 'Le pacte', 'Choisissez un lien dans le même sens ou en sens inverse.', 'Confrontation', 'Ajoute l’observation conjointe et les liens entre camps.'],
     ],
   };
-  const selections = cards.map(() => ({preset: 0, first: '1', opponent: 'human', level: '1', order: 'me'}));
+  const extraRules = [
+    'wrap','rotation','black-hole', 'bias','drift', 'observe','rival','anchor',
+  ];
+  const extraLimits = [3, 5, 8];
+  const presetRules = [
+    [[], ['wrap','rotation']],
+    [[], ['bias']],
+    [[], ['observe','rival']],
+  ];
+  const extraCopy = {
+    zh: {
+      label: '额外玩法', chosen: '已选 {n} 项', custom: '自定义组合',
+      customPlain: '下面勾选的规则就是你这套组合。点上面的任一预设，可以换回那套规则。',
+      plain: [
+        ['你在一盘下子，两拍后会有一颗同色棋子试着落进另一盘。对手可以抢先占住那个位置。', '棋盘一边的棋子能接到另一边。你也可以转动一层，把原本接不上的棋子连起来。'],
+        ['同一颗云子先留两个可能落点。最后只选一个，另一盘的回响也跟着选同一边。', '特别想落在某一点？你可以把它的机会从一半提高到四分之三，仍有可能落到另一个点。'],
+        ['把两颗云子绑在一起。你能让它们一起选同一个编号，也能让它们一个选 0、另一个选 1。', '你可以在别处下棋的同时揭晓一组云子，也可以把自己的云子和对手的一颗绑在一起。'],
+      ],
+      rules: [
+        ['空间贯通','同一盘从一个边缘出去，会接到对面的边缘。'],
+        ['魔方旋转','每人每局可花一手转一层，最多两次。'],
+        ['黑洞奇点','棋盘上有固定的洞，不能落子，打过去的回响也会被吞掉。'],
+        ['概率偏置','创建云子时，可把其中一个落点的机会提高到四分之三。'],
+        ['云态漂移','花一手把一颗未揭晓云子在某一盘的两个候选点一起挪一格。'],
+        ['联合观测','下一颗普通棋子的同时，可以让一颗云子或一组配对立即揭晓。'],
+        ['敌我牵连','可以把自己的新云子和对手一颗尚未配对的云子绑在一起。'],
+        ['定域定锚','指定配对中一颗己方云子的结果，另一颗按关联规则一同揭晓。'],
+      ],
+    },
+    en: {
+      label: 'Extra rules', chosen: '{n} selected', custom: 'Custom combination',
+      customPlain: 'The rules checked below make up this combination. Pick a preset above to load its rules.',
+      plain: [
+        ['Place a stone on one board. Two beats later, a stone of the same color tries to land on another board. Your opponent can occupy that spot first.', 'Connect stones across opposite edges, or turn a layer to bring stones into line. Echoes can still land on another board.'],
+        ['One cloud stone keeps two possible places open. Only one becomes real, and its echo on the other board follows that same choice.', 'Prefer one spot? Give it a three-in-four chance. The stone can still land in the other spot.'],
+        ['Link two clouds. Both can take the same number, or you can make one take 0 and the other take 1.', 'Reveal a cloud pair while playing elsewhere, or link your new cloud to an opponent’s.'],
+      ],
+      rules: [
+        ['Wraparound','One edge connects to the opposite edge of the same board.'],
+        ['Layer rotation','Spend a turn rotating a layer, up to twice per player.'],
+        ['Black holes','Fixed holes block placements and swallow incoming echoes.'],
+        ['Shift the odds','Make one possible landing three times as likely as the other when creating a cloud.'],
+        ['Cloud drift','Spend a turn moving both candidates of an unresolved cloud one space on one board.'],
+        ['Joint observation','Reveal a cloud or pair while placing a regular stone.'],
+        ['Cross-side link','Link your new cloud to an unpaired opponent cloud.'],
+        ['Anchor an outcome','Choose the outcome of one of your paired clouds. Its partner resolves according to their link.'],
+      ],
+    },
+    ja: {
+      label: '追加ルール', chosen: '{n} 件選択', custom: 'カスタム組み合わせ',
+      customPlain: '選んだ追加ルールで設定を確認できます。上のプリセットから既定の組み合わせに切り替えられます。',
+      plain: [
+        ['一つの盤に石を置くと、二手後に別の盤にも同じ色の石が届きます。相手は先にその場所を塞げます。', '盤の反対側まで石をつなげたり、層を回して石を並べたりできます。'],
+        ['雲石の置き場所を二つ用意し、一つだけ確定します。別の盤への反響も同じ候補に決まります。', '置きたい場所の確率を四分の三にできます。もう一方になる可能性も残ります。'],
+        ['二つの雲石を結び、同じ番号で確定させるか、一方を0、もう一方を1にできます。', '別の場所に打ちながら雲石を確定させたり、自分と相手の雲石を結んだりできます。'],
+      ],
+      rules: [
+        ['盤の貫通','同じ盤の反対側の端につながります。'], ['層の回転','一手を使って層を回転。各プレイヤー二回まで。'],
+        ['ブラックホール','固定された穴は手を妨げ、届いた反響を消します。'], ['確率操作','雲石を置くとき、一方の確率を四分の三にします。'],
+        ['雲石の移動','一手を使い、一つの盤で未確定の二候補を一マス動かします。'], ['共同観測','普通の石を置くと同時に雲石や組を観測します。'],
+        ['敵味方の連携','自分の新しい雲石を相手の未連携の雲石に結びます。'], ['結果の固定','自分の雲石の結果を指定し、もう一方は連携に従って確定します。'],
+      ],
+    },
+    ko: {
+      label: '추가 규칙', chosen: '{n}개 선택', custom: '사용자 조합',
+      customPlain: '선택한 추가 규칙으로 설정을 미리 봅니다. 위 프리셋을 누르면 정해진 조합으로 돌아갑니다.',
+      plain: [
+        ['한 판에 돌을 두면 두 수 뒤 다른 판에도 같은 색 돌이 닿습니다. 상대는 그 자리를 먼저 막을 수 있습니다.', '판의 반대쪽 가장자리를 이어 놓거나 한 층을 돌려 돌을 연결할 수 있습니다.'],
+        ['구름돌 하나에 후보가 두 곳 있습니다. 한 곳만 확정되고 다른 판의 메아리도 같은 쪽을 따릅니다.', '원하는 곳의 확률을 75%까지 올릴 수 있지만 다른 곳이 나올 수 있습니다.'],
+        ['구름돌 두 개의 결과를 같은 번호로 묶거나 하나는 0, 다른 하나는 1이 되도록 묶을 수 있습니다.', '다른 곳에 돌을 두면서 구름돌을 공개하거나 내 돌과 상대 돌을 연결할 수 있습니다.'],
+      ],
+      rules: [
+        ['공간 연결','같은 판의 반대쪽 가장자리와 이어집니다.'], ['층 회전','한 수를 써서 한 층을 돌립니다. 각자 두 번까지 가능합니다.'],
+        ['블랙홀','고정된 구멍에는 돌을 둘 수 없고 메아리도 사라집니다.'], ['확률 조정','구름돌 생성 시 후보 하나의 확률을 75%로 올립니다.'],
+        ['구름돌 이동','한 수를 써서 한 판의 미확정 후보 두 곳을 한 칸 옮깁니다.'], ['공동 관측','일반 돌을 놓는 동시에 구름돌이나 연결된 쌍을 공개합니다.'],
+        ['양측 연결','내 새 구름돌을 짝이 없는 상대 구름돌과 연결합니다.'], ['결과 고정','짝이 있는 내 구름돌의 결과를 정하면 다른 하나는 연결 관계에 따라 결정됩니다.'],
+      ],
+    },
+    ru: {
+      label: 'Дополнительные правила', chosen: 'Выбрано: {n}', custom: 'Своя комбинация',
+      customPlain: 'В предпросмотре действуют отмеченные правила. Нажмите готовый режим выше, чтобы вернуть его набор.',
+      plain: [
+        ['Вы ставите камень на одну доску. Через два хода его эхо пытается занять клетку на другой. Соперник может занять её раньше.', 'Камни можно соединить через противоположные края или повернуть слой, чтобы собрать линию.'],
+        ['У облачного камня два возможных места. Подтверждается одно, и его эхо на другой доске следует тому же выбору.', 'Шанс нужной клетки можно поднять до 75%. Камень всё ещё может попасть в другую клетку.'],
+        ['Свяжите два облака. Они могут выбрать один номер или разделиться: одному достанется 0, другому — 1.', 'Раскройте облака, ставя камень в другом месте, или свяжите своё новое облако с облаком соперника.'],
+      ],
+      rules: [
+        ['Сквозные края','Край соединён с противоположным краем той же доски.'], ['Вращение слоя','Поворот слоя занимает ход. По два раза на игрока.'],
+        ['Чёрные дыры','Неподвижные дыры мешают ставить камни и поглощают эхо.'], ['Сдвиг шансов','При создании облака повышает шанс одной клетки до 75%.'],
+        ['Сдвиг облака','За ход смещает обе возможные клетки на одной доске на один шаг.'], ['Совместное наблюдение','Раскройте облако или пару и поставьте обычный камень за один ход.'],
+        ['Связь с соперником','Связывает ваше новое облако со свободным облаком соперника.'], ['Фиксация исхода','Выберите исход своего облака в паре. Второй исход определяется связью.'],
+      ],
+    },
+    fr: {
+      label: 'Règles supplémentaires', chosen: '{n} sélection', custom: 'Combinaison personnalisée',
+      customPlain: 'L’aperçu utilise les règles cochées. Choisissez un mode ci-dessus pour rétablir ses règles.',
+      plain: [
+        ['Posez une pierre sur un plateau. Deux temps plus tard, une pierre de la même couleur tente d’arriver sur un autre plateau. L’adversaire peut occuper la case avant elle.', 'Reliez les pierres par les bords opposés ou faites pivoter une couche pour former une ligne.'],
+        ['Une pierre nuage a deux positions possibles. Une seule se fixe et son écho suit le même choix sur l’autre plateau.', 'Vous pouvez donner trois chances sur quatre à votre case préférée. L’autre peut encore être choisie.'],
+        ['Reliez deux nuages pour qu’ils prennent le même numéro, ou pour que l’un prenne 0 et l’autre 1.', 'Révélez des nuages en jouant ailleurs, ou reliez votre nouveau nuage à celui de votre adversaire.'],
+      ],
+      rules: [
+        ['Bords reliés','Chaque bord rejoint le bord opposé du même plateau.'], ['Rotation de couche','Dépensez un coup pour tourner une couche, deux fois par joueur.'],
+        ['Trous noirs','Les trous fixes bloquent les poses et absorbent les échos.'], ['Probabilités orientées','Donne 75 % de chances à une case à la création du nuage.'],
+        ['Déplacement du nuage','Dépensez un coup pour déplacer d’une case les deux options sur un plateau.'], ['Observation conjointe','Révélez un nuage ou une paire tout en posant une pierre.'],
+        ['Lien avec l’adversaire','Reliez votre nouveau nuage à un nuage adverse libre.'], ['Ancrage du résultat','Fixez le résultat d’un de vos nuages liés. L’autre se fixe selon leur lien.'],
+      ],
+    },
+  };
+  const selections = cards.map(() => ({extras: new Set(), first: '1', opponent: 'human', level: '1', order: 'me'}));
+  const extraOptions = extraRules.map((rule, index) => {
+    const row = document.createElement('label');
+    row.className = 'high-extra-option';
+    const summary = document.createElement('span');
+    const title = document.createElement('span');
+    title.className = 'high-extra-name';
+    title.id = 'highExtraName' + index;
+    const note = document.createElement('span');
+    note.className = 'high-extra-note';
+    note.id = 'highExtraNote' + index;
+    summary.append(title, note);
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.name = 'highExtra';
+    input.value = rule;
+    input.setAttribute('aria-labelledby', title.id);
+    input.setAttribute('aria-describedby', note.id);
+    input.addEventListener('change', () => {
+      if (index >= extraLimits[focused]) return;
+      const selection = selections[focused].extras;
+      if (input.checked) selection.add(rule);
+      else selection.delete(rule);
+      renderSettings();
+    });
+    row.append(summary, input);
+    byId('highExtrasList').append(row);
+    return {row, input, title, note};
+  });
   const step = Math.PI * 2 / 3;
   const baseAngles = [0, -step, step];
   let focused = 0;
@@ -22934,11 +23144,24 @@ if (typeof module !== "undefined" && module.exports) {
   function renderSettings() {
     const lesson = dimensions[LANG][focused];
     const selection = selections[focused];
+    const language = extraCopy[LANG];
+    const preset = presetRules[focused].findIndex(rules =>
+      rules.length === selection.extras.size && rules.every(rule => selection.extras.has(rule)));
     presets.forEach((button, index) => {
       button.textContent = lesson[2 + index * 2];
-      button.setAttribute('aria-pressed', String(selection.preset === index));
+      button.setAttribute('aria-pressed', String(preset === index));
     });
-    byId('highPresetCopy').textContent = lesson[3 + selection.preset * 2];
+    byId('highPresetCopy').textContent = preset < 0 ? language.custom : lesson[3 + preset * 2];
+    byId('highPresetPlain').textContent = preset < 0 ? language.customPlain : language.plain[focused][preset];
+    byId('highExtrasTitle').textContent = language.label;
+    byId('highExtrasCount').textContent = language.chosen.replace('{n}', selection.extras.size);
+    extraOptions.forEach(({row, title, note, input}, index) => {
+      const [name, description] = language.rules[index];
+      row.hidden = index >= extraLimits[focused];
+      title.textContent = name;
+      note.textContent = description;
+      input.checked = selection.extras.has(input.value);
+    });
     settings.forEach(button => {
       button.setAttribute('aria-pressed', String(selection[button.dataset.highField] === button.dataset.highValue));
     });
@@ -23362,22 +23585,24 @@ if (typeof module !== "undefined" && module.exports) {
     draw();
   }
 
-  function openScreen(resume = false) {
-    resetPixelTransition();
+  function openScreen(resume = false, transitioning = false) {
+    if (!transitioning) resetPixelTransition();
     if (!Game.setupOpen || screen.open) return;
     if (!resume) {
       focused = 0;
       angle = 0;
       byId('highGuide').open = false;
+      byId('highExtras').open = false;
     }
     localize();
     entry.focus({preventScroll: true});
+    content.inert = transitioning;
     screen.showModal();
     mountPanels();
     if (!resume) screen.scrollTop = 0;
     placeCards(angle);
     scenes.forEach(({canvas, model}) => drawArt(canvas, model));
-    byId('highBack').focus({preventScroll: true});
+    if (!transitioning) byId('highBack').focus({preventScroll: true});
   }
 
   function sampleSetup(width, height, tile) {
@@ -23473,6 +23698,9 @@ if (typeof module !== "undefined" && module.exports) {
   function resetPixelTransition() {
     pending = false;
     collapseCanvas.hidden = true;
+    screen.style.removeProperty('clip-path');
+    screen.classList.remove('high-pixel-transition');
+    content.inert = !!frontPanel;
     setup.classList.remove('high-collapsing');
     setup.inert = false;
   }
@@ -23480,15 +23708,10 @@ if (typeof module !== "undefined" && module.exports) {
   function playPixelTransition(reverse) {
     if (pending || screen.open !== reverse) return;
     const ctx = collapseCanvas.getContext('2d');
-    const finish = () => {
-      if (!reverse) { openScreen(); return; }
-      resetPixelTransition();
-      pixelSnapshot = null;
-      if (Game.setupOpen) entry.focus({preventScroll: true});
-    };
-    if (!ctx || reduceMotion.matches) {
+    const emptyClip = 'path("M0 0Z")';
+    if (!ctx || reduceMotion.matches || !CSS.supports('clip-path', emptyClip)) {
       if (reverse) screen.close();
-      finish();
+      else openScreen();
       return;
     }
 
@@ -23499,48 +23722,65 @@ if (typeof module !== "undefined" && module.exports) {
       pixelSnapshot = {width, height, lang: LANG, pixels: sampleSetup(width, height, tile)};
     }
     const {pixels} = pixelSnapshot;
-    const tileFade = .30;
-    const lastDelay = pixels.reduce((latest, pixel) => Math.max(latest, pixel.delay), 0);
-    const fullWave = lastDelay + tileFade;
+    const tileFade = .22;
+    const fullWave = pixels.reduce((latest, pixel) => Math.max(latest, pixel.delay), 0) + tileFade;
     collapseCanvas.width = width;
     collapseCanvas.height = height;
-    const ground = ctx.createRadialGradient(width * .5, height * .36, 0, width * .5, height * .36, Math.max(width, height) * .68);
-    ground.addColorStop(0, '#f0e5f8');
-    ground.addColorStop(.53, '#e4d4f0');
-    ground.addColorStop(1, '#c9acdc');
 
     function drawProgress(progress) {
       const wave = progress * fullWave;
       ctx.clearRect(0, 0, width, height);
-      // Stagger the grain color across fixed tiles. The return renders the same wave backwards.
-      ctx.beginPath();
-      for (const pixel of pixels) {
-        if (wave > pixel.delay) ctx.rect(pixel.x, pixel.y, tile, tile);
+      const spans = [];
+      let start = null;
+      let right = 0;
+      function flush() {
+        if (!start) return;
+        const run = right - start.x;
+        spans.push('M' + start.x + ' ' + start.y + 'h' + run + 'v' + tile + 'h-' + run + 'Z');
+        start = null;
       }
-      ctx.fillStyle = ground;
-      ctx.fill();
+      // The old UI, granular edge, and live destination meet on one fixed grid.
       for (const pixel of pixels) {
         const age = (wave - pixel.delay) / tileFade;
-        if (age <= 0 || age >= 1) continue;
-        ctx.globalAlpha = .28 + .72 * (1 - age) ** (.70 + pixel.grain * 1.30);
-        ctx.fillStyle = pixel.color;
-        ctx.fillRect(pixel.x, pixel.y, tile, tile);
+        if (age >= 1 || progress === 1) {
+          if (start && pixel.y !== start.y) flush();
+          if (!start) start = pixel;
+          right = pixel.x + tile;
+        } else {
+          flush();
+          if (age <= 0) continue;
+          ctx.globalAlpha = .58 + .42 * (1 - age) ** (.70 + pixel.grain * 1.30);
+          ctx.fillStyle = pixel.color;
+          ctx.fillRect(pixel.x, pixel.y, tile, tile);
+        }
       }
+      flush();
       ctx.globalAlpha = 1;
+      screen.style.clipPath = spans.length ? 'path("' + spans.join('') + '")' : emptyClip;
     }
 
     pending = true;
-    if (reverse) drawProgress(1);
+    screen.classList.add('high-pixel-transition');
+    drawProgress(reverse ? 1 : 0);
     collapseCanvas.hidden = false;
+    if (!reverse) openScreen(false, true);
+    content.inert = true;
     setup.inert = true;
     setup.classList.add('high-collapsing');
-    if (reverse) screen.close();
 
     const started = performance.now();
     function frame(now) {
-      const elapsed = Math.min(1, (now - started) / 760);
+      if (!pending) return;
+      if (!screen.open) { resetPixelTransition(); return; }
+      const elapsed = Math.min(1, (now - started) / 720);
       if (elapsed === 1 || reduceMotion.matches || width !== innerWidth || height !== innerHeight) {
-        finish();
+        if (reverse) {
+          screen.close();
+          pixelSnapshot = null;
+        }
+        resetPixelTransition();
+        if (reverse && Game.setupOpen) entry.focus({preventScroll: true});
+        else if (screen.open) byId('highBack').focus({preventScroll: true});
         return;
       }
       drawProgress(reverse ? 1 - elapsed : elapsed);
@@ -23554,7 +23794,7 @@ if (typeof module !== "undefined" && module.exports) {
     picker.addEventListener('click', () => turn(index === neighbor(-1) ? -1 : 1));
   });
   presets.forEach((button, index) => button.addEventListener('click', () => {
-    selections[focused].preset = index;
+    selections[focused].extras = new Set(presetRules[focused][index]);
     renderSettings();
   }));
   settings.forEach(button => button.addEventListener('click', () => {
@@ -23598,7 +23838,7 @@ if (typeof module !== "undefined" && module.exports) {
       menu.querySelector('summary').focus({preventScroll: true});
       return;
     }
-    if (menu || event.target === level || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (menu || event.target === level || byId('highExtras').contains(event.target) || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     turn(event.key === 'ArrowLeft' ? -1 : 1);
   });
