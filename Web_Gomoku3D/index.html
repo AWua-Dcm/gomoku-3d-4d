@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.0.3">
+<meta name="application-version" content="5.1.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -1030,30 +1030,30 @@ html.app-loading body { visibility: hidden; }
   /* 计时按钮骑在规则那条横线上：不占布局高度，起始界面的一像素高度预算不动。
      按钮中心压线，下半伸进 12px 的 padding-top（正文从 padding 之后才开始，压不到字）。 */
   #ruleWrap { position: relative; display: flex; justify-content: center; width: 100%; }
-  #timingBtn {
+  :is(#timingBtn, #highTimingBtn) {
     position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
     z-index: 3; padding: 3px 10px; font-size: 12px; font-weight: 600;
     min-width: 0; white-space: nowrap; border-radius: 999px;
     background: var(--panel); border: 1px solid var(--border);
     box-shadow: 0 1px 4px rgba(90,72,44,.14);
   }
-  #timingBtn:hover { background: var(--panel-hi); }
+  :is(#timingBtn, #highTimingBtn):hover { background: var(--panel-hi); }
 
-  #ruleActions { position:absolute; top:0; left:50%; transform:translate(-50%,-50%); display:flex; gap:7px; z-index:3; }
-  #ruleActions #timingBtn { position:static; transform:none; }
-  #confirmMoveBtn { padding:3px 10px; font-size:12px; font-weight:600; border-radius:999px; white-space:nowrap; }
-  #confirmMoveBtn[aria-pressed="true"] { background:rgba(47,111,103,.86); color:#fff; border-color:#386c62; box-shadow:0 0 0 2px rgba(47,111,103,.14); }
+  :is(#ruleActions, .high-rule-actions) { position:absolute; top:0; left:50%; transform:translate(-50%,-50%); display:flex; gap:7px; z-index:3; }
+  #ruleActions #timingBtn, .high-rule-actions #highTimingBtn { position:static; transform:none; }
+  :is(#confirmMoveBtn, #highConfirmMove) { padding:3px 10px; font-size:12px; font-weight:600; border-radius:999px; white-space:nowrap; }
+  :is(#confirmMoveBtn, #highConfirmMove)[aria-pressed="true"] { background:rgba(47,111,103,.86); color:#fff; border-color:#386c62; box-shadow:0 0 0 2px rgba(47,111,103,.14); }
   .restore-size { position:absolute; right:12px; top:12px; bottom:auto; z-index:8; padding:7px 13px; min-height:32px; border-radius:999px; font:600 12px system-ui,sans-serif; color:var(--ink); background:rgba(247,242,230,.52); border:1px solid rgba(255,255,255,.65); box-shadow:0 2px 12px rgba(45,58,51,.13); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%); opacity:0; pointer-events:none; transition:opacity .18s; }
   .restore-size.on { opacity:1; pointer-events:auto; }
   .restore-size:hover { background:rgba(247,242,230,.75); }
-  .restore-size:focus-visible, #confirmMoveBtn:focus-visible { outline:2px solid #386c62; outline-offset:3px; }
+  .restore-size:focus-visible, :is(#confirmMoveBtn, #highConfirmMove):focus-visible { outline:2px solid #386c62; outline-offset:3px; }
   #stage.preview .restore-size { display:none; }
   #navRow .restore-size { position:static; flex:0 0 auto; min-height:28px; padding:5px 9px; font-size:12px; }
   #stage.twod:not(.preview) #restoreSizeGl { top:auto; bottom:64px; right:12px; z-index:9; }
   #boardWrap .restore-size { right:8px; bottom:8px; }
 
   /* 小浮窗。绝对定位、向上展开；不推任何行。 */
-  #timingPanel {
+  :is(#timingPanel, #highTimingPanel) {
     position: absolute; bottom: calc(100% + 18px); left: 50%;
     transform: translateX(-50%); z-index: 61;
     width: min(360px, calc(100vw - 40px)); max-height: min(70vh, 420px);
@@ -1062,16 +1062,16 @@ html.app-loading body { visibility: hidden; }
     box-shadow: 0 10px 28px rgba(60,44,22,.24);
   }
   #timingPanel.off { display: none; }
-  #timingHead { display: flex; align-items: baseline; gap: 10px;
+  :is(#timingHead, #highTimingHead) { display: flex; align-items: baseline; gap: 10px;
                 padding: 10px 14px; border-bottom: 1px solid var(--border);
                 background: var(--panel-hi); }
-  #timingTitle { font-size: 15px; font-weight: 600; letter-spacing: 1px; flex: 1 1 auto; }
-  #timingBody { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
+  :is(#timingTitle, #highTimingTitle) { font-size: 15px; font-weight: 600; letter-spacing: 1px; flex: 1 1 auto; }
+  :is(#timingBody, #highTimingBody) { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px 14px; }
   .timingField { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .timingField > span:first-child { flex: 0 0 auto; min-width: 4.5em; color: var(--dim); font-size: 13px; }
   .timingField button { padding: 4px 9px; font-size: 12.5px; min-width: 0; font-weight: 600; }
   .timingField.off { display: none; }
-  #timingRangeInput { width: 78px; padding: 5px 6px; font-size: 14px; }
+  :is(#timingRangeInput, #highTimingSeconds) { width: 78px; padding: 5px 6px; font-size: 14px; }
   /* 开始游戏 + 游戏教学并排。两个键之间 12px，整组仍然居中。 */
   #startRow { display: flex; align-items: center; justify-content: center; gap: 12px; }
   #startBtn { font-size: 18px; font-weight: 600; padding: 13px 48px; letter-spacing: 3px; }
@@ -2307,8 +2307,8 @@ body button:active { background: #dcd0b9; background-image: none; box-shadow: no
 body button:focus-visible { outline: 2px solid #2f5d7c; outline-offset: 3px; }
 body button.sel, #setup .row button.sel, #setup #startBtn { background: #2f5d7c; background-image: none; color: #fdfaf2; border-color: #2f5d7c; box-shadow: none; }
 body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { background: #244b65; border-color: #244b65; box-shadow: none; }
-#setup .row button:not(.sel) { background: rgba(247,242,232,.72); border-color: #cbbfa9; color: #5e5548; box-shadow: none; }
-#setup .row button:not(.sel):hover { background: #e5ddcd; border-color: #ad9f85; color: #2f2a23; }
+#setup .row button:not(.sel, .rule-control) { background: rgba(247,242,232,.72); border-color: #cbbfa9; color: #5e5548; box-shadow: none; }
+#setup .row button:not(.sel, .rule-control):hover { background: #e5ddcd; border-color: #ad9f85; color: #2f2a23; }
 #setup .row button:disabled { opacity: .42; cursor: default; }
 #setup .dimInput { background-color: #f7f2e8; border-color: #c5b9a4; border-radius: 6px; box-shadow: none; }
 #introReopen, #introLoadingBack { background: #f7f2e8; background-image: none; border-color: #c5b9a4; border-radius: 6px; box-shadow: none; }
@@ -2636,7 +2636,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   text-align: center;
 }
 #highSetup .high-content button.high-back { justify-self: start; }
-#highSetup .high-content button:not(.high-card-picker) {
+#highSetup .high-content button:not(.high-card-picker, .rule-control) {
   min-height: 43px;
   padding: 7px 18px;
   border: 1px solid var(--high-edge);
@@ -2648,9 +2648,9 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   white-space: normal;
   transition: none;
 }
-#highSetup .high-content button:not(.high-card-picker):hover { background: #e9dbf7; border-color: #a18abf; }
-#highSetup .high-content button[aria-pressed="true"] { background: var(--high-accent); color: white; border-color: var(--high-accent); }
-#highSetup .high-content button[aria-pressed="true"]:hover { background: #4c2f74; border-color: #4c2f74; }
+#highSetup .high-content button:not(.high-card-picker, .rule-control):hover { background: #e9dbf7; border-color: #a18abf; }
+#highSetup .high-content button[aria-pressed="true"]:not(.rule-control) { background: var(--high-accent); color: white; border-color: var(--high-accent); }
+#highSetup .high-content button[aria-pressed="true"]:not(.rule-control):hover { background: #4c2f74; border-color: #4c2f74; }
 #highSetup .high-content button.high-back {
   min-height: 40px;
   padding-inline: 10px;
@@ -2729,6 +2729,88 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   margin: -24px 0 21px;
 }
 
+#setup .deep-control, #highSetup .deep-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  position: relative;
+  min-width: 0;
+  --deep-purple: #522c6c;
+}
+#setup .deep-control button, #highSetup .deep-control button {
+  min-width: 0; min-height: 30px; padding: 0; border: 1px solid transparent;
+  border-radius: 5px; color: var(--deep-purple); background: transparent; box-shadow: none;
+}
+#setup .deep-control .deep-switch, #highSetup .deep-control .deep-switch {
+  display: inline-grid; place-items: center; width: 27px; flex: 0 0 27px;
+}
+.deep-switch svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.deep-switch[aria-pressed="true"] svg { fill: currentColor; }
+.deep-switch:disabled { opacity: .36; cursor: default; }
+#setup .deep-control .deep-help, #highSetup .deep-control .deep-help {
+  padding-inline: 2px; font: 600 11px/1.2 system-ui, sans-serif; text-align: start;
+}
+.deep-control .deep-help:hover { text-decoration: underline; text-underline-offset: 3px; }
+#setup .deep-control .deep-switch:not(:disabled):hover, #highSetup .deep-control .deep-switch:not(:disabled):hover {
+  border-color: #9c7aaf;
+}
+.deep-help-popup {
+  position: absolute; z-index: 12; bottom: calc(100% + 5px); right: 0;
+  display: block; width: min(250px, calc(100vw - 40px)); padding: 10px 12px;
+  border: 1px solid #b69ac3; border-radius: 6px; color: #432b54; background: #fbf1fd;
+  box-shadow: 0 5px 16px #432b542b; font-size: 12px; line-height: 1.6; text-align: start;
+}
+.deep-help-popup[hidden] { display: none; }
+#aiLevel .deep-control + #aiHint { width: 100%; }
+#aiLevel #aiLevelName { position: static; margin: 0; }
+#deepMoveNow { margin-inline-start: 5px; flex: 0 0 auto; }
+#deepMoveNow[hidden], #deepPonderState[hidden] { display: none; }
+#deepPonderState { color: var(--dim); font-size: 12px; }
+.high-level { flex-wrap: nowrap; gap: 5px; }
+#highSetup .high-level .deep-control { max-width: 60%; }
+#highSetup .high-level #highLevel { flex-basis: 82px; }
+html[lang^="zh"] #highSetup .high-level output,
+html[lang^="zh"] #highSetup .high-level .deep-help { white-space: nowrap; }
+html[lang^="zh"] #highSetup .high-level .deep-control,
+html[lang^="zh"] #highSetup .high-level output { flex-shrink: 0; }
+.high-rule-footer {
+  position: relative;
+  border-top: 1px solid var(--high-edge);
+  width: min(100%, 610px);
+  margin: 20px auto 0;
+  text-align: center;
+}
+.high-rule-buttons {
+  display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+}
+.high-rule-footer p { margin: 0 auto 12px; padding-top: 12px; color: var(--high-soft-ink); font-size: 12.5px; line-height: 1.3; }
+#highSetup :is(#highTimingBtn, #highConfirmMove, #highTimingPanel button) {
+  background: #f5eafa;
+  border-color: #b99bc8;
+  color: #482657;
+}
+#highSetup :is(#highTimingBtn, #highConfirmMove, #highTimingPanel button):hover {
+  background: #ebd9f2;
+}
+#highSetup #highTimingBtn[aria-expanded="true"] {
+  background: #e4ccec;
+  border-color: #a881bc;
+}
+#highSetup #highConfirmMove[aria-pressed="true"], #highSetup #highTimingPanel button.sel {
+  background: #573472;
+  border-color: #573472;
+  color: #fff;
+  box-shadow: none;
+}
+#highSetup #highConfirmMove:focus-visible { outline-color: var(--high-accent); }
+#highSetup #highTimingPanel { background: #fbf1fe; border-color: #b99bc8; }
+#highSetup #highTimingHead { background: #ecdbf2; border-color: #c8abd6; }
+#highSetup #highTimingSeconds { background: #fff7ff; border-color: #b99bc8; }
+#highSetup .high-rule-buttons button:disabled { opacity: .48; cursor: default; }
+#highSetup .high-rule-buttons .high-start-preview {
+  min-width: min(190px, 52%); min-height: 51px; background: var(--high-accent);
+  border-color: var(--high-accent); color: white; font-weight: 700;
+}
 .high-options {
   width: min(100%, 740px);
   margin: 0 auto;
@@ -7291,7 +7373,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
 
 <aside id="panel">
-    <div id="statusRow"><div id="chip"></div><div id="status">黑棋落子</div><div id="phaseChip"></div></div>
+    <div id="statusRow"><div id="chip"></div><div id="status">黑棋落子</div><div id="phaseChip"></div><span id="deepPonderState" hidden></span><button type="button" id="deepMoveNow" class="mini" hidden>立即落子</button></div>
     <div id="rule"></div>
     <div id="info"></div>
 
@@ -7515,6 +7597,11 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       <div id="aiLevel">
         <input type="range" id="aiRange" min="0" max="4" step="1" value="1">
         <span id="aiLevelName"></span>
+        <span class="deep-control">
+          <button type="button" id="deepThinkToggle" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
+          <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="deepThinkHelp">深度思考</button>
+          <span class="deep-help-popup" id="deepThinkHelp" hidden></span>
+        </span>
         <!-- 极限档的耗时提示。【为什么是空的、字由 JS 写】和 #aiLevelName 同一条理由：
              带 data-i18n 的元素会被 applyStatic 覆写，而这一条是条件显示的动态文案，
              走 say() + TEXT。 -->
@@ -7748,7 +7835,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
   <main class="high-content">
     <header class="high-header">
       <button type="button" class="high-back" id="highBack" autofocus><span class="high-back-icon" aria-hidden="true">←</span><span id="highBackText">返回</span></button>
-      <h1 class="serif" id="highTitle">高维初始界面</h1>
+      <h1 class="serif" id="highTitle">高维棋盘</h1>
       <nav class="high-tools" id="highTools" aria-label="游戏功能">
         <details class="high-menu" id="highLang">
           <summary id="highLangSummary" aria-controls="highLangItems">中文</summary>
@@ -7821,6 +7908,11 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
           <div class="high-level">
             <input type="range" id="highLevel" min="0" max="4" step="1" value="1">
             <output id="highLevelName" for="highLevel"></output>
+            <span class="deep-control">
+          <button type="button" id="highDeepThink" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
+          <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="highDeepThinkHelp">深度思考</button>
+          <span class="deep-help-popup" id="highDeepThinkHelp" hidden></span>
+        </span>
           </div>
         </div>
         <div class="high-setting-row" data-high-cpu hidden role="group" aria-labelledby="highOrderLabel">
@@ -7838,12 +7930,392 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
         </summary>
         <div id="highExtrasList" class="high-extras-list"></div>
       </details>
+
+      <div class="high-rule-footer">
+        <div class="high-rule-actions">
+          <button type="button" id="highTimingBtn" class="rule-control" aria-expanded="false" aria-controls="highTimingPanel">计时</button>
+          <button type="button" id="highConfirmMove" class="rule-control" data-high-copy="confirmMoveBtn" aria-pressed="false">二次确认</button>
+        </div>
+        <div id="highTimingPanel" role="dialog" aria-modal="false" aria-labelledby="highTimingTitle" hidden>
+          <div id="highTimingHead">
+            <div id="highTimingTitle" data-high-copy="timingTitle">对局计时</div>
+            <button id="highTimingClose" class="mini rule-control" type="button" data-high-copy="timingClose">关闭</button>
+          </div>
+          <div id="highTimingBody">
+          <div class="timingField" role="group" aria-labelledby="highTimingOnLabel">
+            <span id="highTimingOnLabel" data-high-copy="timingOnLabel">是否计时</span>
+            <button type="button" class="mini rule-control" data-high-timing="off" data-high-copy="timingOff">不计时</button>
+            <button type="button" class="mini rule-control" data-high-timing="on" data-high-copy="timingOn">计时</button>
+          </div>
+          <div class="timingField" id="highTimingLimitRow" role="group" aria-labelledby="highTimingLimitLabel">
+            <span id="highTimingLimitLabel" data-high-copy="timingLimitLabel">是否限时</span>
+            <button type="button" class="mini rule-control" data-high-timing="unlimited" data-high-copy="timingNoLimit">不限时</button>
+            <button type="button" class="mini rule-control" data-high-timing="limited" data-high-copy="timingLimit">限时</button>
+          </div>
+          <div class="timingField" id="highTimingSecondsRow" hidden>
+            <span id="highTimingSecondsLabel" data-high-copy="timingRangeLabel">每步限时</span>
+            <input type="number" class="dimInput" id="highTimingSeconds" aria-labelledby="highTimingSecondsLabel" min="10" max="600" step="1" value="60" inputmode="numeric">
+            <span data-high-copy="timingRangeUnit">秒</span>
+            <span class="hint" data-high-copy="timingRangeHint">可填 10–600</span>
+          </div>
+          </div>
+        </div>
+        <p id="highRuleSummary"></p>
+        <div class="high-rule-buttons">
+          <button type="button" class="high-start-preview" data-high-copy="startBtn" disabled>开始游戏</button>
+          <button type="button" data-high-copy="tutorialBtn" disabled>游戏教学</button>
+        </div>
+      </div>
       <p class="high-status" id="highStatus">目前仅开放设置预览</p>
     </div>
     <div class="high-visually-hidden" id="highAnnouncement" role="status"></div>
   </main>
   <div id="highAux"></div>
 </dialog>
+
+<script type="text/plain" id="deepThinkWorkerSource">
+const DEEP_WIN = 1e9;
+const isFlat = s => s instanceof Session2D;
+
+function deepKey(s) {
+  if (isFlat(s)) return '2:' + fingerprint2(s);
+  return [fingerprint(s), s.phase, s.elapsedInPhase, s.phaseTarget, s.phaseDebt,
+    s.placementsSinceLastRotation].join(':');
+}
+
+function restoreDeep(packet) {
+  if (packet.flat) return Session2D.fromSnapshot(packet.data);
+  const s = FourDSession.create(packet.dims, packet.first, Object.assign(new RuleSet(), packet.rules));
+  s.board.cells.set(packet.cells);
+  s.board.stoneCount = packet.cells.reduce((n, value) => n + Number(!!value), 0);
+  Object.assign(s.inner, packet.state);
+  s.inner.history = new Array(packet.moves);
+  s.rotations = packet.rotations.map(placementsBefore => ({placementsBefore}));
+  return s;
+}
+
+function copyPosition(s) {
+  if (isFlat(s)) return s.clone();
+  const next = FourDSession.create(s.dims, s.firstPlayer, s.rules);
+  next.board.cells.set(s.board.cells);
+  next.board.stoneCount = s.board.stoneCount;
+  const from = s.inner;
+  Object.assign(next.inner, {
+    currentPlayer: from.currentPlayer, status: from.status, winner: from.winner, isDraw: from.isDraw,
+    phase: from.phase, elapsedInPhase: from.elapsedInPhase, phaseTarget: from.phaseTarget,
+    phaseDebt: from.phaseDebt, history: from.history.slice(),
+  });
+  next.rotations = s.rotations.slice();
+  return next;
+}
+
+function applyDeep(s, action) {
+  if (action.kind === 'rotate') {
+    return s.rotate(RotationMove.fromClockwiseTurns(action.axis, action.layer, action.turns)).accepted;
+  }
+  if (action.kind === 'swap') return s.swapLines(action.axis, action.i, action.j).status !== MoveStatus.Rejected;
+  if (action.kind === 'placeHole') return s.placeHole(action.x, action.y).status !== MoveStatus.Rejected;
+  if (action.kind !== 'place') return false;
+  const result = isFlat(s) ? s.place(action.x, action.y, action.layer)
+    : s.place(action.x, action.y, action.z, 'en', action.mode || MoveMode.Normal);
+  return result.status !== MoveStatus.Rejected;
+}
+
+function flatPoints(s) {
+  const points = [];
+  for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+    if (s.canPlace(x, y)) points.push(x, y, 0);
+  }
+  return points;
+}
+
+function deepRotationLimit(s) {
+  // Small replay boards can afford a wide layer search; larger boards keep the scan bounded.
+  return Math.min(78,Math.max(30,Math.floor(54000/s.board.cells.length)));
+}
+
+function deepImmediateWin(s) {
+  if(s.status!=='Playing'||s.moveCount<s.rules.winLength*2-3)return null;
+  const side=s.currentPlayer;
+  if(isFlat(s)){
+    for(const {x,y} of ai2WinPoints(s,side)){
+      const action={kind:'place',x,y,layer:'top'};
+      const child=copyPosition(s);
+      if(applyDeep(child,action)&&child.status==='Decided'&&child.winner===side)return action;
+    }
+    return null;
+  }
+
+  const board=s.board, points=aiCandidates(board,1600);
+  const restricted=s.rules.isRestricted(side,s.firstPlayer);
+  const state=cellOf(side,s.phase);
+  for(let i=0;i<points.length;i+=3){
+    const x=points[i],y=points[i+1],z=points[i+2];
+    const threat=aiThreatAt(board,x,y,z,state,s.rules.winLength,restricted);
+    if(aiThreatValue(threat,restricted)>=AI_W.WIN&&aiOutcomeAt(s,x,y,z,side)?.status===MoveStatus.Win){
+      return {kind:'place',x,y,z};
+    }
+  }
+  if(s.canRotate)for(const candidate of aiRotationCandidates(s,deepRotationLimit(s))){
+    const proposal=RotationMove.fromClockwiseTurns(candidate.axis,candidate.layer,candidate.turns);
+    const outcome=s.probeRotate(proposal);
+    if(!outcome.accepted||!outcome.lines)continue;
+    const action={kind:'rotate',...candidate};
+    const child=copyPosition(s);
+    if(applyDeep(child,action)&&child.status==='Decided'&&child.winner===side)return action;
+  }
+  return null;
+}
+
+function inspectDeepMove(s,action,color) {
+  const child=copyPosition(s);
+  if(!applyDeep(child,action))return null;
+  const wins=child.status==='Decided'&&child.winner===color;
+  const loses=child.status==='Decided'?!!child.winner&&!wins:
+    child.currentPlayer!==color&&!!deepImmediateWin(child);
+  return {action,wins,loses};
+}
+
+function deepRank(s, width, root = false) {
+  if (s.status === 'Setup') {
+    const points = [];
+    for (let y = 0; y < s.h; y++) for (let x = 0; x < s.w; x++) {
+      if (s.canPlaceHole(x, y)) points.push({kind:'placeHole', x, y, v:-aiCenterDist(s.board, x, y, 0)});
+    }
+    return points.sort((a,b) => b.v-a.v).slice(0,width);
+  }
+  const flat = isFlat(s), side = s.currentPlayer, foe = opponentOf(side);
+  aiPhase = s.phase | 0;
+  const points = flat ? flatPoints(s) : aiCandidates(s.board, root ? 1600 : 320);
+  const ordered = aiOrderTop(s.board, points, side, foe, s.rules.winLength,
+    s.rules.isRestricted(side, s.firstPlayer), s.rules.isRestricted(foe, s.firstPlayer));
+  const moves = ordered.slice(0,width).map(p => ({
+    kind:'place', x:p.x, y:p.y, z:p.z, v:p.v,
+    layer:flat && s.variant2.float.on && !s.base[s.index(p.x,p.y)] ? 'base' : 'top',
+  }));
+  if (!flat && s.canRotate) {
+    // Rotation is a separate class of reply, so placement ranking cannot crowd it out.
+    const choices = aiRotationCandidates(s, root ? deepRotationLimit(s) : 6);
+    const rotating = [];
+    for (const c of choices) {
+      const probe = s.probeRotate(RotationMove.fromClockwiseTurns(c.axis,c.layer,c.turns));
+      if (probe.accepted) rotating.push({kind:'rotate', ...c, v:probe.lines ? AI_W.WIN : 0});
+    }
+    rotating.sort((a,b) => b.v-a.v);
+    moves.push(...rotating.slice(0,root ? 18 : 2));
+  }
+  if (!flat && root && s.rules.phasePeriod) {
+    for (const p of moves.filter(move => move.kind==='place').slice(0,2)) {
+      moves.push({...p,mode:MoveMode.Slow},{...p,mode:MoveMode.Fast});
+    }
+  }
+  if (flat && s.canSwap) {
+    const swaps = [];
+    for (const axis of ['row','col']) {
+      const span=axis==='row'?s.h:s.w, stride=axis==='row'?s.w:s.h;
+      for (let a=0;a<span;a++) for (let b=a+1;b<span;b++) {
+        if(!s.canSwapLines(axis,a,b)) continue;
+        let score=0;
+        for(let z=0;z<stride;z++) {
+          const i=axis==='row'?s.index(z,a):s.index(a,z), j=axis==='row'?s.index(z,b):s.index(b,z);
+          score += Number(s.hole[i]!==s.hole[j]) + 3*(Number(!!s.hole[j]&&!!s.top[i])+Number(!!s.hole[i]&&!!s.top[j]));
+        }
+        if(score) swaps.push({kind:'swap',axis,i:a,j:b,v:score});
+      }
+    }
+    moves.push(...swaps.sort((a,b)=>b.v-a.v).slice(0,root ? 6 : 1));
+  }
+  return moves;
+}
+
+function estimate(s, color) {
+  if (s.status==='Decided') return s.winner ? s.winner===color ? DEEP_WIN : -DEEP_WIN : 0;
+  const foe = opponentOf(color), flat=isFlat(s);
+  if (s.status==='Setup') return 0;
+  if (flat) {
+    const weights=[0,1,12,160,4600,120000];
+    let score=0;
+    ai2Windows(s,(a,b,c,d,e,before,after)=>{
+      const w=ai2ScanWindow(s,a,b,c,d,e);
+      if (w.hole || w.g || (w.b && w.w)) return;
+      const mine=color===BLACK?w.b:w.w, theirs=color===BLACK?w.w:w.b;
+      if (s.variant2.float.on && w.empties===1 && !s.base[w.e1]) return;
+      const ends=Number(before>=0&&!s.hole[before]&&!s.top[before])+
+        Number(after>=0&&!s.hole[after]&&!s.top[after]);
+      score+=(weights[mine]-weights[theirs])*(1+ends*.25);
+    });
+    const own=ai2WinPoints(s,color).length, other=ai2WinPoints(s,foe).length;
+    return score+own*(s.currentPlayer===color?4e6:3e5)-other*(s.currentPlayer===foe?4e6:3e5);
+  }
+  aiPhase=s.phase|0;
+  const candidates=aiCandidates(s.board,240);
+  const own=s.rules.isRestricted(color,s.firstPlayer), other=s.rules.isRestricted(foe,s.firstPlayer);
+  const score=aiEvalLeaf(s.board,candidates,color,foe,s.rules.winLength,own,other,true);
+  return Math.max(-DEEP_WIN/2,Math.min(DEEP_WIN/2,score));
+}
+
+function baseline(s, seed) {
+  return isFlat(s) ? ai2ChooseMove(s,{level:'ultra',seed}) : aiChooseMove(s,{level:'ultra',seed});
+}
+
+const actionKey = a => [a.kind,a.x,a.y,a.z,a.layer,a.mode||0,a.axis,a.turns,a.i,a.j].join(':');
+
+function* ab(s, job, depth, alpha, beta, ply) {
+  yield;
+  if (s.status==='Decided') {
+    const result=estimate(s,job.color);
+    return result>0 ? result-ply : result<0 ? result+ply : 0;
+  }
+  if (!depth) return estimate(s,job.color);
+  const lower=alpha, upper=beta;
+  const position=deepKey(s), key=position+':'+depth, hit=job.memo.get(key);
+  if(hit){
+    if(hit.flag===0||hit.flag===1&&hit.value>=beta||hit.flag===-1&&hit.value<=alpha)return hit.value;
+  }
+  const maximize=s.currentPlayer===job.color;
+  let best=maximize?-Infinity:Infinity, bestAction=null;
+  const moves=deepRank(s,depth>=3?4:3), previous=job.preferred.get(position);
+  if(previous){
+    const i=moves.findIndex(action=>actionKey(action)===previous);
+    if(i>0)moves.unshift(...moves.splice(i,1));
+  }
+  for(const a of moves){
+    const next=copyPosition(s);
+    if(!applyDeep(next,a)) continue;
+    const v=yield* ab(next,job,depth-1,alpha,beta,ply+1);
+    if(maximize?v>best:v<best){best=v;bestAction=a;}
+    if(maximize)alpha=Math.max(alpha,best);
+    else beta=Math.min(beta,best);
+    if(alpha>=beta)break;
+  }
+  if(!Number.isFinite(best))best=estimate(s,job.color);
+  if(job.memo.size<4000)job.memo.set(key,{value:best,flag:best<=lower?-1:best>=upper?1:0});
+  if(bestAction&&job.preferred.size<3000)job.preferred.set(position,actionKey(bestAction));
+  return best;
+}
+
+function createJob(s,color,seed){
+  return {s,color,seed,key:deepKey(s),best:null,depth:0,memo:new Map(),preferred:new Map(),task:null,done:false,stopOnStable:false};
+}
+
+function* examine(job){
+  const {s,seed,color}=job;
+  const immediate=deepImmediateWin(s);
+  if(immediate){
+    job.best=immediate;
+    job.depth=1;
+    job.done=true;
+    return;
+  }
+  const candidates=deepRank(s,8,true);
+  const safe=[], risky=[];
+  for(const action of candidates){
+    const finding=inspectDeepMove(s,action,color);
+    if(!finding)continue;
+    if(finding.wins){
+      job.best=action; job.depth=1; job.done=true;
+      return;
+    }
+    (finding.loses?risky:safe).push(action);
+    if(!job.best||!finding.loses&&safe.length===1)job.best=action;
+    yield;
+  }
+  const moves=safe.length?safe:risky;
+  const standard=baseline(s,seed);
+  const checked=inspectDeepMove(s,standard,color);
+  if(checked&&(!checked.loses||!safe.length)){
+    const exact=actionKey(standard);
+    const index=moves.findIndex(candidate=>actionKey(candidate)===exact);
+    if(index!==-1)moves.splice(index,1);
+    moves.unshift(standard);
+  }
+  if(!moves.length){job.done=true;return;}
+  job.best=moves[0];
+  job.depth=1;
+  // Always deliver a playable result before the more expensive completed search passes.
+  yield;
+  const targetDepth=isFlat(s)?5:4;
+  let stable=0;
+  for(let depth=2;depth<=s.board.cells.length;depth++){
+    const ranked=[];
+    // Prefer the previous iteration's line, while keeping the verified root defenses.
+
+    let alpha=-Infinity;
+    for(const action of moves){
+      const child=copyPosition(s);
+      if(!applyDeep(child,action)) continue;
+      const score=yield* ab(child,job,depth-1,alpha,Infinity,1);
+      ranked.push({action,score});
+      alpha=Math.max(alpha,score);
+    }
+    if(!ranked.length) break;
+    ranked.sort((a,b)=>b.score-a.score);
+    stable=actionKey(ranked[0].action)===actionKey(job.best)?stable+1:0;
+    job.best=ranked[0].action;
+    job.depth=depth;
+    moves.splice(0,moves.length,...ranked.map(item=>item.action));
+    yield;
+    if(alpha>=DEEP_WIN-1 || (job.stopOnStable&&depth>=targetDepth&&stable>=2)) break;
+  }
+  job.done=true;
+}
+
+let generation=0, focus=null, pondering=[], timer=0, cursor=0;
+let saved=new Map();
+function report(job) {
+  if(job.best) self.postMessage({id:generation,key:job.key,action:job.best,depth:job.depth,matched:!!job.matched,
+    done:job.done,pondering:job!==focus});
+}
+
+function schedule(){ if(!timer) timer=setTimeout(work,0); }
+function work(){
+  timer=0;
+  const job=focus || pondering[cursor++ % pondering.length];
+  if(!job || job.done) return;
+  if(!job.task) job.task=examine(job);
+  const end=performance.now()+24, depth=job.depth, prior=job.best;
+  do{
+    const round=job.task.next();
+    if(round.done){job.done=true;break;}
+  }while(job.depth===depth&&job.best===prior&&performance.now()<end);
+  if(job.depth!==depth||job.best!==prior||job.done) report(job);
+  if(focus&&!focus.done||!focus&&pondering.some(item=>!item.done)){
+    if(!focus&&pondering.length) pondering=pondering.filter(item=>!item.done);
+    schedule();
+  }
+}
+
+self.onmessage=event=>{
+  const {id,packet,color,seed,turn,limited}=event.data;
+  generation=id;
+  const position=restoreDeep(packet);
+  if(turn){
+    const key=deepKey(position), cached=saved.get(key);
+    focus=cached || createJob(position,color,seed);
+    focus.matched=!!cached?.best;
+    focus.stopOnStable=!limited;
+    pondering=[];
+    saved=new Map();
+    report(focus);
+  }else{
+    focus=null;
+    pondering=[];
+    cursor=0;
+    saved=new Map();
+    for(const action of deepRank(position,10,true)){
+      const reply=copyPosition(position);
+      if(!applyDeep(reply,action)||reply.currentPlayer!==color||reply.status==='Decided') continue;
+      const key=deepKey(reply);
+      if(saved.has(key))continue;
+      const job=createJob(reply,color,seed);
+      saved.set(key,job);
+      pondering.push(job);
+    }
+    if(pondering.length) self.postMessage({id,planned:pondering.length});
+  }
+  schedule();
+};
+</script>
 
 <script>
 "use strict";
@@ -14687,6 +15159,235 @@ function validDisplayNickname(name) {
 const GRID_APPEARANCE_KEY = "gomoku.grid.v1";
 const GRID_DEFAULT_ALPHA = 0.40;
 
+const DeepThink = (() => {
+  const ownerScript = typeof document !== 'undefined' ? document.currentScript : null;
+  const words = {
+    zh:['深度思考','立即落子','后台预判中','已预算当前局面'],
+    en:['Deep Thought','Play now','Thinking ahead','Prepared reply'],
+    ja:['深く考える','今すぐ着手','先読み中','先読み済み'],
+    ko:['깊이 생각','지금 두기','미리 계산 중','미리 계산한 응수'],
+    ru:['Глубокий поиск','Сделать ход','Расчёт на опережение','Ответ подготовлен'],
+    fr:['Réflexion approfondie','Jouer maintenant','Anticipation en cours','Réponse préparée'],
+  };
+  let worker=null, failed=false, job=null, generation=0, timer=0;
+  const help = {
+    zh:'升到「极限」后可点亮闪电。AI 会在你落子前预判应手。开启每步限时后，AI 会在截止前提交当前最佳走法。',
+    en:'Select the highest difficulty to turn on the bolt. The AI considers replies during your turn. With a time limit, it plays its best available move before the deadline.',
+    ja:'最高難易度で稲妻をオンにできます。自分の手番中にAIが先読みします。制限時間がある場合は、締切前に最善の候補を打ちます。',
+    ko:'최고 난이도에서 번개를 켤 수 있습니다. AI가 플레이어 차례에 미리 계산합니다. 제한 시간이 있으면 마감 전에 가장 좋은 수를 둡니다.',
+    ru:'Молнию можно включить на высшем уровне. ИИ просчитывает ответы во время вашего хода. При лимите времени он сыграет лучший найденный ход до его окончания.',
+    fr:'Activez l’éclair au niveau maximal. L’IA anticipe pendant votre tour. Avec une limite de temps, elle joue son meilleur coup trouvé avant l’échéance.',
+  };
+  const label=(lang,index)=>(words[lang]||words.en)[index];
+
+  function syncControl(toggle,lang,active) {
+    const text=label(lang,0);
+    toggle.setAttribute('aria-pressed',String(active));
+    toggle.setAttribute('aria-label',text);
+    const group=toggle.parentElement;
+    const trigger=group?.querySelector('.deep-help');
+    const popup=group?.querySelector('.deep-help-popup');
+    if(trigger&&popup){
+      trigger.textContent=text;
+      popup.textContent=help[lang]||help.en;
+    }
+  }
+
+  function closeHelp(toggle) {
+    const group=toggle?.parentElement;
+    const trigger=group?.querySelector('.deep-help');
+    const popup=group?.querySelector('.deep-help-popup');
+    if(!popup||popup.hidden)return false;
+    popup.hidden=true;
+    trigger.setAttribute('aria-expanded','false');
+    return true;
+  }
+
+  function bindHelp(toggle) {
+    const group=toggle?.parentElement;
+    const trigger=group?.querySelector('.deep-help');
+    const popup=group?.querySelector('.deep-help-popup');
+    if(!trigger||!popup)return;
+    trigger.addEventListener('click',()=>{
+      if(closeHelp(toggle))return;
+      popup.hidden=false;
+      trigger.setAttribute('aria-expanded','true');
+    });
+    document.addEventListener('pointerdown',event=>{
+      if(!trigger.contains(event.target)&&!popup.contains(event.target))closeHelp(toggle);
+    });
+  }
+
+  function snapshot(s) {
+    if(s instanceof Session2D) return {flat:true,data:JSON.parse(JSON.stringify(s.serialize()))};
+    return {dims:s.dims.slice(),first:s.firstPlayer,rules:{...s.rules},cells:s.board.cells.slice(),
+      moves:s.moveCount,rotations:s.rotations.map(r=>r.placementsBefore),state:{
+        currentPlayer:s.currentPlayer,status:s.status,winner:s.winner,isDraw:s.isDraw,
+        phase:s.phase,elapsedInPhase:s.elapsedInPhase,phaseTarget:s.phaseTarget,phaseDebt:s.phaseDebt,
+      }};
+  }
+
+  function sync(game) {
+    const action=game.el.deepMoveNow;
+    if(!action)return;
+    const thinking=!!(job&&job.turn&&job.game===game&&!game.setupOpen&&game.isAiTurn());
+    action.hidden=!thinking;
+    action.textContent=label(game.lang,1);
+    const note=game.el.deepPonderState;
+    if(note){
+      note.hidden=!(job&&job.game===game&&(job.turn?job.matched:job.planned));
+      note.textContent=label(game.lang,job?.turn?3:2);
+    }
+  }
+
+  function clearTimer(){if(timer){clearTimeout(timer);timer=0;}}
+  function stop(){
+    clearTimer();
+    const game=job?.game;
+    job=null;
+    if(worker){worker.terminate();worker=null;}
+    if(game) sync(game);
+  }
+
+  function fallback(s) {
+    if(s instanceof Session2D){
+      for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){
+        if(s.status==='Setup'&&s.canPlaceHole(x,y))return {kind:'placeHole',x,y};
+        if(s.canPlace(x,y))return {kind:'place',x,y};
+      }
+      if(s.canSwap){
+        for(const axis of ['row','col']){
+          const span=axis==='row'?s.h:s.w;
+          for(let i=0;i<span;i++)for(let j=i+1;j<span;j++){
+            if(s.canSwapLines(axis,i,j))return {kind:'swap',axis,i,j};
+          }
+        }
+      }
+      return null;
+    }
+    const [nx,ny,nz]=s.dims;
+    const center=[nx>>1,ny>>1,nz>>1];
+    if(s.canPlace(...center))return {kind:'place',x:center[0],y:center[1],z:center[2]};
+    for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)if(s.canPlace(x,y,z))return {kind:'place',x,y,z};
+    return null;
+  }
+
+  function commit(game,action){
+    if(!action)return false;
+    const s=game.session,k=action.kind;
+    if(k==='rotate')return s.rotate(RotationMove.fromClockwiseTurns(action.axis,action.layer,action.turns),game.lang).accepted;
+    if(k==='placeHole')return s.placeHole(action.x,action.y,game.lang).status!==MoveStatus.Rejected;
+    if(k==='swap')return s.swapLines(action.axis,action.i,action.j,game.lang).status!==MoveStatus.Rejected;
+    if(k!=='place')return false;
+    const result=s instanceof Session2D?s.place(action.x,action.y,action.layer,game.lang):
+      s.place(action.x,action.y,action.z,game.lang,action.mode||MoveMode.Normal);
+    return result.status!==MoveStatus.Rejected;
+  }
+
+  function play(game) {
+    if(!game.aiDeep||game.setupOpen||game.isOnlineGame||!game.isAiTurn())return false;
+    const current=job&&job.game===game&&job.session===game.session&&job.turn ? job : null;
+    if(current?.playing)return false;
+    if(current)current.playing=true;
+    clearTimer();
+    game.aiThinking=false;
+    game.deepClockCutoff=game.clockDeadline||current?.deadline||0;
+    try{
+      return commit(game,current?.best)||commit(game,fallback(game.session));
+    }finally{
+      game.deepClockCutoff=0;
+      if(job===current&&current)current.playing=false;
+      sync(game);
+    }
+  }
+
+  function init() {
+    if(worker)return true;
+    if(failed||typeof Worker!=='function'||!ownerScript)return false;
+    const source=ownerScript.textContent;
+    const begin='/* GOMOKU-'+'CORE-BEGIN */', end='/* GOMOKU-'+'CORE-END */';
+    const start=source.indexOf(begin), finish=source.indexOf(end);
+    if(start<0||finish<=start)return false;
+    let url;
+    try{
+      url=URL.createObjectURL(new Blob([source.slice(start+begin.length,finish), '\n',
+        document.getElementById('deepThinkWorkerSource').textContent],{type:'text/javascript'}));
+      worker=new Worker(url);
+    }catch{
+      failed=true;
+      return false;
+    }finally{
+      if(url)URL.revokeObjectURL(url);
+    }
+    worker.onmessage=event=>{
+      const message=event.data;
+      if(!job||message.id!==job.id)return;
+      if(message.planned){job.planned=message.planned;sync(job.game);}
+      if(!job.turn||message.pondering)return;
+      if(message.action)job.best=message.action;
+      if(message.matched&&!job.matched){
+        job.matched=true;
+        sync(job.game);
+      }
+      if(message.done&&!job.deadline)play(job.game);
+    };
+    worker.onerror=()=>{
+      const active=job?.game;
+      stop();
+      failed=true;
+      if(active?.isAiTurn()&&!active.setupOpen){
+        if(active.gameTimed&&active.recLimitSec)play(active);
+        else active.maybeScheduleAi();
+      }
+    };
+    return true;
+  }
+
+  function update(game) {
+    const s=game.session;
+    if(!game.aiDeep||!game.aiMode||game.isOnlineGame||game.tutActive||game.setupOpen||
+      !s||!['Playing','Setup'].includes(s.status)){
+      stop();
+      return false;
+    }
+    if(!init()){
+      if(game.isAiTurn()&&game.gameTimed&&game.recLimitSec){
+        game.aiPending=setTimeout(()=>{game.aiPending=0;play(game);},0);
+        return true;
+      }
+      return false;
+    }
+    clearTimer();
+    if(game.aiPending){clearTimeout(game.aiPending);game.aiPending=0;}
+    const turn=game.isAiTurn();
+    const deadline=turn&&game.gameTimed&&game.recLimitSec ? game.clockDeadline||Date.now()+game.recLimitSec*1000 : 0;
+    const id=++generation;
+    job={id,game,session:s,turn,deadline,best:null};
+    game.aiThinking=turn;
+    sync(game);
+    if(turn)game.refreshTexts();
+    if(deadline){
+      // Leave a margin for message and UI scheduling. The rules timer covers throttled tabs.
+      timer=setTimeout(()=>{if(job?.id===id)play(game);},Math.max(0,deadline-Date.now()-125));
+    }
+    try{
+      worker.postMessage({id,packet:snapshot(s),color:game.aiColor,turn,limited:!!deadline,
+        seed:(game.aiSeed+s.actionCount*2654435761)>>>0});
+      return true;
+    }catch{
+      stop();
+      failed=true;
+      if(turn&&deadline){
+        game.aiPending=setTimeout(()=>{game.aiPending=0;play(game);},0);
+        return true;
+      }
+      return false;
+    }
+  }
+
+  return {label,syncControl,bindHelp,closeHelp,sync,stop,play,update};
+})();
+
 const Game = {
   session: null,
   camera: new OrbitCamera(),
@@ -14746,6 +15447,9 @@ const Game = {
   /** 待走的电脑着（setTimeout 句柄），0 = 没有。任何会改变"轮到谁"的路径都要先清它。 */
   aiPending: 0,
   aiThinking: false,
+  setupDeep: false,
+  aiDeep: false,
+  deepClockCutoff: 0,
   /** 本局的随机种子。**不读 Math.random** —— 电脑的随机源是内核里那个种子 PRNG。 */
   aiSeed: 0,
   /** 一共开过几局。**种子由它推出来**，所以"同一局永远是同一手"这件事是可复现的；
@@ -14906,7 +15610,7 @@ const Game = {
       "confirmMoveBtn","restoreSizeGl","restoreSizeLayer","timingBtn","timingPanel","timingClose","timingOnRow","timingOff","timingOn",
       "timingLimitRow","timingNoLimit","timingLimit","timingRangeRow","timingRangeInput","timingRangeHint",
       "inscription",
-      "aiHuman","aiCpu","aiLevelRow","aiLevel","aiRange","aiLevelName","aiHint","orderRow","orderMe","orderCpu",
+      "aiHuman","aiCpu","aiLevelRow","aiLevel","aiRange","aiLevelName","aiHint","deepThinkToggle","deepMoveNow","deepPonderState","orderRow","orderMe","orderCpu",
       "phaseChip","modeBtn","placeModeRow",
       "rulesBtn","rulesPanel","rulesClose","rulesBody",
       "historyBtn","historyPanel","historyClear","historyClose","historyBody",
@@ -15328,6 +16032,7 @@ const Game = {
     // aiMyColor 一旦定下就不再变 —— 换先手是"改为另一方先走"，不是两个人换座位。
     this.aiMode = this.setupAi !== "human";
     this.aiLevel = AI_LEVELS[this.setupLevel] || "medium";
+    this.aiDeep = this.aiMode && this.aiLevel === "ultra" && this.setupDeep;
     this.aiMyColor = this.setupMyColor;
     this.onBoardChanged(true);
     this.armLocalLimitClock();      // 还没开始计时（clockStarted=false），只是清干净
@@ -15442,6 +16147,7 @@ const Game = {
       this.localLimitTimer = setTimeout(() => this.onLocalTimeout(gen), Math.max(1, this.clockDeadline - now));
       return;
     }
+    if (this.aiDeep && this.isAiTurn() && DeepThink.play(this)) return;
     const loser = this.session.currentPlayer;
     // 【必须在 clear 之前抄下来】clearLocalLimitClock 会把 clockDeadline 清零。
     // 冻结时刻要用"判负的那一刻"（deadline），不是回调真正跑起来的 now：
@@ -15583,7 +16289,7 @@ const Game = {
     // 【第一颗子本身不计时】它落下之后才把 clockStarted 打开，所以第一手的 el/dt 都是 0。
     const timed = this.beginLocalClockIfNeeded();
     if (timed) {
-      if (rec && !(rec.el >= 0)) rec.el = this.recStart ? Math.max(0, Date.now() - this.recStart) : 0;
+      if (rec && !(rec.el >= 0)) rec.el = this.recStart ? Math.max(0, Math.min(Date.now(), this.deepClockCutoff || Infinity) - this.recStart) : 0;
       if (rec) this.markActionTime(rec, rec.el, Math.max(0, (rec.el | 0) - (this.recLastEl || 0)));
     } else if (rec) {
       rec.el = 0; rec.dt = 0;
@@ -15617,8 +16323,8 @@ const Game = {
     // 但放这里能让"撤销 → 撤记录"读起来是同一件事。
     this.syncGameRecord();
     this.toast(say(() => "已悔棋：" + rec.toString(), "toast.undone", { move: rec.toString("en") }), true);
-    this.maybeScheduleAi();
     this.armLocalLimitClock();
+    this.maybeScheduleAi();
     this.updateClockHud(true);
   },
   onReset() {
@@ -15635,8 +16341,8 @@ const Game = {
     // 计时从 reset 这一刻重新起算；**本地要等第一颗子**，联机由 state/reset 快照决定。
     this.resetClock();
     this.onBoardChanged(true);
-    this.maybeScheduleAi();
     this.armLocalLimitClock();
+    this.maybeScheduleAi();
     this.updateClockHud(true);
   },
 
@@ -15644,7 +16350,7 @@ const Game = {
   onRotationApplied(rec, outcome) {
     const timed = this.beginLocalClockIfNeeded();
     if (timed) {
-      if (rec && !(rec.el >= 0)) rec.el = this.recStart ? Math.max(0, Date.now() - this.recStart) : 0;
+      if (rec && !(rec.el >= 0)) rec.el = this.recStart ? Math.max(0, Math.min(Date.now(), this.deepClockCutoff || Infinity) - this.recStart) : 0;
       if (rec) this.markActionTime(rec, rec.el, Math.max(0, (rec.el | 0) - (this.recLastEl || 0)));
     } else if (rec) {
       rec.el = 0; rec.dt = 0;
@@ -15685,8 +16391,8 @@ const Game = {
     this.syncGameRecord();
     this.toast(say(() => "已恢复转动前的样子（" + describeRotationMove(rec.move) + " 已撤销）",
                    "toast.rotUndone", { move: describeRotationMove(rec.move, "en") }), true);
-    this.maybeScheduleAi();
     this.armLocalLimitClock();
+    this.maybeScheduleAi();
     this.updateClockHud(true);
   },
 
@@ -18119,6 +18825,13 @@ const Game = {
     if (this.el.aiRange && this.el.aiRange.addEventListener) {
       this.el.aiRange.addEventListener("input", () => this.setSetupLevel(parseInt(this.el.aiRange.value, 10)));
     }
+    DeepThink.bindHelp(this.el.deepThinkToggle);
+    on("deepThinkToggle", () => {
+      if (this.el.deepThinkToggle.disabled) return;
+      this.setupDeep = !this.setupDeep;
+      this.syncAiLevel();
+    });
+    on("deepMoveNow", () => DeepThink.play(this));
     on("orderMe", () => this.setSetupOrder("me"));
     on("orderCpu", () => this.setSetupOrder("cpu"));
 
@@ -18227,6 +18940,7 @@ const Game = {
       }
       const twoDDlg = document.getElementById('twoDSettings');
       const twoDReplayDlg = document.getElementById('twoDReplay');
+      if(e.key==="Escape"&&DeepThink.closeHelp(this.el.deepThinkToggle)){e.preventDefault();return;}
       if ((twoDDlg && !twoDDlg.classList.contains('off')) || (twoDReplayDlg && !twoDReplayDlg.classList.contains('off'))) {
         if (e.key === 'Escape') { twoDDlg.classList.add('off'); twoDReplayDlg.classList.add('off'); this.replayViewing = false; }
         return;
@@ -20438,6 +21152,15 @@ const Game = {
    * 原生滑块的轨道和滑块是伪元素，写不进内联样式；写在父元素的自定义属性上才能被它们继承到。
    */
   syncAiLevel() {
+    const enabled = this.setupAi === "cpu" && this.setupLevel === AI_LEVELS.length - 1;
+    if (!enabled) this.setupDeep = false;
+    const deep = this.el.deepThinkToggle;
+    if (deep) {
+      deep.disabled = !enabled;
+      DeepThink.syncControl(deep, this.lang, this.setupDeep);
+      if (this.setupAi !== "cpu") DeepThink.closeHelp(deep);
+    }
+    DeepThink.sync(this);
     const lv = this.el.aiLevel;
     if (lv && lv.style) {
       const n = AI_LEVELS.length - 1;
@@ -20506,6 +21229,7 @@ const Game = {
   /** 清掉待走的电脑着。**任何会改变"轮到谁"的路径都要先调它**，否则会有棋子在
    *  悔棋/重开/打开设置之后才落下来，看起来像闹鬼。 */
   cancelAiTimer() {
+    DeepThink.stop();
     if (this.aiPending) { clearTimeout(this.aiPending); this.aiPending = 0; }
     this.aiThinking = false;
   },
@@ -20520,6 +21244,7 @@ const Game = {
    * 而是按累计手数取一个 260~460ms 的确定值。
    */
   maybeScheduleAi() {
+    if (this.aiDeep && DeepThink.update(this)) return;
     this.cancelAiTimer();
     if (!this.isAiTurn()) return;
     this.aiThinking = true;
@@ -21369,7 +22094,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.isOnlineGame=false;this.gameTimed=!!this.setupTiming;
     this.recLimitSec=this.gameTimed&&this.setupLimit?this.clampSetupLimitSec(this.setupLimitSec):0;
     this.recId=null;this.recSession=null;this.recordEndReason=0;this.clockReady=true;
-    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiMyColor=this.setupMyColor;
+    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=this.setupMyColor;
     this.onBoardChanged(true);this.armLocalLimitClock();this.updateClockHud(true);this.maybeScheduleAi();
   });
   wrap('adoptSession',function (old,s) {this.twoD=isSession2(s);const r=old.call(this,s);this.syncTwoDScene();return r;});
@@ -22716,12 +23441,12 @@ if (typeof module !== "undefined" && module.exports) {
   const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
   const copy = {
-    zh: ['高维初始界面', '返回', '选择维度', '人机难度', '目前仅开放设置预览', '左侧', '右侧'],
-    en: ['Higher dimensions', 'Back', 'Choose a dimension', 'AI difficulty', 'Setup preview', 'Left', 'Right'],
-    ja: ['高次元の設定', '戻る', '次元を選択', 'AI 難易度', '設定のプレビュー', '左', '右'],
-    ko: ['고차원 설정', '뒤로', '차원 선택', 'AI 난이도', '설정 미리보기', '왼쪽', '오른쪽'],
-    ru: ['Высшие измерения', 'Назад', 'Выбор измерения', 'Сложность ИИ', 'Предпросмотр настроек', 'Слева', 'Справа'],
-    fr: ['Dimensions supérieures', 'Retour', 'Choisir une dimension', 'Difficulté de l’IA', 'Aperçu des réglages', 'À gauche', 'À droite'],
+    zh: ['高维棋盘', '返回', '选择维度', '人机难度', '目前仅开放设置预览', '左侧', '右侧'],
+    en: ['Higher-dimensional boards', 'Back', 'Choose a dimension', 'AI difficulty', 'Setup preview', 'Left', 'Right'],
+    ja: ['高次元の盤', '戻る', '次元を選択', 'AI 難易度', '設定のプレビュー', '左', '右'],
+    ko: ['고차원 바둑판', '뒤로', '차원 선택', 'AI 난이도', '설정 미리보기', '왼쪽', '오른쪽'],
+    ru: ['Доски высших измерений', 'Назад', 'Выбор измерения', 'Сложность ИИ', 'Предпросмотр настроек', 'Слева', 'Справа'],
+    fr: ['Plateaux multidimensionnels', 'Retour', 'Choisir une dimension', 'Difficulté de l’IA', 'Aperçu des réglages', 'À gauche', 'À droite'],
   };
   const sceneHelp = {
     zh: ['拖动旋转 · Shift 拖动平移', '单指旋转 · 双指平移或缩放', '方向键旋转，Shift 加方向键平移，Home 复位'],
@@ -22976,7 +23701,7 @@ if (typeof module !== "undefined" && module.exports) {
       ],
     },
   };
-  const selections = cards.map(() => ({extras: new Set(), first: '1', opponent: 'human', level: '1', order: 'me'}));
+  const selections = cards.map(() => ({extras: new Set(), first: '1', opponent: 'human', level: '1', order: 'me', deep: false, timed: true, limit: false, seconds: 60, confirm: false}));
   const extraOptions = extraRules.map((rule, index) => {
     const row = document.createElement('label');
     row.className = 'high-extra-option';
@@ -23171,6 +23896,31 @@ if (typeof module !== "undefined" && module.exports) {
     const levelName = Game.aiLevelNameText(Number(selection.level));
     byId('highLevelName').textContent = levelName;
     level.setAttribute('aria-valuetext', levelName);
+    const deep = byId('highDeepThink');
+    deep.disabled = selection.opponent !== 'cpu' || Number(selection.level) !== AI_LEVELS.length - 1;
+    if (deep.disabled) selection.deep = false;
+    DeepThink.syncControl(deep, LANG, selection.deep);
+    if (selection.opponent !== 'cpu') DeepThink.closeHelp(deep);
+    renderHighRuleFooter(selection);
+  }
+
+  function renderHighRuleFooter(selection) {
+    const timing = byId('highTimingBtn');
+    timing.textContent = !selection.timed ? say(() => "计时：关", "timing.off") : selection.limit ?
+      say(() => "计时：开 · 每步 " + selection.seconds + " 秒", "timing.limited", {n:selection.seconds}) :
+      say(() => "计时：开 · 不限时", "timing.unlimited");
+    byId('highConfirmMove').setAttribute('aria-pressed', String(selection.confirm));
+    byId('highTimingLimitRow').hidden = !selection.timed;
+    byId('highTimingSecondsRow').hidden = !selection.timed || !selection.limit;
+    byId('highTimingSeconds').value = String(selection.seconds);
+    const checked = {off:!selection.timed, on:selection.timed, unlimited:!selection.limit, limited:selection.limit};
+    byId('highTimingSeconds').disabled = !selection.timed || !selection.limit;
+    for(const button of byId('highTimingPanel').querySelectorAll('[data-high-timing]')){
+      const selected = checked[button.dataset.highTiming];
+      button.classList.toggle('sel', selected);
+      button.setAttribute('aria-pressed', String(selected));
+    }
+    byId('highRuleSummary').textContent = guideCopy[LANG][1][0][2][1];
   }
 
   function placeCards(rotation) {
@@ -23814,6 +24564,41 @@ if (typeof module !== "undefined" && module.exports) {
     renderSettings();
   }));
   level.addEventListener('input', () => { selections[focused].level = level.value; renderSettings(); });
+  DeepThink.bindHelp(byId('highDeepThink'));
+  byId('highDeepThink').addEventListener('click', () => {
+    if(byId('highDeepThink').disabled) return;
+    const selection = selections[focused];
+    selection.deep = !selection.deep;
+    renderSettings();
+  });
+  byId('highConfirmMove').addEventListener('click', () => {
+    const selection = selections[focused];
+    selection.confirm = !selection.confirm;
+    renderHighRuleFooter(selection);
+  });
+  const highTiming = byId('highTimingPanel');
+  function toggleHighTiming(open) {
+    highTiming.hidden = !open;
+    byId('highTimingBtn').setAttribute('aria-expanded', String(open));
+  }
+  byId('highTimingBtn').addEventListener('click', () => toggleHighTiming(highTiming.hidden));
+  byId('highTimingClose').addEventListener('click', () => {
+    toggleHighTiming(false);
+    byId('highTimingBtn').focus({preventScroll: true});
+  });
+  for(const button of highTiming.querySelectorAll('[data-high-timing]')){
+    button.addEventListener('click', () => {
+      const selection = selections[focused], value=button.dataset.highTiming;
+      if(value==='on'||value==='off') selection.timed=value==='on';
+      else selection.limit=value==='limited';
+      renderHighRuleFooter(selection);
+    });
+  }
+  byId('highTimingSeconds').addEventListener('change', event => {
+    const selection=selections[focused];
+    selection.seconds=Game.clampSetupLimitSec(event.target.value);
+    renderHighRuleFooter(selection);
+  });
   entry.addEventListener('click', () => playPixelTransition(false));
   byId('highBack').addEventListener('click', () => playPixelTransition(true));
   screen.addEventListener('cancel', event => {
@@ -23827,6 +24612,7 @@ if (typeof module !== "undefined" && module.exports) {
     renderMoreMenu();
   });
   screen.addEventListener('pointerdown', event => {
+    if (!highTiming.hidden && !highTiming.contains(event.target) && !byId('highTimingBtn').contains(event.target)) toggleHighTiming(false);
     for (const menu of [langMenu, moreMenu]) {
       if (!menu.contains(event.target)) menu.open = false;
     }
@@ -23843,6 +24629,16 @@ if (typeof module !== "undefined" && module.exports) {
       return;
     }
     event.stopPropagation();
+    if (event.key==='Escape'&&DeepThink.closeHelp(byId('highDeepThink'))) {
+      event.preventDefault();
+      return;
+    }
+    if(event.key==='Escape'&&!highTiming.hidden){
+      event.preventDefault();
+      toggleHighTiming(false);
+      byId('highTimingBtn').focus();
+      return;
+    }
     const menu = [langMenu, moreMenu].find(item => item.open);
     if (event.key === 'Escape' && menu) {
       event.preventDefault();
@@ -23850,7 +24646,7 @@ if (typeof module !== "undefined" && module.exports) {
       menu.querySelector('summary').focus({preventScroll: true});
       return;
     }
-    if (menu || event.target === level || byId('highExtras').contains(event.target) || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    if (menu || event.target === level || highTiming.contains(event.target) || byId('highExtras').contains(event.target) || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
     event.preventDefault();
     turn(event.key === 'ArrowLeft' ? -1 : 1);
   });
@@ -23868,6 +24664,8 @@ if (typeof module !== "undefined" && module.exports) {
     rotating = false;
     langMenu.open = false;
     moreMenu.open = false;
+    toggleHighTiming(false);
+    DeepThink.closeHelp(byId('highDeepThink'));
     unmountPanels();
     byId('highAnnouncement').textContent = '';
     if (!pending && Game.setupOpen && byId('introScreen').hidden) entry.focus({preventScroll: true});

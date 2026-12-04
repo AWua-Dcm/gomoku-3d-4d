@@ -337,6 +337,10 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
+### 2026.12.05
+
+- ✨ **v5.1.0** Added the Deep Thought lightning control with background analysis and timed move selection, improved tactical and rotation search, and refined the high-dimensional timing and move confirmation previews.
+
 ### 2026.12.04
 
 - 🔧 **v5.0.3** Improved animation.
