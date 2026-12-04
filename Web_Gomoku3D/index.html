@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.0.2">
+<meta name="application-version" content="5.0.3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -23680,15 +23680,19 @@ if (typeof module !== "undefined" && module.exports) {
         const radius = Math.hypot(dx / (width / 2), dy / (height / 2)) / Math.SQRT2;
         const coordinate = Math.imul(col + 1, 374761393) ^ Math.imul(row + 1, 668265263);
         const grain = (Math.imul(coordinate ^ (coordinate >>> 13), 1274126177) >>> 0) / 4294967296;
-        const stream = Math.sin(Math.atan2(dy, dx) * 11 + radius * 13) * Math.min(1, radius * 3);
+        const angle = Math.atan2(dy, dx);
+        const stream = (Math.sin(angle * 9 + radius * 15) + .36 * Math.sin(angle * 17 - radius * 21))
+          * Math.min(1, radius * 3);
         const offset = (row * sample.width + col) * 4;
         const [r, g, b] = data.subarray(offset, offset + 3);
-        const violet = (r > 212 && g > 200 && b > 184 && grain > .36) ? .20 + grain * .54 : .075;
+        const violet = r > 205 && g > 193 && b > 176 ? .16 + grain * .34 : .07;
         pixels.push({
           x, y, grain,
-          delay: radius * .56 + grain * .085 + stream * .024,
-          color: 'rgb(' + Math.round(r + (156 - r) * violet) + ',' +
-            Math.round(g + (121 - g) * violet) + ',' + Math.round(b + (189 - b) * violet) + ')',
+          delay: radius * .60 + grain * .065 + stream * .022,
+          light: (.34 + grain * .46) * (1 - radius * .23),
+          red: r + (152 - r) * violet,
+          green: g + (112 - g) * violet,
+          blue: b + (192 - b) * violet,
         });
       }
     }
@@ -23722,7 +23726,8 @@ if (typeof module !== "undefined" && module.exports) {
       pixelSnapshot = {width, height, lang: LANG, pixels: sampleSetup(width, height, tile)};
     }
     const {pixels} = pixelSnapshot;
-    const tileFade = .22;
+    const tileFade = .23;
+    const waveDuration = 800;
     const fullWave = pixels.reduce((latest, pixel) => Math.max(latest, pixel.delay), 0) + tileFade;
     collapseCanvas.width = width;
     collapseCanvas.height = height;
@@ -23749,8 +23754,14 @@ if (typeof module !== "undefined" && module.exports) {
         } else {
           flush();
           if (age <= 0) continue;
-          ctx.globalAlpha = .58 + .42 * (1 - age) ** (.70 + pixel.grain * 1.30);
-          ctx.fillStyle = pixel.color;
+          // A bright leading edge gives way to a violet wake before the destination is revealed.
+          const crest = Math.max(0, 1 - Math.abs(age - .18) / .26) * pixel.light;
+          const wake = Math.max(0, 1 - Math.abs(age - .58) / .42) * (.24 + (1 - pixel.grain) * .43);
+          const red = Math.round(pixel.red + (244 - pixel.red) * crest + (91 - pixel.red) * wake);
+          const green = Math.round(pixel.green + (226 - pixel.green) * crest + (48 - pixel.green) * wake);
+          const blue = Math.round(pixel.blue + (255 - pixel.blue) * crest + (137 - pixel.blue) * wake);
+          ctx.globalAlpha = .76 + .24 * Math.max(crest, wake);
+          ctx.fillStyle = 'rgb(' + red + ',' + green + ',' + blue + ')';
           ctx.fillRect(pixel.x, pixel.y, tile, tile);
         }
       }
@@ -23772,7 +23783,7 @@ if (typeof module !== "undefined" && module.exports) {
     function frame(now) {
       if (!pending) return;
       if (!screen.open) { resetPixelTransition(); return; }
-      const elapsed = Math.min(1, (now - started) / 720);
+      const elapsed = Math.max(0, Math.min(1, (now - started) / waveDuration));
       if (elapsed === 1 || reduceMotion.matches || width !== innerWidth || height !== innerHeight) {
         if (reverse) {
           screen.close();
@@ -23783,7 +23794,8 @@ if (typeof module !== "undefined" && module.exports) {
         else if (screen.open) byId('highBack').focus({preventScroll: true});
         return;
       }
-      drawProgress(reverse ? 1 - elapsed : elapsed);
+      const progress = elapsed * elapsed * (3 - 2 * elapsed);
+      drawProgress(reverse ? 1 - progress : progress);
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
