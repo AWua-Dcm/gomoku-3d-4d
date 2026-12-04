@@ -10,6 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -38,9 +39,23 @@ jobs:
           mkdir -p _site
           cp Web_Gomoku3D/index.html _site/
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
+
+      - name: 等待 Pages 产物可见
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in {1..12}; do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages" \
+                --jq '.artifacts | any(.name == "github-pages" and .expired == false)' | grep -qx true; then
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "::error::未在当前运行中找到可用的 github-pages 产物"
+          exit 1
 
       - id: deploy
         uses: actions/deploy-pages@v4
