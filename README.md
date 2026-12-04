@@ -15,15 +15,17 @@
 没有构建步骤，线上那份和本地双击打开的那份是同一个文件；根目录 `index.html` 只是跳转。
 完整离线检查运行 `node _verify/check-2d.mjs`。
 
-**v5.0.0 当前状态**：二维·经典、三维·立方、四维·时序可玩。起始界面点「更高维度」可预览五维·因果诸界、六维·云子未定、七维·关联织局，旋转或平移立体棋盘，查看玩法介绍，试选玩法和对局设置。五至七维的正式对局仍在开发。
+二维·经典、三维·立方、四维·时序可玩。起始界面点「更高维度」可预览五维·因果诸界、六维·云子未定、七维·关联织局，旋转或平移立体棋盘，查看玩法介绍，试选玩法和对局设置。五至七维的正式对局仍在开发。
 
-![多维入局介绍](_verify/shots/intro-v4.1.png)
+![多维入局介绍](_verify/shots/readme/game-introduction.png)
 
-![知识讲解与二级小窗](_verify/shots/knowledge-v4.1.1.png)
+![知识讲解与二级小窗](_verify/shots/readme/knowledge-panel.png)
 
-![二级知识小窗](_verify/shots/knowledge-deep-v4.1.1.png)
+![二级知识小窗](_verify/shots/readme/knowledge-detail.png)
 
-![起始界面](_verify/shots/start-v4.png)
+![起始界面](_verify/shots/readme/setup-screen.png)
+
+![高维初始界面](_verify/shots/readme/higher-dimensions.png)
 
 ---
 
@@ -55,9 +57,9 @@
 
 起始界面选「二维·经典」，设置棋盘尺寸后点「开始游戏」；经典默认 15×15。
 
-![二维：黑洞奇点](_verify/shots/2d-tutorial-holes.png)
-![二维：浮空连珠](_verify/shots/2d-tutorial-float.png)
-![二维：刹那昙花](_verify/shots/2d-tutorial-age.png)
+![二维：黑洞奇点](_verify/shots/readme/tutorial-black-hole.png)
+![二维：浮空连珠](_verify/shots/readme/tutorial-floating.png)
+![二维：刹那昙花](_verify/shots/readme/tutorial-aging.png)
 
 - **棋盘**：平面棋盘为 10–30 的长方形，棋子落在格线交点；先手须**恰好 5 连**，6 连及以上判负。
 - **落子**：单击交点落子；方向键移动光标，`Enter` 落子，`0` 恢复大小。
@@ -70,8 +72,8 @@
 
 起始界面选「三维·立方」，三个轴分别设置尺寸后开始；每轴 `8 – 30`，可以等长或不等长。
 
-![三维：I×J×K 立体棋盘](_verify/shots/3d-game.png)
-![三维：空间贯通](_verify/shots/3d-tutorial-wrap.png)
+![三维：I×J×K 立体棋盘](_verify/shots/readme/three-dimensional-board.png)
+![三维：空间贯通](_verify/shots/readme/three-dimensional-wrapping.png)
 
 - **棋盘**：立体棋盘有 13 个方向（3 轴向 + 6 面对角 + 4 体对角）；可勾选「魔方旋转」「空间贯通」增加玩法。
 - **落子**：单击在当前层落子；右侧面板可逐层查看，点空格子直接落子。
@@ -85,9 +87,9 @@
 
 起始界面选「四维·时序」；棋盘必须为立方体，魔方旋转、空间贯通、黎明永夜三个机制一起开启。
 
-![四维：转动预览](_verify/shots/4d-tutorial-rotation.png)
-![四维：空间贯通](_verify/shots/4d-tutorial-wrap.png)
-![四维：黎明永夜](_verify/shots/4d-tutorial-phase.png)
+![四维：转动预览](_verify/shots/readme/four-dimensional-rotation.png)
+![四维：空间贯通](_verify/shots/readme/four-dimensional-wrapping.png)
+![四维：黎明永夜](_verify/shots/readme/four-dimensional-phases.png)
 
 - **棋盘**：立方体棋盘，沿用三维的 13 个方向与先手规则。
 - **转层**：点「执行转动」先预览，确认后才落地；预览期间不能落子。`T` 执行转动，`Y` 恢复本次转动。
@@ -301,9 +303,7 @@ node _verify/check-2d.mjs
 
 ### 2026.12.04
 
-- ✨ **v5.0.0** 新增「更高维度」，以全屏像素转场进入五维、六维、七维的可交互立体棋盘预览，提供玩法介绍和设置。
-- 🎮 调整现有模式名称为「二维·经典」「三维·立方」「四维·时序」。二维至四维可正常对局，五至七维目前仅开放界面和设置预览。
-- 🔧 修复教程说明遮挡棋盘的问题，默认收起为「提示」，并补齐转动与晨昏关的操作说明。
+- ✨ **v5.0.0** 新增「更高维度」与全屏像素转场，开放五至七维的交互棋盘、玩法介绍和设置预览。调整二维至四维的模式名称，并将教程说明收起为「提示」，补齐转动与晨昏关的操作说明。
 
 ### 2026.12.02
 

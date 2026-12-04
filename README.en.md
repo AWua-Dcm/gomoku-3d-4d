@@ -16,15 +16,17 @@ online demo (GitHub Pages) publishes the very same `Web_Gomoku3D/index.html` —
 step, so the deployed file and the one you double-click are identical; the root `index.html` is
 just a redirect. The full offline check is `node _verify/check-2d.mjs`.
 
-![Multidimensional Entry introduction](_verify/shots/intro-v4.1.png)
+![Multidimensional Entry introduction](_verify/shots/readme/game-introduction.png)
 
-![Knowledge panels with a second-level explanation](_verify/shots/knowledge-v4.1.1.png)
+![Knowledge panels with a second-level explanation](_verify/shots/readme/knowledge-panel.png)
 
-![Second-level knowledge panel](_verify/shots/knowledge-deep-v4.1.1.png)
+![Second-level knowledge panel](_verify/shots/readme/knowledge-detail.png)
 
-![Setup screen](_verify/shots/start-v4.png)
+![Setup screen](_verify/shots/readme/setup-screen.png)
 
-**v5.0.0 status:** 2D · Classic, 3D · Cube, and 4D · Time support matches. Choose **Higher dimensions** to explore 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes. You can rotate and pan their 3D boards, read the guides, and try the settings. Matches in those three modes are in development.
+![Higher dimensions](_verify/shots/readme/higher-dimensions.png)
+
+2D · Classic, 3D · Cube, and 4D · Time support matches. Choose **Higher dimensions** to explore 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes. You can rotate and pan their 3D boards, read the guides, and try the settings. Matches in those three modes are in development.
 
 ---
 
@@ -57,9 +59,9 @@ To confirm nothing is broken: press `F12` → Console and look for red text.
 
 Pick **2D** on the setup screen, choose the board size, then **Start game**; classic defaults to 15×15.
 
-![2D: black-hole singularity](_verify/shots/2d-tutorial-holes.png)
-![2D: floating connect](_verify/shots/2d-tutorial-float.png)
-![2D: fleeting bloom](_verify/shots/2d-tutorial-age.png)
+![2D: black-hole singularity](_verify/shots/readme/tutorial-black-hole.png)
+![2D: floating connect](_verify/shots/readme/tutorial-floating.png)
+![2D: fleeting bloom](_verify/shots/readme/tutorial-aging.png)
 
 - **Board**: a flat rectangle from 10–30 per side; stones sit on intersections; the first player must make **exactly five in a row** (six or more loses).
 - **Placing**: click an intersection; the arrow keys move the cursor, `Enter` places a stone, `0` restores the zoom.
@@ -72,8 +74,8 @@ Pick **2D** on the setup screen, choose the board size, then **Start game**; cla
 
 Pick **3D · Cube** on the setup screen and set each axis; each accepts `8 – 30`, equal or different.
 
-![3D: I×J×K board](_verify/shots/3d-game.png)
-![3D: space wrapping](_verify/shots/3d-tutorial-wrap.png)
+![3D: I×J×K board](_verify/shots/readme/three-dimensional-board.png)
+![3D: space wrapping](_verify/shots/readme/three-dimensional-wrapping.png)
 
 - **Board**: a 3D board with 13 directions (3 axes + 6 face diagonals + 4 body diagonals); tick **Rubik rotation** / **Space wrapping** to add mechanics.
 - **Placing**: click to place on the current layer; the right-hand panel steps through layers and places on an empty cell.
@@ -87,9 +89,9 @@ Pick **3D · Cube** on the setup screen and set each axis; each accepts `8 – 3
 
 Pick **4D · Time**; the board must be a cube, and Rubik rotation, space wrapping and day/night are all on.
 
-![4D: rotation preview](_verify/shots/4d-tutorial-rotation.png)
-![4D: space wrapping](_verify/shots/4d-tutorial-wrap.png)
-![4D: day and night](_verify/shots/4d-tutorial-phase.png)
+![4D: rotation preview](_verify/shots/readme/four-dimensional-rotation.png)
+![4D: space wrapping](_verify/shots/readme/four-dimensional-wrapping.png)
+![4D: day and night](_verify/shots/readme/four-dimensional-phases.png)
 
 - **Board**: a cubic board using the same 13 directions and first-player rule as 3D.
 - **Rotating**: press **Rotate** to preview, then confirm; no placing during the preview. `T` rotates, `Y` restores this rotation.
@@ -337,9 +339,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.12.04
 
-- ✨ **v5.0.0** Added Higher Dimensions, with a full-screen pixel transition into interactive 3D previews, guides, and settings for 5D, 6D, and 7D.
-- 🎮 Renamed the existing modes to 2D · Classic, 3D · Cube, and 4D · Time. Modes 2D–4D support matches. Modes 5D–7D are currently previews.
-- 🔧 Fixed tutorial instructions obscuring the board. Hints now start collapsed, and the rotation and day/night lessons have clearer steps.
+- ✨ **v5.0.0** Added Higher Dimensions with a full-screen pixel transition and interactive board, guide, and settings previews for 5D–7D. Renamed the playable 2D–4D modes, made tutorial hints collapsible, and clarified the rotation and day/night instructions.
 
 ### 2026.12.02
 
