@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="4.2.2">
+<meta name="application-version" content="5.0.0">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -416,22 +416,38 @@ html.app-loading body { visibility: hidden; }
 
   /* v3.0.0「晨昏」的时间轴。高度写死 —— 它是棋盘的固定对手，
      写死才能保证"棋盘让出去的正好是这一条"。 */
-  /* 教学条：左上角一块半透明卡片。**不遮棋盘** —— 它是说明，不是弹窗，
-     玩家要一边看一边在盘上落子。 */
+  /* 教程提示默认收起，过关结果始终可见。 */
   #tutBar {
-    position: absolute; left: 14px; top: 96px; max-width: 340px;
-    background: var(--panel); border: 1px solid var(--border); border-radius: 4px;
-    padding: 10px 12px; font-size: 12.5px; line-height: 1.55; color: var(--text);
-    pointer-events: none;                /* 别挡住盘上的点击 */
+    position: absolute; left: 14px; top: 96px; z-index: 5;
+    max-width: min(380px, calc(100% - 28px));
+    font-size: 12.5px; line-height: 1.55; color: var(--text);
+    pointer-events: none;
   }
   #tutBar.off { display: none; }
+  #tutDetails > summary {
+    display: list-item; width: max-content; padding: 5px 10px;
+    border: 1px solid var(--border); border-radius: 6px;
+    background: var(--panel); color: var(--text); cursor: pointer; pointer-events: auto;
+  }
+  #tutDetails > summary:hover { border-color: var(--accent); }
+  #tutDetails > summary:focus-visible, #tutHintContent:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  #tutDetails:not([open]) #tutHintContent { display: none; }
+  #tutHintContent {
+    margin-top: 5px; max-height: min(290px, 39dvh); overflow: auto; overscroll-behavior: contain;
+    background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
+    padding: 10px 12px; pointer-events: auto;
+  }
   #tutStep { font-size: 11px; color: var(--dim); margin-bottom: 2px; }
   #tutTitle { font-weight: 600; margin-bottom: 4px; }
-  #tutBody { color: var(--dim); }
-  /* 「过关 —— 你已经会了」。**比正文粗一档、大一点**：它只在过关后那一秒里出现
-     （最后一关则一直停在盘上），是玩家判断"我这一手成了没有"的唯一提示 ——
-     用户口径："过关要显示的明显一点，字体加粗即可"。 */
-  #tutDone { margin-top: 6px; color: var(--accent); font-weight: 700; font-size: 14px; }
+  #tutBody { color: var(--dim); white-space: pre-line; }
+  #tutDone {
+    position: absolute; top: 0; left: calc(100% + 8px); width: max-content; max-width: calc(100vw - 120px);
+    padding: 4px 8px; border-radius: 5px; background: var(--panel);
+    color: var(--accent); font-weight: 700; font-size: 14px;
+  }
+  #tutDetails[open] + #tutDone { left: 0; top: 100%; margin-top: 4px; }
   #tutDone:empty { display: none; }
   /* 过关之后在右下角出现翻页键（v3.1.5 起最多两颗）。
      【退出不在这里】它是把那一行原有的「设置」键**改名**来的 ——
@@ -2105,8 +2121,13 @@ html.app-loading body { visibility: hidden; }
 #stage.twod:not(.preview) #buttons { width:min(660px,100%); margin:0 auto; flex-wrap:nowrap; }
 #stage.twod:not(.preview) #buttons button { min-width:0; font-size:13px; padding:8px 3px; }
 #stage.twod:not(.preview) #clockHud { top:8px !important; left:12px; }
-#stage.twod:not(.preview) #tutBar { top:62px; left:18px; right:18px; max-width:none; width:auto; max-height:145px; overflow:auto; }
-#stage.twod.twoDTutorial #twoDBoardHost { top:218px; }
+#stage.twod.twoDTutorial { --tutorial-top: 62px; --tutorial-height: min(145px, 23dvh); }
+#stage.twod:not(.preview) #tutBar { top:var(--tutorial-top, 62px); left:18px; right:18px; width:max-content; }
+#stage.twod.twoDTutorial #tutHintContent { max-height:var(--tutorial-height); }
+#stage.twod.twoDTutorial #twoDBoardHost { top:calc(var(--tutorial-top) + 38px); }
+#stage.twod.twoDTutorial:has(#tutDetails[open]) #twoDBoardHost {
+  top:calc(var(--tutorial-top) + var(--tutorial-height) + 43px);
+}
 #stage.twod:not(.preview) #tutNav { bottom:132px; }
 #stage.twod:not(.preview) #emojiToasts { bottom:140px; }
 #twoDReplay .twoDCard { width:min(920px,100%); }
@@ -2116,7 +2137,6 @@ html.app-loading body { visibility: hidden; }
   #stage.twod:not(.preview) #topRight { top:8px; }
   #stage.twod:not(.preview) #clockHud { font-size:10px; }
   #stage.twod:not(.preview) #panel { padding:6px 8px; }
-  #stage.twod.twoDTutorial #twoDBoardHost { top:225px; }
   .twoDCard { padding:14px; }
 }
 @media (max-width:1100px) {
@@ -2542,6 +2562,329 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 
 </style>
 <!-- INTRO-STYLE-END -->
+<style>
+
+/* High-dimensional setup */
+#setup .row.high-entry-row { min-height: 34px; }
+#setup .row #higherDimensions {
+  color: #5a4677;
+  border-color: #b9a7d3;
+  background: #f3edf9;
+  min-height: 34px;
+  padding: 5px 19px;
+}
+#setup .row #higherDimensions:hover { background: #e7dbf5; border-color: #967cba; color: #3e2b58; }
+#setup.high-collapsing { pointer-events: none; }
+
+#highCollapse {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 20000;
+  image-rendering: pixelated;
+}
+#highCollapse[hidden], #highSetup [hidden] { display: none; }
+
+#highSetup {
+  --high-ink: #2d193e;
+  --high-soft-ink: #5a436b;
+  --high-edge: #ac8abe85;
+  --high-accent: #4e2b68;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #ad98c8 #eee6f8;
+  color: var(--high-ink);
+  background:
+    radial-gradient(ellipse at 50% 30%, #f4eafa 0%, transparent 61%),
+    linear-gradient(157deg, #d1b5e1, #e6d5f0 58%, #cbb0de);
+}
+#highSetup::selection, #highSetup *::selection { color: white; background: var(--high-accent); }
+#highSetup:focus { outline: none; }
+#highSetup :focus-visible { outline: 2px solid var(--high-accent); outline-offset: 4px; }
+#highSetup[open] .high-content { animation: high-arrive 320ms cubic-bezier(.22, .7, .32, 1) both; }
+@keyframes high-arrive { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: none; } }
+
+.high-content {
+  width: min(100%, 1536px);
+  margin-inline: auto;
+  padding: clamp(11px, 2.25vw, 34px) clamp(12px, 5vw, 76px) 16px;
+}
+.high-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--high-edge);
+}
+.high-header h1 {
+  grid-column: 2;
+  margin: 0;
+  font-size: clamp(19px, 2.05vw, 28px);
+  font-weight: 600;
+  letter-spacing: .035em;
+  text-align: center;
+}
+#highSetup .high-content button.high-back { justify-self: start; }
+#highSetup .high-content button:not(.high-card-picker) {
+  min-height: 43px;
+  padding: 7px 18px;
+  border: 1px solid var(--high-edge);
+  border-radius: 6px;
+  color: var(--high-ink);
+  background: #f5eafb90;
+  font-size: 14px;
+  box-shadow: none;
+  white-space: normal;
+  transition: none;
+}
+#highSetup .high-content button:not(.high-card-picker):hover { background: #e9dbf7; border-color: #a18abf; }
+#highSetup .high-content button[aria-pressed="true"] { background: var(--high-accent); color: white; border-color: var(--high-accent); }
+#highSetup .high-content button[aria-pressed="true"]:hover { background: #4c2f74; border-color: #4c2f74; }
+#highSetup .high-content button.high-back {
+  min-height: 40px;
+  padding-inline: 10px;
+  background: transparent;
+  border-color: transparent;
+}
+#highSetup .high-content button.high-back:hover { background: #f4eafb; border-color: var(--high-edge); }
+#highSetup .high-content button.high-back .high-back-icon { margin-inline-end: 6px; }
+
+.high-wheel {
+  position: relative;
+  height: clamp(318px, 41vw, 489px);
+  max-width: 1360px;
+  margin: 0 auto;
+  isolation: isolate;
+  overflow: hidden;
+}
+#highSetup .high-card {
+  --scene-width: clamp(258px, 53vw, 680px);
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  width: var(--scene-width);
+  text-align: center;
+  color: var(--high-ink);
+  will-change: transform;
+}
+.high-card-dimension { display: none; }
+.high-card canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 960 / 510;
+  touch-action: none;
+  cursor: grab;
+  filter: blur(var(--high-scene-blur, 0px));
+}
+.high-card canvas:active { cursor: grabbing; }
+#highSetup .high-card canvas:focus-visible { outline-offset: -3px; border-radius: 4px; }
+#highSetup .high-card .high-card-picker {
+  position: absolute;
+  inset: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+#highSetup .high-card:has(.high-card-picker:hover) { color: var(--high-accent); }
+.high-card-name {
+  margin: -8px 0 0;
+  font-family: var(--zh-serif);
+  font-size: clamp(29px, 4.1vw, 60px);
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.16;
+}
+.high-card-copy {
+  margin: 8px auto 0;
+  max-width: 34em;
+  min-height: 2.6em;
+  font-size: clamp(13px, 1.4vw, 17px);
+  line-height: 1.5;
+  color: var(--high-soft-ink);
+}
+.high-card:not([aria-current="true"]) .high-card-copy { visibility: hidden; }
+.high-card:not([aria-current="true"]) .high-card-name {
+  font-family: inherit;
+  font-size: clamp(19px, 2.35vw, 30px);
+  font-weight: 600;
+}
+.high-scene-help {
+  color: var(--high-soft-ink);
+  font-size: 12px;
+  line-height: 1.45;
+  text-align: center;
+  margin: -24px 0 21px;
+}
+
+.high-options {
+  width: min(100%, 740px);
+  margin: 0 auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--high-edge);
+}
+.high-options fieldset {
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  text-align: center;
+}
+.high-options legend { float: left; width: 100%; margin-bottom: 8px; font-size: 13px; font-weight: 650; color: var(--high-soft-ink); }
+.high-choices { display: flex; clear: both; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.high-choices button { flex: 0 1 auto; min-width: 116px; }
+#highPresets button { min-width: 128px; }
+.high-preset-copy { margin: 6px auto 0; font-size: 13px; line-height: 1.45; color: var(--high-soft-ink); }
+.high-match { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 20px; border-top: 1px solid var(--high-edge); padding-top: 13px; }
+.high-level { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 42px; font-size: 13px; }
+.high-level input { width: min(120px, 48%); accent-color: var(--high-accent); }
+.high-status { margin: 3px 0 0; text-align: center; font-size: 12px; color: var(--high-soft-ink); }
+.high-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 590px) {
+  .high-header { grid-template-columns: minmax(92px, 1fr) minmax(0, auto) minmax(92px, 1fr); gap: 4px; }
+  .high-header h1 { text-wrap: balance; }
+  #highSetup .high-content button.high-back { min-height: 36px; font-size: 12px; padding: 4px 8px; }
+  .high-wheel { height: clamp(249px, 64vw, 315px); }
+  #highSetup .high-card { --scene-width: clamp(232px, 71vw, 345px); }
+  .high-card-copy { min-height: 3.2em; }
+  .high-card:not([aria-current="true"]) .high-card-name { visibility: hidden; }
+  .high-card:not([aria-current="true"]) .high-card-dimension {
+    display: block; position: absolute; inset-inline: 28%;
+    top: calc(var(--scene-width) * .53125 + 3px); font-weight: 700;
+  }
+  .high-card[data-high-side="left"] .high-card-dimension { text-align: start; }
+  .high-card[data-high-side="right"] .high-card-dimension { text-align: end; }
+  .high-scene-help { margin-top: 2px; margin-bottom: 12px; }
+  .high-options { padding-top: 11px; }
+  .high-match { gap: 5px 6px; }
+  #highSetup .high-content .high-match .high-choices button { flex: 1 1 0; min-width: 0; padding-inline: 5px; font-size: 13px; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #highSetup[open] .high-content { animation: none; }
+}
+
+.high-tools {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  justify-self: end;
+  gap: 6px;
+}
+.high-menu { position: relative; }
+.high-menu[open] { z-index: 110; }
+.high-menu > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  gap: 6px;
+  padding-inline: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  color: var(--high-ink);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.high-menu > summary::-webkit-details-marker,
+.high-guide > summary::-webkit-details-marker { display: none; }
+.high-menu > summary::after, .high-guide > summary::after {
+  content: "";
+  width: .36em;
+  height: .36em;
+  border-right: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  transform: rotate(45deg) translateY(-.13em);
+}
+.high-menu[open] > summary, .high-menu > summary:hover { background: #f4eafb; }
+.high-menu-items {
+  position: absolute;
+  top: calc(100% + 7px);
+  right: 0;
+  display: grid;
+  gap: 3px;
+  width: max-content;
+  min-width: 130px;
+  max-width: min(68vw, 265px);
+  padding: 5px;
+  background: #f8eefc;
+  border: 1px solid var(--high-edge);
+  border-radius: 7px;
+  box-shadow: 0 10px 24px #4f296625;
+}
+.high-menu:not([open]) .high-menu-items { display: none; }
+#highSetup .high-menu .high-menu-items button {
+  min-height: 38px;
+  width: 100%;
+  padding: 5px 12px;
+  border: 0;
+  text-align: left;
+  background: transparent;
+}
+#highSetup .high-menu .high-menu-items button[aria-current="true"] {
+  background: #e5d3ef;
+  color: var(--high-ink);
+  font-weight: 700;
+}
+.high-guide {
+  width: min(100%, 740px);
+  margin: -8px auto 12px;
+  color: var(--high-ink);
+}
+.high-guide > summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  width: max-content;
+  min-height: 39px;
+  margin: 0 auto;
+  padding-inline: 13px;
+  border: 1px solid var(--high-edge);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+  background: #f4e8f9;
+}
+.high-guide > summary:hover { background: #fbf3ff; }
+.high-guide[open] > summary::after { transform: rotate(225deg) translateY(-.13em); }
+.high-guide dl {
+  display: grid;
+  grid-template-columns: minmax(5em, auto) 1fr;
+  gap: 10px 16px;
+  margin: 14px 0 0;
+  padding: 16px 18px;
+  border-top: 1px solid var(--high-edge);
+  color: var(--high-soft-ink);
+  background: #f7edfb8a;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.high-guide dt { font-weight: 700; color: var(--high-ink); }
+.high-guide dd { margin: 0; }
+@media (max-width: 590px) {
+  .high-tools { gap: 2px; }
+  .high-menu > summary { gap: 3px; padding-inline: 5px; font-size: 12px; }
+  .high-menu > summary::after { width: .27em; height: .27em; }
+  .high-guide dl { grid-template-columns: 1fr; gap: 3px; padding: 12px 13px; }
+  .high-guide dd + dt { margin-top: 8px; }
+}
+</style>
 </head>
 <body class="paper">
 <!-- INTRO-SURFACE-BEGIN -->
@@ -6608,10 +6951,15 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
          条子挂左上（和模式条同一侧，但更靠下），退出固定在右下角 ——
          退出永远在同一个位置，不管当前是第几关。 -->
     <div id="tutBar" class="off">
-      <div id="tutStep"></div>
-      <div id="tutTitle"></div>
-      <div id="tutBody"></div>
-      <div id="tutDone"></div>
+      <details id="tutDetails">
+        <summary id="tutToggle">提示</summary>
+        <div id="tutHintContent" tabindex="0">
+          <div id="tutStep"></div>
+          <div id="tutTitle"></div>
+          <div id="tutBody"></div>
+        </div>
+      </details>
+      <div id="tutDone" role="status"></div>
     </div>
     <!-- 翻页键（v3.1.5 起是两颗：上一关 / 下一关）。**同一个容器、同一行**：
          只有一颗时它落在容器最右边 —— 也就是原来「下一关」那颗键的位置；
@@ -7026,9 +7374,12 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
   <div class="row">
     <div class="rowLabel" id="rowLabelMode" data-i18n="rowLabelMode">对局模式</div>
-    <button id="mode2d">二维</button>
-    <button id="mode3d" class="sel" data-i18n="mode3d">三维 · 经典</button>
-    <button id="mode4d" data-i18n="mode4d">四维 · 万象</button>
+    <button id="mode2d">二维·经典</button>
+    <button id="mode3d" class="sel" data-i18n="mode3d">三维·立方</button>
+    <button id="mode4d" data-i18n="mode4d">四维·时序</button>
+  </div>
+  <div class="row high-entry-row">
+    <button type="button" id="higherDimensions" data-i18n="higherDimensions" aria-haspopup="dialog" aria-controls="highSetup">更高维度</button>
   </div>
 
   <div class="row">
@@ -7296,6 +7647,98 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 </div>
 
 <!-- GOMOKU-2D-DIALOGS-END -->
+
+<canvas id="highCollapse" aria-hidden="true" hidden></canvas>
+<dialog id="highSetup" aria-labelledby="highTitle">
+  <main class="high-content">
+    <header class="high-header">
+      <button type="button" class="high-back" id="highBack" autofocus><span class="high-back-icon" aria-hidden="true">←</span><span id="highBackText">返回</span></button>
+      <h1 class="serif" id="highTitle">高维初始界面</h1>
+      <nav class="high-tools" id="highTools" aria-label="游戏功能">
+        <details class="high-menu" id="highLang">
+          <summary id="highLangSummary" aria-controls="highLangItems">中文</summary>
+          <div class="high-menu-items" id="highLangItems"></div>
+        </details>
+        <details class="high-menu" id="highMore">
+          <summary id="highMoreSummary" aria-controls="highMoreItems">更多</summary>
+          <div class="high-menu-items" id="highMoreItems"></div>
+        </details>
+      </nav>
+    </header>
+    <div class="high-wheel" id="highWheel" role="group" aria-label="选择维度">
+      <article class="high-card" data-high-card="0" aria-current="true">
+        <canvas class="high-scene" width="960" height="510" role="img" tabindex="0" aria-label="五维·因果诸界" aria-describedby="highSceneHelp"></canvas>
+        <h2 class="high-card-name">五维·因果诸界</h2>
+        <p class="high-card-copy"></p>
+        <button class="high-card-picker" type="button" aria-label="五维·因果诸界" hidden></button>
+        <span class="high-card-dimension" aria-hidden="true"></span>
+      </article>
+      <article class="high-card" data-high-card="1">
+        <canvas class="high-scene" width="960" height="510" role="img" tabindex="-1" aria-label="六维·云子未定" aria-describedby="highSceneHelp"></canvas>
+        <h2 class="high-card-name">六维·云子未定</h2>
+        <p class="high-card-copy"></p>
+        <button class="high-card-picker" type="button" aria-label="六维·云子未定"></button>
+        <span class="high-card-dimension" aria-hidden="true"></span>
+      </article>
+      <article class="high-card" data-high-card="2">
+        <canvas class="high-scene" width="960" height="510" role="img" tabindex="-1" aria-label="七维·关联织局" aria-describedby="highSceneHelp"></canvas>
+        <h2 class="high-card-name">七维·关联织局</h2>
+        <p class="high-card-copy"></p>
+        <button class="high-card-picker" type="button" aria-label="七维·关联织局"></button>
+        <span class="high-card-dimension" aria-hidden="true"></span>
+      </article>
+    </div>
+    <p class="high-scene-help" id="highSceneHelp">拖动旋转 · Shift 拖动平移</p>
+    <details class="high-guide" id="highGuide">
+      <summary id="highGuideLabel" aria-controls="highGuideBody">玩法介绍</summary>
+      <dl id="highGuideBody"></dl>
+    </details>
+    <div class="high-options">
+      <fieldset>
+        <legend id="highPresetLabel">玩法模式</legend>
+        <div id="highPresets" class="high-choices">
+          <button type="button" data-high-preset="0" aria-pressed="true"></button>
+          <button type="button" data-high-preset="1" aria-pressed="false"></button>
+        </div>
+        <p id="highPresetCopy" class="high-preset-copy"></p>
+      </fieldset>
+      <div class="high-match">
+        <fieldset>
+          <legend data-high-copy="rowLabelFirst">谁先手</legend>
+          <div class="high-choices">
+            <button type="button" data-high-field="first" data-high-value="1" data-high-copy="firstBlack" aria-pressed="true">黑棋先手</button>
+            <button type="button" data-high-field="first" data-high-value="2" data-high-copy="firstWhite" aria-pressed="false">白棋先手</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend data-high-copy="rowLabelAi">对手</legend>
+          <div class="high-choices">
+            <button type="button" data-high-field="opponent" data-high-value="human" data-high-copy="aiHuman" aria-pressed="true">人类</button>
+            <button type="button" data-high-field="opponent" data-high-value="cpu" data-high-copy="aiCpu" aria-pressed="false">人机</button>
+          </div>
+        </fieldset>
+        <fieldset data-high-cpu hidden>
+          <legend id="highLevelLabel">人机难度</legend>
+          <div class="high-level">
+            <input type="range" id="highLevel" min="0" max="4" value="1" aria-labelledby="highLevelLabel">
+            <output id="highLevelName" for="highLevel"></output>
+          </div>
+        </fieldset>
+        <fieldset data-high-cpu hidden>
+          <legend data-high-copy="rowLabelOrder">谁先下</legend>
+          <div class="high-choices">
+            <button type="button" data-high-field="order" data-high-value="me" data-high-copy="orderMe" aria-pressed="true">我</button>
+            <button type="button" data-high-field="order" data-high-value="cpu" data-high-copy="orderCpu" aria-pressed="false">人机</button>
+          </div>
+        </fieldset>
+      </div>
+      <p class="high-status" id="highStatus">目前仅开放设置预览</p>
+    </div>
+    <div class="high-visually-hidden" id="highAnnouncement" role="status"></div>
+  </main>
+  <div id="highAux"></div>
+</dialog>
+
 <script>
 "use strict";
 
@@ -12053,8 +12496,9 @@ const STATIC_TEXT = { en: {
   "rowLabelSize4d": "Board size",
   "rowLabelCool": "Rotation cooldown",
   "rowLabelPhase": "Phase length",
-  "mode3d": "3D · Classic",
-  "mode4d": "4D · Myriad",
+  "mode3d": "3D · Cube",
+  "mode4d": "4D · Time",
+  "higherDimensions": "Higher dimensions",
   "firstBlack": "Black first",
   "firstWhite": "White first",
   "dimCube": "Link all three axes",
@@ -12115,13 +12559,14 @@ const TEXT = { en: {
   "aiLv.ultra": "Ultra",
   "phase.dawn": "Dawn", "phase.night": "Long night",
 "tut.1.title": "Rotation: one turn, two problems solved",
-"tut.1.body": "White has an open four (four in a line, both ends free). Next move it makes five — and an open four cannot be blocked: block one end and it goes to the other.\n\nBut you move first, and this rotation does two things at once. You have a vertical line of your own: four stones in place, and the fifth cell you need is held by a white stone — you cannot fill it by placing. Turn that layer 90°: the white stone occupying your spot swings away, and your stone beside it drops into the gap — five in a row, and you win outright. In the same turn, one of the stones in White's open four is swung apart, so it drops to a three.\n\nHow: on the right, set Axis to z and Layer to 5 (the panel shows the layer number directly), Turns to 1 · 90°, then press Rotate — the board turns so you can see it (no turn used, not a move yet); when it looks right, press Confirm.",
+"tut.1.body": "White has an open four (four in a line, both ends free). Next move it makes five — and an open four cannot be blocked: block one end and it goes to the other.\n\nBut you move first, and this rotation does two things at once. You have a vertical line of your own: four stones in place, and the fifth cell you need is held by a white stone — you cannot fill it by placing. Turn that layer 90°: the white stone occupying your spot swings away, and your stone beside it drops into the gap — five in a row, and you win outright. In the same turn, one of the stones in White's open four is swung apart, so it drops to a three.\n\nHow: on the right, set Axis to z and Layer to 5 (the panel shows the layer number directly), Direction to clockwise and Turns to 1 · 90°, then press Rotate — the board turns so you can see it (no turn used, not a move yet); when it looks right, press Confirm.",
 "tut.2.title": "Wrapping: the edges connect",
 "tut.2.body": "The board is joined up: the right of one end is the other end. Picture 27 identical boards stacked in a 3×3×3 block — you only play on the middle one, but every move is stamped onto the other 26 as well. Those 26 are not drawn; instead the ring of cells hugging the outside of the board holds their shadows: for a stone on the boundary, its image sits one cell outside.\n\nLook at your row: the shadow of the leftmost stone sits just outside the RIGHT edge — that is 'out on the right, back in on the left'. The gap is the cell to the right of the two stones on the left; click it and you have five. (The gap is on layer 8; the status bar tells you which layer you are looking at.)",
 "tut.3.title": "Day and night: a line does not always count",
-"tut.3.body": "You have two fours: one laid in the day, one in the night. It is day now, so only the day four counts — and in two moves the phase turns, and the chance is gone.",
+"tut.3.body": "You have two fours: one laid in the day, one in the night. It is day now, so only the day four counts — and in two moves the phase turns, and the chance is gone.\n\nPlace a stone at either end of the red-ringed row on layer 8 to complete five.",
 "tut.step": "Level {n} / {total}",
 "tut.passed": "Cleared — you have got it",
+"tut.rotation.free": " · Rotate without a cooldown",
   "phase.left": " · {n} to go", "mode.label": "Play: ",
   "mode.normal": "normal", "mode.slow": "hold", "mode.fast": "hasten",
   "aiHint.ultra": "Thinking time may increase noticeably",
@@ -12358,8 +12803,9 @@ STATIC_TEXT.ja = {
   "rowLabelSize4d": "盤のサイズ",
   "rowLabelCool": "回転のクールダウン",
   "rowLabelPhase": "相位の長さ",
-  "mode3d": "3D · クラシック",
-  "mode4d": "4D・万象",
+  "mode3d": "3D・立方体",
+  "mode4d": "4D・時相",
+  "higherDimensions": "高次元",
   "firstBlack": "黒が先手",
   "firstWhite": "白が先手",
   "dimCube": "3軸を連動",
@@ -12442,13 +12888,14 @@ TEXT.ja = {
   "aiLv.ultra": "極",
   "phase.dawn": "黎明", "phase.night": "長い夜",
 "tut.1.title": "回転：一手で二つ片づく",
-"tut.1.body": "白に活四があります（四つ並んで両端が空き）。次の一手で白は五連を作ります —— 活四は止められません：片端を塞げばもう片端に回られます。\n\nですが先に打つのはあなたで、しかもこの回転は一度に二つのことをします。あなたにも縦の線があり、四つは揃っていますが、足りない五つ目のマスは白石に塞がれていて、打って埋めることができません。その層を 90° 回すと、場所を取っていた白石がどき、隣にあったあなたの石がちょうど空きに入ります —— 五連が成立し、そのまま勝ちです。同じ回転で、白の活四のうち一つも散り、三に落ちます。\n\n手順：右パネルで「軸」を z、「層」を第5層（パネルに何層目か直接書いてあります）、「回数」を 1 · 90° にして「回転を実行」——盤がまず回って見せます（手番を消費しません、まだ一手ではありません）；納得したら「確定」を押してください。",
+"tut.1.body": "白に活四があります（四つ並んで両端が空き）。次の一手で白は五連を作ります —— 活四は止められません：片端を塞げばもう片端に回られます。\n\nですが先に打つのはあなたで、しかもこの回転は一度に二つのことをします。あなたにも縦の線があり、四つは揃っていますが、足りない五つ目のマスは白石に塞がれていて、打って埋めることができません。その層を 90° 回すと、場所を取っていた白石がどき、隣にあったあなたの石がちょうど空きに入ります —— 五連が成立し、そのまま勝ちです。同じ回転で、白の活四のうち一つも散り、三に落ちます。\n\n手順：右パネルで「軸」を z、「層」を第5層（パネルに何層目か直接書いてあります）、「方向」を時計回り、「回数」を 1 · 90° にして「回転を実行」——盤がまず回って見せます（手番を消費しません、まだ一手ではありません）；納得したら「確定」を押してください。",
 "tut.2.title": "貫通：境界をまたいでもつながる",
-"tut.2.body": "盤はつながっています：片端の右はもう片端です。同じ盤が 3×3×3 で 27 枚重なっていると考えてください —— 打つのは真ん中の 1 枚だけですが、一手ごとに残りの 26 枚にも同じ位置へ刻まれます。その 26 枚は描かれず、代わりに盤のすぐ外側の一圈にその影が置かれます：境界の石は、盤の外へ一格がその像です。\n\nこの列を見てください：いちばん左の石の影が、盤の**右**のすぐ外にあります —— これが「右へ出て、左から戻る」です。隙間は左の二石の右隣のマス。そこを打てば五です。（隙間は第8層。どの層を見ているかはステータス行に出ています。）",
+"tut.2.body": "盤はつながっています：片端の右はもう片端です。同じ盤が 3×3×3 で 27 枚重なっていると考えてください —— 打つのは真ん中の 1 枚だけですが、一手ごとに残りの 26 枚にも同じ位置へ刻まれます。その 26 枚は描かれず、代わりに盤のすぐ外側の一圈にその影が置かれます：境界の石は、盤の外へ一格がその像です。\n\nこの列を見てください：いちばん左の石の影が、盤の右のすぐ外にあります —— これが「右へ出て、左から戻る」です。隙間は左の二石の右隣のマス。そこを打てば五です。（隙間は第8層。どの層を見ているかはステータス行に出ています。）",
 "tut.3.title": "昼夜：つながっても数えられない",
-"tut.3.body": "四が二本あります。一本は昼に、一本は夜に置いたものです。いまは昼なので昼の四だけが数えられます。そして二手で位相が変わり、機会は消えます。",
+"tut.3.body": "四が二本あります。一本は昼に、一本は夜に置いたものです。いまは昼なので昼の四だけが数えられます。そして二手で位相が変わり、機会は消えます。\n\n第8層で赤い輪が付いた列のどちらかの端に石を置き、五連を完成させてください。",
 "tut.step": "第 {n} / {total} 関",
 "tut.passed": "クリア —— もう分かりましたね",
+"tut.rotation.free": " · 冷却なしで回転できます",
   "phase.left": " · 切り替わりまで {n}", "mode.label": "着手：",
   "mode.normal": "通常", "mode.slow": "遅らせる", "mode.fast": "早める",
   "aiHint.ultra": "思考時間が明らかに長くなることがあります",
@@ -12595,8 +13042,9 @@ STATIC_TEXT.ko = {
   "rowLabelSize4d": "판 크기",
   "rowLabelCool": "회전 쿨다운",
   "rowLabelPhase": "위상 주기",
-  "mode3d": "3D · 클래식",
-  "mode4d": "4D · 만상",
+  "mode3d": "3D · 입방체",
+  "mode4d": "4D · 시간",
+  "higherDimensions": "고차원",
   "firstBlack": "흑 선수",
   "firstWhite": "백 선수",
   "dimCube": "세 축 연동",
@@ -12679,13 +13127,14 @@ TEXT.ko = {
   "aiLv.ultra": "극",
   "phase.dawn": "여명", "phase.night": "긴 밤",
 "tut.1.title": "회전: 한 수로 두 가지가 해결됩니다",
-"tut.1.body": "백에게 활사가 있습니다(네 개가 나란히, 양쪽 끝이 비어 있음). 다음 수에 백이 오를 만듭니다 —— 활사는 막을 수 없습니다: 한쪽 끝을 막으면 다른 쪽으로 갑니다.\n\n하지만 먼저 두는 쪽은 당신이고, 게다가 이 회전은 한 번에 두 가지를 합니다. 당신에게도 세로줄이 있는데 네 개는 다 있고, 부족한 다섯 번째 칸은 백돌이 차지하고 있어 착수로는 채울 수 없습니다. 그 층을 90° 돌리면 자리를 차지한 백돌이 비켜나고, 옆에 있던 당신의 돌이 바로 그 빈자리에 들어갑니다 —— 오가 성립하고 그대로 승리입니다. 같은 회전에서 백의 활사 중 하나도 흩어져 삼으로 떨어집니다.\n\n방법: 오른쪽 패널에서 「축」을 z, 「층」을 5층(패널에 몇 층인지 그대로 적혀 있습니다), 「횟수」를 1 · 90°로 두고 「회전 실행」을 누르세요 —— 판이 먼저 돌아 보여 줍니다(차례를 쓰지 않고, 아직 한 수도 아닙니다); 확인되면 「확정」을 누르세요.",
+"tut.1.body": "백에게 활사가 있습니다(네 개가 나란히, 양쪽 끝이 비어 있음). 다음 수에 백이 오를 만듭니다 —— 활사는 막을 수 없습니다: 한쪽 끝을 막으면 다른 쪽으로 갑니다.\n\n하지만 먼저 두는 쪽은 당신이고, 게다가 이 회전은 한 번에 두 가지를 합니다. 당신에게도 세로줄이 있는데 네 개는 다 있고, 부족한 다섯 번째 칸은 백돌이 차지하고 있어 착수로는 채울 수 없습니다. 그 층을 90° 돌리면 자리를 차지한 백돌이 비켜나고, 옆에 있던 당신의 돌이 바로 그 빈자리에 들어갑니다 —— 오가 성립하고 그대로 승리입니다. 같은 회전에서 백의 활사 중 하나도 흩어져 삼으로 떨어집니다.\n\n방법: 오른쪽 패널에서 「축」을 z, 「층」을 5층(패널에 몇 층인지 그대로 적혀 있습니다), 「방향」은 시계 방향으로, 「횟수」는 1 · 90°로 두고 「회전 실행」을 누르세요 —— 판이 먼저 돌아 보여 줍니다(차례를 쓰지 않고, 아직 한 수도 아닙니다); 확인되면 「확정」을 누르세요.",
 "tut.2.title": "관통: 경계를 넘어도 이어집니다",
-"tut.2.body": "판은 이어져 있습니다: 한쪽 끝의 오른쪽은 다른 쪽 끝입니다. 똑같은 판이 3×3×3으로 27장 겹쳐 있다고 생각하세요 —— 두는 것은 가운데 한 장뿐이지만, 한 수마다 나머지 26장에도 같은 자리에 찍힙니다. 그 26장은 그리지 않고, 대신 판 바깥을 한 겹 두른 고리에 그 그림자를 둡니다: 경계의 돌은 판 밖으로 한 칸이 그 모습입니다.\n\n이 줄을 보세요: 가장 왼쪽 돌의 그림자가 판의 **오른쪽** 바깥 한 칸에 있습니다 —— 이것이 '오른쪽으로 나가서 왼쪽으로 돌아온다'입니다. 빈칸은 왼쪽 두 돌의 바로 오른쪽 칸입니다. 거기에 두면 오입니다. (빈칸은 8층이고, 지금 보는 층은 상태줄에 적혀 있습니다.)",
+"tut.2.body": "판은 이어져 있습니다: 한쪽 끝의 오른쪽은 다른 쪽 끝입니다. 똑같은 판이 3×3×3으로 27장 겹쳐 있다고 생각하세요 —— 두는 것은 가운데 한 장뿐이지만, 한 수마다 나머지 26장에도 같은 자리에 찍힙니다. 그 26장은 그리지 않고, 대신 판 바깥을 한 겹 두른 고리에 그 그림자를 둡니다: 경계의 돌은 판 밖으로 한 칸이 그 모습입니다.\n\n이 줄을 보세요: 가장 왼쪽 돌의 그림자가 판의 오른쪽 바깥 한 칸에 있습니다 —— 이것이 '오른쪽으로 나가서 왼쪽으로 돌아온다'입니다. 빈칸은 왼쪽 두 돌의 바로 오른쪽 칸입니다. 거기에 두면 오입니다. (빈칸은 8층이고, 지금 보는 층은 상태줄에 적혀 있습니다.)",
 "tut.3.title": "낮과 밤: 이어도 세지 않습니다",
-"tut.3.body": "사가 둘 있습니다. 하나는 낮에, 하나는 밤에 놓은 것입니다. 지금은 낮이라 낮의 사만 셉니다. 두 수 뒤에 위상이 바뀌면 기회는 사라집니다.",
+"tut.3.body": "사가 둘 있습니다. 하나는 낮에, 하나는 밤에 놓은 것입니다. 지금은 낮이라 낮의 사만 셉니다. 두 수 뒤에 위상이 바뀌면 기회는 사라집니다.\n\n8층에서 붉은 고리가 있는 줄의 한쪽 끝에 돌을 두어 오목을 완성하세요.",
 "tut.step": "{n} / {total} 단계",
 "tut.passed": "통과 — 이제 아시겠죠",
+"tut.rotation.free": " · 대기 없이 회전 가능",
   "phase.left": " · 전환까지 {n}", "mode.label": "착수: ",
   "mode.normal": "보통", "mode.slow": "늦추기", "mode.fast": "앞당기기",
   "aiHint.ultra": "생각 시간이 눈에 띄게 길어질 수 있습니다",
@@ -12835,8 +13284,9 @@ STATIC_TEXT.ru = {
   "rowLabelSize4d": "Размер доски",
   "rowLabelCool": "Перезарядка поворота",
   "rowLabelPhase": "Длина фазы",
-  "mode3d": "3D · Классика",
-  "mode4d": "4D · Многообразие",
+  "mode3d": "3D · Куб",
+  "mode4d": "4D · Время",
+  "higherDimensions": "Высшие измерения",
   "firstBlack": "Первыми ходят чёрные",
   "firstWhite": "Первыми ходят белые",
   "dimCube": "Связать все три оси",
@@ -12927,13 +13377,14 @@ TEXT.ru = {
   "aiLv.ultra": "Ультра",
   "phase.dawn": "Рассвет", "phase.night": "Долгая ночь",
 "tut.1.title": "Поворот: один ход решает две задачи",
-"tut.1.body": "У белых открытая четвёрка (четыре в ряд, оба конца свободны). Следующим ходом они соберут пять — а открытую четвёрку не закрыть: закроете один конец, они пойдут в другой.\n\nНо ход ваш, и этот поворот делает два дела сразу. У вас есть своя вертикаль: четыре камня на месте, а нужную пятую клетку держит белый камень — ходом её не занять. Поверните этот слой на 90°: белый камень, занявший ваше место, уйдёт, а ваш камень рядом встанет ровно в пробел — пять в ряд, и вы сразу побеждаете. В том же повороте один камень из открытой четвёрки белых рассыпается, и она превращается в тройку.\n\nКак: на правой панели выберите ось z и слой 5 (на панели прямо написан номер слоя), число поворотов 1 · 90°, нажмите «Выполнить поворот» — доска повернётся, чтобы вы увидели результат (ход не тратится, это ещё не ход); когда всё понятно, нажмите «Подтвердить».",
+"tut.1.body": "У белых открытая четвёрка (четыре в ряд, оба конца свободны). Следующим ходом они соберут пять — а открытую четвёрку не закрыть: закроете один конец, они пойдут в другой.\n\nНо ход ваш, и этот поворот делает два дела сразу. У вас есть своя вертикаль: четыре камня на месте, а нужную пятую клетку держит белый камень — ходом её не занять. Поверните этот слой на 90°: белый камень, занявший ваше место, уйдёт, а ваш камень рядом встанет ровно в пробел — пять в ряд, и вы сразу побеждаете. В том же повороте один камень из открытой четвёрки белых рассыпается, и она превращается в тройку.\n\nКак: на правой панели выберите ось z и слой 5 (на панели прямо написан номер слоя), направление по часовой стрелке, число поворотов 1 · 90°, нажмите «Выполнить поворот» — доска повернётся, чтобы вы увидели результат (ход не тратится, это ещё не ход); когда всё понятно, нажмите «Подтвердить».",
 "tut.2.title": "Склейка: края соединены",
-"tut.2.body": "Доска сшита: справа от одного края идёт другой. Представьте 27 одинаковых досок, сложенных 3×3×3 — вы играете только на средней, но каждый ход отпечатывается и на остальных 26. Их не рисуют; вместо этого по внешнему кольцу вокруг доски лежат их тени: у камня на границе его образ стоит на клетку наружу.\n\nПосмотрите на этот ряд: тень самого левого камня лежит сразу за **правым** краем — это и есть «вышел справа, вернулся слева». Разрыв — клетка справа от двух левых камней; поставьте туда, и будет пять. (Разрыв на 8-м слое; номер текущего слоя написан в строке состояния.)",
+"tut.2.body": "Доска сшита: справа от одного края идёт другой. Представьте 27 одинаковых досок, сложенных 3×3×3 — вы играете только на средней, но каждый ход отпечатывается и на остальных 26. Их не рисуют; вместо этого по внешнему кольцу вокруг доски лежат их тени: у камня на границе его образ стоит на клетку наружу.\n\nПосмотрите на этот ряд: тень самого левого камня лежит сразу за правым краем — это и есть «вышел справа, вернулся слева». Разрыв — клетка справа от двух левых камней; поставьте туда, и будет пять. (Разрыв на 8-м слое; номер текущего слоя написан в строке состояния.)",
 "tut.3.title": "День и ночь: линия не всегда считается",
-"tut.3.body": "У вас две четвёрки: одна поставлена днём, другая ночью. Сейчас день, поэтому считается только дневная. А через два хода фаза сменится, и шанс уйдёт.",
+"tut.3.body": "У вас две четвёрки: одна поставлена днём, другая ночью. Сейчас день, поэтому считается только дневная. А через два хода фаза сменится, и шанс уйдёт.\n\nНа 8-м слое поставьте камень с любого конца ряда с красными кольцами, чтобы собрать пять.",
 "tut.step": "Уровень {n} / {total}",
 "tut.passed": "Пройдено — вы разобрались",
+"tut.rotation.free": " · Вращение без задержки",
   "phase.left": " · до смены {n}", "mode.label": "Ход: ",
   "mode.normal": "обычный", "mode.slow": "задержать", "mode.fast": "ускорить",
   "aiHint.ultra": "Время обдумывания может заметно увеличиться",
@@ -13088,8 +13539,9 @@ STATIC_TEXT.fr = {
   "rowLabelSize4d": "Taille du plateau",
   "rowLabelCool": "Recharge de rotation",
   "rowLabelPhase": "Durée de phase",
-  "mode3d": "3D · Classique",
-  "mode4d": "4D · Mille facettes",
+  "mode3d": "3D · Cube",
+  "mode4d": "4D · Temps",
+  "higherDimensions": "Dimensions supérieures",
   "firstBlack": "Noirs en premier",
   "firstWhite": "Blancs en premier",
   "dimCube": "Lier les trois axes",
@@ -13175,13 +13627,14 @@ TEXT.fr = {
   "aiLv.xhigh": "Très haut",
   "phase.dawn": "Aube", "phase.night": "Longue nuit",
 "tut.1.title": "Rotation : un tour, deux problèmes réglés",
-"tut.1.body": "Les blancs ont un quatre ouvert (quatre alignés, les deux bouts libres). Au coup suivant ils font cinq — et un quatre ouvert ne se bloque pas : on bouche un bout, ils passent par l'autre.\n\nMais c'est vous qui jouez, et cette rotation fait deux choses d'un coup. Vous avez vous aussi une verticale : quatre pierres en place, et la cinquième case qu'il vous manque est tenue par une pierre blanche — impossible de la combler en posant. Faites tourner cette couche de 90° : la pierre blanche qui occupe votre place s'écarte, et la vôtre, à côté, tombe pile dans le trou — cinq alignés, et vous gagnez sur-le-champ. Dans la même rotation, une pierre du quatre ouvert blanc part aussi de travers : il retombe à trois.\n\nComment : à droite, réglez Axe sur z et Couche sur 5 (le panneau indique directement le numéro de couche), Tours sur 1 · 90°, puis « Exécuter la rotation » — le plateau tourne pour vous montrer le résultat (aucun tour consommé, ce n'est pas encore un coup) ; quand c'est clair, appuyez sur « Confirmer ».",
+"tut.1.body": "Les blancs ont un quatre ouvert (quatre alignés, les deux bouts libres). Au coup suivant ils font cinq — et un quatre ouvert ne se bloque pas : on bouche un bout, ils passent par l'autre.\n\nMais c'est vous qui jouez, et cette rotation fait deux choses d'un coup. Vous avez vous aussi une verticale : quatre pierres en place, et la cinquième case qu'il vous manque est tenue par une pierre blanche — impossible de la combler en posant. Faites tourner cette couche de 90° : la pierre blanche qui occupe votre place s'écarte, et la vôtre, à côté, tombe pile dans le trou — cinq alignés, et vous gagnez sur-le-champ. Dans la même rotation, une pierre du quatre ouvert blanc part aussi de travers : il retombe à trois.\n\nComment : à droite, réglez Axe sur z et Couche sur 5 (le panneau indique directement le numéro de couche), le sens horaire et Tours sur 1 · 90°, puis « Exécuter la rotation » — le plateau tourne pour vous montrer le résultat (aucun tour consommé, ce n'est pas encore un coup) ; quand c'est clair, appuyez sur « Confirmer ».",
 "tut.2.title": "Pliage : les bords se rejoignent",
 "tut.2.body": "Le plateau est cousu : à droite d'un bord vient l'autre. Imaginez 27 plateaux identiques empilés en 3×3×3 — vous ne jouez que sur celui du milieu, mais chaque coup s'imprime aussi sur les 26 autres. Ces 26 ne sont pas dessinés ; à la place, l'anneau qui borde l'extérieur du plateau porte leurs ombres : pour une pierre sur le bord, son image se tient une case plus loin.\n\nRegardez cette ligne : l'ombre de la pierre la plus à gauche se tient juste au-delà du bord **droit** — c'est « sortir à droite, rentrer à gauche ». Le trou est la case à droite des deux pierres de gauche ; cliquez-la et vous avez cinq. (Le trou est sur la couche 8 ; la barre d'état indique la couche affichée.)",
 "tut.3.title": "Jour et nuit : une ligne ne compte pas toujours",
-"tut.3.body": "Vous avez deux quatre : l'une posée de jour, l'autre de nuit. Il fait jour, donc seule la quatre de jour compte — et dans deux coups la phase bascule, l'occasion sera passée.",
+"tut.3.body": "Vous avez deux quatre : l'une posée de jour, l'autre de nuit. Il fait jour, donc seule la quatre de jour compte — et dans deux coups la phase bascule, l'occasion sera passée.\n\nSur la couche 8, posez une pierre à l’une des extrémités de la rangée cerclée de rouge pour en aligner cinq.",
 "tut.step": "Niveau {n} / {total}",
 "tut.passed": "Réussi — vous avez compris",
+"tut.rotation.free": " · Rotation sans délai",
   "phase.left": " · {n} avant la bascule", "mode.label": "Coup : ",
   "mode.normal": "normal", "mode.slow": "retenir", "mode.fast": "hâter",
   "aiHint.ultra": "Le temps de réflexion peut augmenter nettement",
@@ -14339,7 +14792,7 @@ const Game = {
     const ids = ["gl","modeGhost","modeSlice","modeGrid","stoneAll","stoneBlack","stoneWhite",
       "sliceGroup","sliceDown","sliceUp","sliceLabel",
       "coords","hint","hintbox","hintToggle","banner","bannerTitle","bannerSub","bannerUndo","bannerRestart","bannerClose","bannerExports","posterBtn","longImageBtn","toast",
-      "tutBar","tutStep","tutTitle","tutBody","tutDone","tutNext","tutPrev","tutNav",
+      "tutBar","tutDetails","tutToggle","tutStep","tutTitle","tutBody","tutDone","tutNext","tutPrev","tutNav",
       "chip","status","rule","info","boardWrap","timelineWrap","timeline","layerBase","layerOverlay","prevLayer","nextLayer",
       "clockHud","clockBlack","clockWhite","clockMove","clockTotal","clockLimitRow","clockLimit",
       "topLayer","layerLabel","stripWrap","strip","undoBtn","restartBtn","swapBtn","setupBtn","quitBtn",
@@ -17253,7 +17706,14 @@ const Game = {
     // 先手指示圆点：白子必须描边，否则在淡色面板上就是一个看不见的圆
     this.el.chip.style.background = Palette.hex(s.currentPlayer === BLACK ? "--black" : "--white");
     this.el.chip.style.borderColor = Palette.hex("--stone-edge");
-    this.el.rule.textContent = s.rules.describe(s.firstPlayer, this.lang);
+    if (this.tutActive && s.rules.allowRotation && s.rules.rotationCooldownPlacements === 0) {
+      const summary = s.rules.clone();
+      summary.allowRotation = false;
+      this.el.rule.textContent = summary.describe(s.firstPlayer, this.lang) +
+        say(() => " · 转动无需等待落子", "tut.rotation.free");
+    } else {
+      this.el.rule.textContent = s.rules.describe(s.firstPlayer, this.lang);
+    }
     // 转动不计入"手数"（冷却数的是落子），所以单独报一次，免得玩家以为转动没被记上
     let info = sayN(() => "已下 " + s.moveCount + " 手",
                     "info.moves", s.moveCount);
@@ -19130,6 +19590,7 @@ const Game = {
           this.tutFill(s, 40, 0x2b7f, [1, 6, 5, 12, 6, 8]);
           return s;
         },
+        activeLayer: 7,
         goal: (s) => s.winner === BLACK
       },
     ];
@@ -19148,7 +19609,7 @@ const Game = {
                            "五连当场成立，直接赢。" +
                            "同一次转动里，白棋那条活四里也有一颗子被转散，它退成三。" +
                            "\n\n怎么走：右边面板「轴」选 z，「层」调到第 5 层（面板上直接写着是第几层），" +
-                           "「次数」选 1 · 90°，点「执行转动」——" +
+                           "「方向」选顺时针，「次数」选 1 · 90°，点「执行转动」——" +
                            "棋盘会先转给你看（不占回合、不算一步）；看明白了再点「确定操作」。",
                      "tut.1.body");
     }
@@ -19169,7 +19630,7 @@ const Game = {
                          "（每颗子外面那一圈薄光的颜色就是它的相位）。" +
                          "现在是黎明，所以红圈那条才算数。右边写着「还有 2 格」——" +
                          "两格之后相位就会翻过去，那时候算数的是另一条。" +
-                         "\n\n怎么走：点红圈那条的两端任意一格，补成五。", "tut.3.body");
+                         "\n\n怎么走：在第 8 层点红圈那条的两端任意一格，补成五。", "tut.3.body");
   },
 
   /**
@@ -19243,6 +19704,7 @@ const Game = {
     // 都是 false，两个老条件一个都拦不住它，下一行 levels[undefined].build() 当场炸。
     if (!Number.isInteger(i) || i < 0 || i >= levels.length) return this.tutorialExit();
     this.cancelTutTimer();                     // 手动翻页/重进关卡都要先把倒计时停掉
+    if (this.el.tutDetails) this.el.tutDetails.open = false;
     this.tutIndex = i;
     const raw = levels[i].build();
     // 【教学里没有电脑】三关都是"自己走、达成目标"。
@@ -19347,6 +19809,7 @@ const Game = {
   syncTutorialUi() {
     const on = !!this.tutActive;
     if (this.el.tutBar) this.el.tutBar.classList.toggle("off", !on);
+    if (this.el.tutToggle) this.el.tutToggle.textContent = say(() => "提示", "hint.show");
     // 【退出教学走底部那颗「退出」键】它本来就是本地对局的退出键，教学里不用改名、
     // 也不用再加一颗。点它先弹确认，确定后 tutorialExit()（见 confirmQuit）。
     // 这颗键的文案走 STATIC_TEXT 的 quitBtn，切语言由 applyStatic 统一刷新。
@@ -20434,7 +20897,7 @@ if(typeof window!=="undefined")window.TwoDUI=TwoDUI;
 
 /* 2D integration. All runtime code is embedded into index.html by embed-2d.mjs. */
 const D2_LABELS = {
-  mode: ['二维','2D','二次元','2D','2D','2D'],
+  mode: ['二维·经典','2D · Classic','2D・クラシック','2D · 클래식','2D · Классика','2D · Classique'],
   tutorialPosition: ['教学局面','Training position','練習局面','학습 국면','Учебная позиция','Position d’entraînement'],
   link2: ['双轴联动','Link both axes','二軸連動','두 축 연동','Связать оси','Lier les axes'],
   spinSummary: ['每落 {n} 子可转动一层','Rotate a layer after {n} placements','{n} 手ごとに一層回転','{n}수마다 한 층 회전','Поворот слоя через {n} ходов','Tourner une couche après {n} poses'],
@@ -20851,7 +21314,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('recomputeClockTotals',function(old){old.call(this);if(isSession2(this.session))for(const a of this.session.swaps){if(a.player===BLACK)this.clockBlack+=Math.max(0,a.dt|0);else this.clockWhite+=Math.max(0,a.dt|0);}});
   wrap('tutorialPlan',function(old){return this.twoD?ui().tutorial.plan(this.setupVariant2):old.call(this);});
   wrap('tutorialLevels',function(old){return this.twoD?ui().tutorial.levels().map((l,i)=>({build:()=>ui().tutorial.build(i),goal:s=>ui().tutorial.goal(i,s)})):old.call(this);});
-  wrap('tutorialBuild',function(old,i){if(!this.twoD)return old.call(this,i);this.cancelTutTimer();this.cancelAiTimer();this.aiMode=false;this.tutIndex=i;this.tutPassed=false;this.adoptSession(ui().tutorial.build(i));this.syncTutorialUi();this.refreshTexts();this.syncTwoDScene();});
+  wrap('tutorialBuild',function(old,i){if(!this.twoD)return old.call(this,i);this.cancelTutTimer();this.cancelAiTimer();if(this.el.tutDetails)this.el.tutDetails.open=false;this.aiMode=false;this.tutIndex=i;this.tutPassed=false;this.adoptSession(ui().tutorial.build(i));this.syncTutorialUi();this.refreshTexts();this.syncTwoDScene();});
   wrap('tutorialText',function(old,i,key){if(!this.twoD)return old.call(this,i,key);const l=ui().tutorial.levels()[i];return typeof l[key]==='function'?l[key](LANG):l[key];});
   wrap('syncTutorialUi',function(old){old.call(this);if(this.el&&this.el.stage)this.el.stage.classList.toggle('twoDTutorial',isSession2(this.session)&&this.tutActive&&!this.setupOpen);});
   wrap('buildRecord',function(old){
@@ -22118,6 +22581,990 @@ if (typeof module !== "undefined" && module.exports) {
                      aiZobristBoard, aiZobristMove, aiTtReset, aiTtProbe, aiTtStore,
                      TT_EXACT, TT_LOWER, TT_UPPER };
 }
+
+(() => {
+  if (typeof document === 'undefined') return;
+  const byId = id => document.getElementById(id);
+  const entry = byId('higherDimensions');
+  const setup = byId('setup');
+  const screen = byId('highSetup');
+  if (typeof screen?.showModal !== 'function') return;
+  const wheel = byId('highWheel');
+  const content = screen.querySelector('.high-content');
+  const aux = byId('highAux');
+  const langMenu = byId('highLang');
+  const langSummary = byId('highLangSummary');
+  const moreMenu = byId('highMore');
+  const moreSummary = byId('highMoreSummary');
+  const setupObserver = new MutationObserver(syncPanels);
+  let mountedPanels = [];
+  let frontPanel;
+  const collapseCanvas = byId('highCollapse');
+  const cards = [...wheel.querySelectorAll('[data-high-card]')];
+  const scenes = cards.map((card, index) => ({canvas: card.querySelector('canvas'), picker: card.querySelector('.high-card-picker'), model: buildScene(index)}));
+  const touchPointer = matchMedia('(pointer: coarse)');
+  const presets = [...screen.querySelectorAll('[data-high-preset]')];
+  const settings = [...screen.querySelectorAll('[data-high-field]')];
+  const cpuOnly = screen.querySelectorAll('[data-high-cpu]');
+  const level = byId('highLevel');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const copy = {
+    zh: ['高维初始界面', '返回', '选择维度', '玩法模式', '人机难度', '目前仅开放设置预览', '左侧', '右侧'],
+    en: ['Higher dimensions', 'Back', 'Choose a dimension', 'Preset', 'AI difficulty', 'Setup preview', 'Left', 'Right'],
+    ja: ['高次元の設定', '戻る', '次元を選択', 'プリセット', 'AI 難易度', '設定のプレビュー', '左', '右'],
+    ko: ['고차원 설정', '뒤로', '차원 선택', '프리셋', 'AI 난이도', '설정 미리보기', '왼쪽', '오른쪽'],
+    ru: ['Высшие измерения', 'Назад', 'Выбор измерения', 'Режим', 'Сложность ИИ', 'Предпросмотр настроек', 'Слева', 'Справа'],
+    fr: ['Dimensions supérieures', 'Retour', 'Choisir une dimension', 'Variante', 'Difficulté de l’IA', 'Aperçu des réglages', 'À gauche', 'À droite'],
+  };
+  const sceneHelp = {
+    zh: ['拖动旋转 · Shift 拖动平移', '单指旋转 · 双指平移或缩放', '方向键旋转，Shift 加方向键平移，Home 复位'],
+    en: ['Drag to orbit · Shift-drag to pan', 'One finger to orbit · Two to pan or zoom', 'Arrow keys to orbit, Shift and arrows to pan, Home to reset'],
+    ja: ['ドラッグで回転 · Shift＋ドラッグで移動', '1本指で回転 · 2本指で移動・拡大縮小', '矢印キーで回転、Shift＋矢印で移動、Homeでリセット'],
+    ko: ['드래그로 회전 · Shift 드래그로 이동', '한 손가락으로 회전 · 두 손가락으로 이동 또는 확대', '방향키로 회전, Shift와 방향키로 이동, Home으로 재설정'],
+    ru: ['Перетаскивание — вращение · С Shift — сдвиг', 'Один палец — вращение · Два — сдвиг и масштаб', 'Стрелки: вращение, Shift со стрелками: сдвиг, Home: сброс'],
+    fr: ['Glisser pour pivoter · Maj + glisser pour déplacer', 'Un doigt pour pivoter · Deux pour déplacer ou zoomer', 'Flèches pour pivoter, Maj et flèches pour déplacer, Début pour réinitialiser'],
+  };
+  const guideCopy = {
+    zh: ['玩法介绍', [
+      [
+        ['落子', '从三个立体世界中选一个，在空位落下实体棋子。选定界门后，另一界会在两拍后尝试生成一颗同色的回响子。'],
+        ['拦截', '想让两界同时接近五连，就要兼顾落点和界门。对手有一手时间，可以先占住回响的目标格。'],
+        ['取胜', '五连须在同一个世界内成立。拿下该世界后棋盘封存，先拿下两界的一方赢得整局。'],
+      ],
+      [
+        ['云落', '保留界门与回响。在同一界选两个空位作为一颗云子的候选点，并用同一座界门预告各自的回响。'],
+        ['观测', '默认两个结果各占五成。云子到期或被提前观测时，只确定一组落点及其回响，另一组云影消失。'],
+        ['取舍', '用云影给两个位置同时施压。想立即补成五连时，只有已凝实的棋子才算数。'],
+      ],
+      [
+        ['联约', '下新云子时，可以把它与自己一颗尚未观测、尚未配对的云子关联。两颗云子会一起确定结果。'],
+        ['选关系', '同向允许 00 或 11，反向允许 01 或 10。单颗云子的概率维持原样，改变的是两颗棋子一起出现的结果。'],
+        ['例子', '若两颗云子各自取 0 都能补成一条五连，反向联约可保证至少有一颗取 0。'],
+      ],
+    ]],
+    en: ['How it works', [
+      [
+        ['Place a stone', 'Pick an empty point in one of three 3D worlds. Choose a gate and an echo of the same color attempts to land in another world two beats later.'],
+        ['Intercept', 'A move can put pressure on two worlds. Your opponent has one move to occupy the echo’s destination.'],
+        ['Win', 'All five stones must be in one world. That world then closes, and the first player to win two worlds wins the match.'],
+      ],
+      [
+        ['Place a cloud', 'Choose two empty points in one world for one cloud stone. One gate projects the two corresponding echo candidates.'],
+        ['Observe', 'By default the two outcomes are equally likely. When the cloud expires or is observed early, one branch and its echo resolve together. The other disappears.'],
+        ['Choose your timing', 'Threaten two positions with one cloud. Only solid stones count toward five in a row.'],
+      ],
+      [
+        ['Make a pact', 'When placing a cloud, you may link it to one of your unobserved, unpaired clouds. Both resolve together.'],
+        ['Choose a link', 'Same allows 00 or 11. Opposite allows 01 or 10. Each cloud keeps its own odds, while the possible pairings change.'],
+        ['Example', 'If a 0 at either cloud completes a five, an opposite link guarantees that at least one cloud takes 0.'],
+      ],
+    ]],
+    ja: ['遊び方', [
+      [
+        ['石を置く', '三つの立体世界の空点に石を置き、門を選びます。二手後に別の世界へ同じ色の残響が届きます。'],
+        ['妨害する', '着地点と門を組み合わせて二つの世界を狙います。相手には残響の着地点を塞ぐ一手があります。'],
+        ['勝ち方', '同じ世界で五連を作るとその世界を獲得します。先に二つの世界を獲得すれば勝ちです。'],
+      ],
+      [
+        ['雲石を置く', '一つの世界の空点を二つ選びます。同じ門を通る残響にも、それぞれの候補があります。'],
+        ['観測する', '初期確率は半々です。期限または早期観測で一方とその残響が確定し、もう一方が消えます。'],
+        ['使い分ける', '一つの雲石で二点を狙えます。五連に数えられるのは確定した石だけです。'],
+      ],
+      [
+        ['連携する', '新しい雲石を、まだ観測されておらず未連携の自分の雲石と結び、同時に確定させます。'],
+        ['関係を選ぶ', '同方向なら 00 または 11、逆方向なら 01 または 10。個々の確率は変わりません。'],
+        ['例', 'どちらの雲石でも 0 の候補で五連ができる場合、逆方向なら少なくとも片方で五連が成立します。'],
+      ],
+    ]],
+    ko: ['플레이 방법', [
+      [
+        ['돌 놓기', '세 입체 세계 중 하나에 돌을 놓고 관문을 고릅니다. 두 수 뒤에 다른 세계에 같은 색 메아리가 도착합니다.'],
+        ['차단하기', '착점과 관문을 함께 고르면 두 판을 압박할 수 있습니다. 상대에게 메아리의 도착점을 막을 한 수가 있습니다.'],
+        ['승리하기', '한 세계 안에서 오목을 만들면 그 세계를 얻습니다. 두 세계를 먼저 얻으면 승리합니다.'],
+      ],
+      [
+        ['구름돌 놓기', '같은 세계에서 구름돌의 빈 후보 두 곳을 고릅니다. 하나의 관문을 통해 두 메아리 후보도 정해집니다.'],
+        ['관측하기', '기본 확률은 각각 50%입니다. 만료되거나 일찍 관측되면 한 후보와 그 메아리만 남습니다.'],
+        ['판단하기', '구름돌 하나로 두 곳을 압박할 수 있습니다. 오목에는 위치가 확정된 돌만 포함됩니다.'],
+      ],
+      [
+        ['연결하기', '새 구름돌을 아직 관측되지 않고 짝이 없는 자신의 구름돌과 연결하면 둘이 함께 확정됩니다.'],
+        ['관계 고르기', '같은 방향은 00 또는 11, 반대 방향은 01 또는 10입니다. 각 돌의 확률은 그대로입니다.'],
+        ['예시', '어느 구름돌이든 0이면 오목이 된다면, 반대 방향 연결에서 적어도 하나는 0이 됩니다.'],
+      ],
+    ]],
+    ru: ['Как играть', [
+      [
+        ['Поставьте камень', 'Выберите пустую клетку в одном из трёх объёмных миров и врата. Через два хода эхо того же цвета попытается занять клетку другого мира.'],
+        ['Перехватите эхо', 'Один ход создаёт угрозы в двух мирах. У соперника есть ход, чтобы занять клетку, куда направлено эхо.'],
+        ['Победа', 'Пять камней должны стоять в одном мире. Он закрывается после победы. Чтобы выиграть партию, первым возьмите два мира.'],
+      ],
+      [
+        ['Поставьте облако', 'Выберите две пустые клетки в одном мире. Одни и те же врата определяют две возможные цели эха.'],
+        ['Наблюдайте', 'По умолчанию шансы равны. При наблюдении остаётся одна ветвь вместе с её эхом, а другая исчезает.'],
+        ['Выберите момент', 'Облачный камень угрожает двум клеткам. В пятёрку входят лишь камни с определённой позицией.'],
+      ],
+      [
+        ['Свяжите облака', 'Новое облако можно связать со своим свободным, ещё не наблюдавшимся облаком. Их исходы определяются вместе.'],
+        ['Выберите связь', 'Совпадение даёт 00 или 11, противоположность — 01 или 10. Шансы каждого облака сохраняются.'],
+        ['Пример', 'Если результат 0 любого облака завершает пятёрку, противоположная связь гарантирует, что одно из облаков даст 0.'],
+      ],
+    ]],
+    fr: ['Comment jouer', [
+      [
+        ['Poser', 'Posez une pierre dans un des trois mondes 3D et choisissez un portail. Deux temps plus tard, un écho de même couleur tente d’arriver dans un autre monde.'],
+        ['Intercepter', 'Un seul coup peut menacer deux mondes. Votre adversaire dispose d’un coup pour occuper la destination de l’écho.'],
+        ['Gagner', 'Les cinq pierres doivent s’aligner dans un même monde. Ce monde se ferme et le premier joueur à en gagner deux remporte la partie.'],
+      ],
+      [
+        ['Poser un nuage', 'Choisissez deux cases vides dans un monde. Un même portail prédit les deux destinations possibles de l’écho.'],
+        ['Observer', 'Les deux résultats sont équiprobables par défaut. À l’observation, une branche se fixe avec son écho et l’autre disparaît.'],
+        ['Choisir le moment', 'Un nuage menace deux cases. Seules les pierres fixées comptent dans un alignement de cinq.'],
+      ],
+      [
+        ['Nouer un lien', 'Un nouveau nuage peut être relié à un de vos nuages libres, encore non observé. Ils se fixent ensemble.'],
+        ['Choisir la relation', 'Un lien direct permet 00 ou 11. Un lien inverse permet 01 ou 10. Chaque nuage garde ses probabilités.'],
+        ['Exemple', 'Si le résultat 0 de chaque nuage suffit à aligner cinq pierres, un lien inverse garantit qu’au moins l’un donne 0.'],
+      ],
+    ]],
+  };
+  const dimensions = {
+    zh: [
+      ['五维·因果诸界', '一步落子，两拍之后，回响穿过界门落到另一个世界。', '初识诸界', '学习界门与延迟回响。', '流转', '加入空间贯通和旋转。'],
+      ['六维·云子未定', '同一盘上有两个候选落点，各占五成。观测时只确定一个。', '清云', '以两处候选、一次观测和共同回响展开对局。', '择势', '加入概率偏置，调整候选落点的机会。'],
+      ['七维·关联织局', '两颗云子一起落定。图中是反向联约，一颗取 0，另一颗就取 1。', '织约', '在同向与反向关联之间选择。', '交锋', '加入联合观测和敌我牵连。'],
+    ],
+    en: [
+      ['5D · Causal Worlds', 'Place a stone. Two beats later its echo crosses a gate into another world.', 'First Crossing', 'Explore gates and delayed echoes.', 'In Flux', 'Adds wraparound and rotation.'],
+      ['6D · Cloud Stones', 'Two spots on one board, 50% each. Observation selects just one.', 'Clear Clouds', 'Play with two candidates, one observation, and a shared echo.', 'Shift the Odds', 'Adds the ability to bias the outcome.'],
+      ['7D · Linked Outcomes', 'Two clouds resolve together. In this opposite link, one takes 0 and the other takes 1.', 'The Pact', 'Choose a same- or opposite-outcome link.', 'Entangled Play', 'Adds joint observation and links across both sides.'],
+    ],
+    ja: [
+      ['5次元・因果世界', '石の反響が門を通り、二手後に別の世界へ届きます。', 'はじめての世界', '門と遅延する反響を学びます。', '流転', '盤の貫通と回転が加わります。'],
+      ['6次元・未確定の雲石', '同じ盤にある二つの候補は半々。観測すると一方だけに決まります。', '澄んだ雲', '二つの候補、一度の観測、共通の反響。', '確率操作', '候補地点の確率を変えられます。'],
+      ['7次元・雲石の連携', '二つの雲石は同時に確定します。逆方向の連携では、一方が0、もう一方が1になります。', '連携', '同方向か逆方向の連携を選びます。', '対抗', '共同観測と敵味方の連携が加わります。'],
+    ],
+    ko: [
+      ['5차원 · 인과 세계', '돌을 두면 두 수 뒤에 메아리가 문을 지나 다른 세계에 닿습니다.', '첫 건너기', '관문과 지연된 메아리를 익힙니다.', '순환', '공간 연결과 회전이 추가됩니다.'],
+      ['6차원 · 미정의 구름돌', '같은 판의 두 후보는 각각 50%입니다. 관측하면 한 곳만 선택됩니다.', '맑은 구름', '두 후보, 한 번의 관측, 하나의 메아리로 진행합니다.', '확률 조정', '후보 위치에 확률 편향을 줄 수 있습니다.'],
+      ['7차원 · 연결된 결과', '두 구름돌이 함께 확정됩니다. 반대 방향 연결에서는 한쪽은 0, 다른 쪽은 1입니다.', '연결의 약속', '같은 방향이나 반대 방향으로 연결합니다.', '교차 대결', '공동 관측과 양측을 잇는 연결이 추가됩니다.'],
+    ],
+    ru: [
+      ['5D · Миры причин', 'Через два хода эхо камня проходит через врата в другой мир.', 'Первый переход', 'Врата и отложенное эхо.', 'В движении', 'Добавляются сквозные края и вращение.'],
+      ['6D · Облачные камни', 'Две клетки на одной доске, по 50% на каждую. Наблюдение выбирает одну.', 'Ясное облако', 'Две позиции, одно наблюдение и общее эхо.', 'Сдвиг шансов', 'Можно менять вероятность выбора позиции.'],
+      ['7D · Связанные исходы', 'Два облака разрешаются вместе. При обратной связи одно даёт 0, другое — 1.', 'Договор', 'Выберите одинаковые или противоположные исходы.', 'Переплетение', 'Совместное наблюдение и связи между сторонами.'],
+    ],
+    fr: [
+      ['5D · Mondes causaux', 'Deux temps après la pose, l’écho de la pierre traverse un portail vers un autre monde.', 'Premier passage', 'Découvrez les portails et les échos différés.', 'En mouvement', 'Ajoute les bords reliés et la rotation.'],
+      ['6D · Pierres nuages', 'Deux cases sur le même plateau, à 50 % chacune. L’observation en fixe une seule.', 'Nuages clairs', 'Deux positions, une observation et un écho commun.', 'Changer les chances', 'Permet de modifier les probabilités.'],
+      ['7D · Issues liées', 'Les deux nuages se fixent ensemble. En lien inverse, l’un donne 0 et l’autre 1.', 'Le pacte', 'Choisissez un lien dans le même sens ou en sens inverse.', 'Confrontation', 'Ajoute l’observation conjointe et les liens entre camps.'],
+    ],
+  };
+  const selections = cards.map(() => ({preset: 0, first: '1', opponent: 'human', level: '1', order: 'me'}));
+  const step = Math.PI * 2 / 3;
+  const baseAngles = [0, -step, step];
+  let focused = 0;
+  let angle = 0;
+  let pending = false;
+  let rotating = false;
+  let frame = 0;
+  let wheelUsed = -Infinity;
+  const neighbor = direction => (focused + (direction < 0 ? 1 : 2)) % cards.length;
+
+  function renderGuide() {
+    const [label, entries] = guideCopy[LANG];
+    byId('highGuideLabel').textContent = label;
+    const body = byId('highGuideBody');
+    const nodes = entries[focused].flatMap(([term, explanation]) => {
+      const title = document.createElement('dt');
+      const description = document.createElement('dd');
+      title.textContent = term;
+      description.textContent = explanation;
+      return [title, description];
+    });
+    body.replaceChildren(...nodes);
+  }
+
+  function toolButton(label, action) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.addEventListener('click', action);
+    return button;
+  }
+
+  function renderLanguageMenu() {
+    langSummary.textContent = LANG_INFO[LANG].short;
+    const options = Game.langItemIds.map(id => {
+      const original = byId(id);
+      const code = original.dataset.lang;
+      const option = toolButton(original.textContent, () => {
+        langMenu.open = false;
+        Game.setLang(code);
+        localize();
+        langSummary.focus({preventScroll: true});
+      });
+      option.lang = LANG_INFO[code].tag;
+      if (code === LANG) option.setAttribute('aria-current', 'true');
+      return option;
+    });
+    byId('highLangItems').replaceChildren(...options);
+  }
+
+  function renderMoreMenu() {
+    const choices = ['rulesBtn', 'historyBtn'];
+    /* TIP-BEGIN */
+    choices.push('tipBtn');
+    /* TIP-END */
+    choices.push('introReopen');
+    const buttons = choices.flatMap(id => {
+      const original = byId(id);
+      if (!original || original.hidden) return [];
+      const label = original.textContent.trim();
+      const button = toolButton(label, event => {
+        event.stopPropagation();
+        moreMenu.open = false;
+        if (id === 'introReopen') {
+          const intro = byId('introScreen');
+          const visit = new AbortController();
+          let pickedDimension = false;
+          intro.addEventListener('click', click => {
+            if (click.target.closest('[data-pick-dim]')) pickedDimension = true;
+          }, {capture: true, signal: visit.signal});
+          intro.addEventListener('introclose', () => {
+            visit.abort();
+            if (!pickedDimension) requestAnimationFrame(() => openScreen(true));
+          }, {once: true});
+          screen.close();
+        }
+        original.click();
+        if (screen.open && !frontPanel) moreSummary.focus({preventScroll: true});
+      });
+      button.dataset.highAction = id;
+      button.disabled = original.disabled;
+      return [button];
+    });
+    byId('highMoreItems').replaceChildren(...buttons);
+  }
+
+  function syncPanels() {
+    if (!screen.open) return;
+    if (!Game.setupOpen) { screen.close(); return; }
+    const shown = mountedPanels.filter(({node}) => !node.hidden && !node.classList.contains('off') &&
+      getComputedStyle(node).display !== 'none');
+    const next = shown.sort((a, b) => Number(getComputedStyle(a.node).zIndex) - Number(getComputedStyle(b.node).zIndex)).at(-1);
+    if (next === frontPanel) return;
+    frontPanel = next;
+    content.inert = !!next;
+    if (next) {
+      if (!next.node.contains(document.activeElement)) byId(next.close)?.focus({preventScroll: true});
+    } else {
+      moreSummary.focus({preventScroll: true});
+    }
+  }
+
+  function mountPanels() {
+    const pairs = [
+      ['rulesPanel','rulesClose'], ['historyPanel','historyClose'],
+      /* TIP-BEGIN */
+      ['tipPanel','tipClose'],
+      /* TIP-END */
+      ['exportPanel','exportClose'], ['twoDReplay','twoDReplayClose'], ['quitPanel','quitNo'],
+    ];
+    // Move the originals, including their state and listeners, into this dialog's top layer.
+    mountedPanels = pairs.flatMap(([id, close]) => {
+      const node = byId(id);
+      if (!node) return [];
+      const marker = document.createComment(id);
+      node.before(marker);
+      aux.append(node);
+      const observer = new MutationObserver(syncPanels);
+      observer.observe(node, {attributes: true, attributeFilter: ['class', 'hidden']});
+      return [{node, close, marker, observer}];
+    });
+    setupObserver.observe(setup, {attributes: true, attributeFilter: ['class']});
+  }
+
+  function unmountPanels() {
+    setupObserver.disconnect();
+    for (const {node, marker, observer} of mountedPanels) {
+      observer.disconnect();
+      marker.replaceWith(node);
+    }
+    mountedPanels = [];
+    frontPanel = undefined;
+    content.inert = false;
+  }
+
+  function renderSettings() {
+    const lesson = dimensions[LANG][focused];
+    const selection = selections[focused];
+    presets.forEach((button, index) => {
+      button.textContent = lesson[2 + index * 2];
+      button.setAttribute('aria-pressed', String(selection.preset === index));
+    });
+    byId('highPresetCopy').textContent = lesson[3 + selection.preset * 2];
+    settings.forEach(button => {
+      button.setAttribute('aria-pressed', String(selection[button.dataset.highField] === button.dataset.highValue));
+    });
+    cpuOnly.forEach(group => { group.hidden = selection.opponent !== 'cpu'; });
+    level.value = selection.level;
+    const levelName = Game.aiLevelNameText(Number(selection.level));
+    byId('highLevelName').textContent = levelName;
+    level.setAttribute('aria-valuetext', levelName);
+  }
+
+  function placeCards(rotation) {
+    const radius = wheel.clientWidth * .40;
+    cards.forEach((card, index) => {
+      const theta = baseAngles[index] + rotation;
+      const depth = (1 + Math.cos(theta)) / 2;
+      const x = radius * Math.sin(theta);
+      const y = (1 - depth) * 38;
+      card.style.transform = 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + y +
+        'px)) scale(' + (.64 + .36 * depth) + ')';
+      card.style.zIndex = String(Math.round(depth * 100));
+      card.style.setProperty('--high-scene-blur', ((1 - depth) * 3.1) + 'px');
+      card.style.opacity = .43 + .57 * depth;
+      card.dataset.highSide = x > 0 ? 'right' : 'left';
+    });
+  }
+
+  function updateCards(announce) {
+    const labels = copy[LANG];
+    const current = dimensions[LANG];
+    cards.forEach((card, index) => {
+      card.querySelector('.high-card-name').textContent = current[index][0];
+      card.querySelector('.high-card-copy').textContent = current[index][1];
+      card.querySelector('.high-card-dimension').textContent = current[index][0].split(/[·・]/)[0].trim();
+      const {canvas, picker} = scenes[index];
+      const active = index === focused;
+      card.setAttribute('aria-current', String(active));
+      canvas.tabIndex = active ? 0 : -1;
+      canvas.setAttribute('aria-hidden', String(!active));
+      canvas.setAttribute('aria-label', current[index][0] + ' · ' + sceneHelp[LANG][2]);
+      picker.hidden = active;
+      const side = index === neighbor(-1) ? labels[6] : labels[7];
+      picker.setAttribute('aria-label', side + ' · ' + current[index][0]);
+    });
+    if (announce) byId('highAnnouncement').textContent = current[focused][0];
+    renderGuide();
+    renderSettings();
+  }
+
+  function localize() {
+    const labels = copy[LANG];
+    ['highTitle', 'highBackText', null, 'highPresetLabel', 'highLevelLabel', 'highStatus'].forEach((id, index) => {
+      if (id) byId(id).textContent = labels[index];
+    });
+    wheel.setAttribute('aria-label', labels[2]);
+    const menuLabels = {
+      zh: ['更多', '游戏功能'], en: ['More', 'Game tools'], ja: ['その他', 'ゲーム機能'],
+      ko: ['더보기', '게임 기능'], ru: ['Ещё', 'Функции игры'], fr: ['Plus', 'Fonctions du jeu'],
+    }[LANG];
+    moreSummary.textContent = menuLabels[0];
+    byId('highTools').setAttribute('aria-label', menuLabels[1]);
+    renderLanguageMenu();
+    renderMoreMenu();
+    byId('highSceneHelp').textContent = sceneHelp[LANG][touchPointer.matches ? 1 : 0];
+    for (const node of screen.querySelectorAll('[data-high-copy]')) {
+      node.textContent = byId(node.dataset.highCopy).textContent;
+    }
+    updateCards(false);
+  }
+
+  function turn(direction) {
+    if (!screen.open || rotating) return;
+    const next = neighbor(direction);
+    const start = angle;
+    const end = angle - direction * step;
+    const finish = () => {
+      angle = end % (Math.PI * 2);
+      focused = next;
+      rotating = false;
+      const focusScene = wheel.contains(document.activeElement);
+      placeCards(angle);
+      updateCards(true);
+      if (focusScene) scenes[focused].canvas.focus({preventScroll: true});
+    };
+    if (reduceMotion.matches) { finish(); return; }
+    rotating = true;
+    const started = performance.now();
+    const advance = now => {
+      const progress = Math.min(1, (now - started) / 530);
+      if (progress === 1) { finish(); return; }
+      const eased = progress * progress * (3 - 2 * progress);
+      placeCards(start + (end - start) * eased);
+      frame = requestAnimationFrame(advance);
+    };
+    frame = requestAnimationFrame(advance);
+  }
+
+  function buildScene(dimension) {
+    const camera = new OrbitCamera();
+    const pan = [0, 0];
+    const boards = [];
+    const grid = [];
+    const faces = [];
+    const links = [];
+    const rings = [];
+    const stones = [];
+    const labels = [];
+    const tones = [
+      {frame: '#6c4a87b8', grid: '#82669a6e', face: '#ba95ce29', shade: '#4c266a42'},
+      {frame: '#496581c4', grid: '#557a965f', face: '#91abd236', shade: '#34537840'},
+      {frame: '#705582b1', grid: '#826d965d', face: '#b797cd33', shade: '#54337440'},
+    ][dimension];
+    const stone = (pos, kind, number = '') => stones.push({pos, kind, number});
+
+    function board(center, half, divisions) {
+      boards.push({center, half});
+      const point = (...coords) => center.map((value, axis) => value + half[axis] * (2 * coords[axis] / divisions - 1));
+      for (let axis = 0; axis < 3; axis++) {
+        const along = (i, j, depth) => {
+          const coords = [i, j];
+          coords.splice(axis, 0, depth);
+          return point(...coords);
+        };
+        for (const depth of [0, divisions]) {
+          const vertices = [[0,0], [divisions,0], [divisions,divisions], [0,divisions]]
+            .map(([i,j]) => along(i, j, depth));
+          faces.push({vertices, axis});
+        }
+        for (let i = 0; i <= divisions; i++) {
+          for (let j = 0; j <= divisions; j++) {
+            const edge = (i === 0 || i === divisions) && (j === 0 || j === divisions);
+            grid.push({start: along(i, j, 0), end: along(i, j, divisions), edge});
+          }
+        }
+      }
+      return point;
+    }
+
+    function link(start, bend1, bend2, end, color, {dash = [], arrow = false} = {}) {
+      const points = Array.from({length: 31}, (_, index) => {
+        const t = index / 30, u = 1 - t;
+        return start.map((value, axis) => u ** 3 * value + 3 * u ** 2 * t * bend1[axis] +
+          3 * u * t ** 2 * bend2[axis] + t ** 3 * end[axis]);
+      });
+      links.push({points, color, dash, arrow});
+    }
+
+    function ring(center, u, v, color, weight, fill = '', dash = []) {
+      const points = Array.from({length: 49}, (_, index) => {
+        const theta = index * Math.PI / 24;
+        return center.map((value, axis) => value + u[axis] * Math.cos(theta) + v[axis] * Math.sin(theta));
+      });
+      rings.push({points, color, weight, fill, dash});
+    }
+
+    if (dimension === 0) {
+      // Follow one placement through a gate to its two-beat echo in a second world.
+      const source = board([4.15, -.5, -.14], [1.66, 1.66, 1.66], 4);
+      const destination = board([-4.15, -.5, .14], [1.66, 1.66, 1.66], 4);
+      [source, destination].forEach(point => {
+        stone(point(1, 1, 2), 'dark');
+        stone(point(3, 0, 2), 'light');
+        stone(point(2, 1, 3), 'dark');
+      });
+      const gate = [0, .46, -.46];
+      const start = source(1, 3, 1);
+      const echo = destination(3, 3, 1);
+      link(start, [2.6, 1.7, -.95], [1.35, .7, -.76], gate, '#a46629', {arrow: true});
+      link(gate, [-1.35, .22, -.15], [-2.7, 1.45, -.36], echo, '#a46629', {dash: [10, 8], arrow: true});
+      ring(gate, [1.02, 0, .49], [0, 1.65, 0], '#9b5f25', 4.5, '#f4c58531');
+      ring(gate, [.82, 0, .39], [0, 1.39, 0], '#c79146', 1.65);
+      stone(start, 'amber');
+      stone(echo, 'echo');
+      labels.push({pos: [-2.35, 1.72, -.65], text: '+2', color: '#794817'});
+    } else if (dimension === 1) {
+      // Two mutually exclusive candidates are on the same board.
+      const point = board([0, -.57, .15], [2.44, 2.15, 2.44], 5);
+      stone(point(1, 1, 1), 'dark');
+      stone(point(3, 0, 3), 'light');
+      stone(point(4, 2, 4), 'dark');
+      const cloud = [0, 2.53, -.45];
+      const left = point(4, 3, 1);
+      const right = point(1, 3, 1);
+      link(cloud, [1.42, 2.6, -.66], [1.92, 1.37, -1.34], left, '#376d95', {dash: [7, 7]});
+      link(cloud, [-1.48, 2.6, -.66], [-1.97, 1.37, -1.34], right, '#376d95', {dash: [7, 7]});
+      ring(cloud, [.84, .10, .16], [-.07, .23, .57], '#517eedb4', 2.1, '', [5, 5]);
+      ring(cloud, [.66, .35, -.04], [-.17, .26, -.42], '#4b7dbbac', 1.85);
+      stone(cloud, 'cloud');
+      stone(left, 'candidate');
+      stone(right, 'candidate');
+      labels.push({pos: [left[0] + .46, left[1] + .40, left[2] - .23], text: '50%', color: '#2f557a'});
+      labels.push({pos: [right[0] - .46, right[1] + .40, right[2] - .23], text: '50%', color: '#2f557a'});
+    } else {
+      // An opposite-outcome pact pairs 0 with 1 and 1 with 0.
+      const left = board([3.96, -.24, .23], [1.50, 1.77, 1.46], 4);
+      const right = board([-3.96, -.24, .23], [1.50, 1.77, 1.46], 4);
+      const left0 = left(0, 3, 0), left1 = left(0, 1, 0);
+      const right0 = right(4, 3, 0), right1 = right(4, 1, 0);
+      link(left0, [1.12, 1.58, -1.15], [-1.18, -1.34, -1.15], right1, '#963c73');
+      link(left1, [1.12, -1.58, -.55], [-1.18, 1.34, -.55], right0, '#6445a1', {dash: [12, 6]});
+      stone(left0, 'rose', '0');
+      stone(right1, 'rose', '1');
+      stone(left1, 'violet', '1');
+      stone(right0, 'violet', '0');
+    }
+
+    const reset = () => {
+      camera.reset();
+      camera.yaw = [-15, -26, -8][dimension];
+      camera.pitch = [19, 21, 16][dimension];
+      camera.fov = 31 * Math.PI / 180;
+      camera.distance = [18.9, 16.2, 18.3][dimension];
+      pan.fill(0);
+    };
+    reset();
+    return {camera, pan, boards, tones, faces, grid, links, rings, stones, labels, reset};
+  }
+
+  function drawArt(canvas, scene) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const {width, height} = canvas;
+    const displayScale = (canvas.clientWidth || width) / width;
+    const {camera, pan, boards, tones, faces, grid, links, rings, stones, labels} = scene;
+    const view = camera.view(pan, height);
+    const vp = M4.multiply(M4.perspective(camera.fov, width / height, .1, 100), view);
+    const project = pos => {
+      const [x, y, z] = M4.transformPoint(vp, pos);
+      return [(x + 1) * width / 2, (1 - y) * height / 2, z, -M4.transformPoint(view, pos)[2]];
+    };
+    const trace = points => {
+      ctx.beginPath();
+      points.forEach(([x,y], index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+    };
+    const stroke = (points, color, weight, dash = []) => {
+      trace(points);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = weight;
+      ctx.setLineDash(dash);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    };
+    const colors = {
+      dark: ['#9e83b5', '#4a315e', '#2c1b40'],
+      light: ['#fffaff', '#e3d1f1', '#9580ac'],
+      amber: ['#fff1bf', '#d79842', '#8d481e'],
+      echo: ['#fff9ea', '#e9c584ba', '#a86b2b6f'],
+      cloud: ['#fafcff', '#a4c1eea9', '#5376be94'],
+      candidate: ['#f3f9ff', '#9abdea98', '#51779b72'],
+      rose: ['#fff0fa', '#df9bc8', '#963c73'],
+      violet: ['#f7eeff', '#b8a4e6', '#6445a1'],
+    };
+    const outline = {echo: '#a4682c', candidate: '#396990', cloud: '#517ebb', rose: '#963c73', violet: '#6445a1'};
+    ctx.clearRect(0, 0, width, height);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    for (const {center: [x,y,z], half} of boards) {
+      const [sx, sy, , distance] = project([x, y - half[1] - .49, z]);
+      const radius = (1100 + 725 * half[0]) / distance;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.scale(1, .24);
+      const shade = ctx.createRadialGradient(0, 0, 0, 0, 0, radius);
+      shade.addColorStop(0, tones.shade);
+      shade.addColorStop(1, '#3f215800');
+      ctx.fillStyle = shade;
+      ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+      ctx.restore();
+    }
+    const panels = faces.map(({vertices, axis}) => {
+      const points = vertices.map(project);
+      const depth = points.reduce((sum, point) => sum + point[2], 0) / points.length;
+      return {depth, draw: () => {
+        trace(points);
+        ctx.closePath();
+        ctx.fillStyle = axis === 1 ? '#fff8ff40' : tones.face;
+        ctx.fill();
+      }};
+    });
+    const lines = grid.map(({start, end, edge}) => {
+      const a = project(start), b = project(end);
+      return {depth: (a[2] + b[2]) / 2, draw: () => {
+        stroke([a, b], edge ? tones.frame : tones.grid, edge ? 2.65 : 1.18);
+      }};
+    });
+    const pieces = stones.map(({pos, kind, number}) => {
+      const [x, y, depth, distance] = project(pos);
+      const projectedRadius = ({dark: 115, light: 115, amber: 270, echo: 255, cloud: 440, candidate: 245, rose: 260, violet: 260})[kind] / distance;
+      const radius = number ? Math.max(projectedRadius, 6.5 / displayScale) : projectedRadius;
+      // The numbered marks annotate the example; keep both ends readable over crossing links.
+      return {depth: number ? -Infinity : depth, draw: () => {
+        const paint = ctx.createRadialGradient(x - radius * .3, y - radius * .38, 0, x, y, radius);
+        colors[kind].forEach((color, index) => paint.addColorStop(index * .5, color));
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, 2 * Math.PI);
+        ctx.fillStyle = paint;
+        ctx.fill();
+        if (outline[kind]) {
+          ctx.lineWidth = number ? 2.3 : 2.15;
+          ctx.strokeStyle = outline[kind];
+          ctx.setLineDash(number ? [] : [3.5, 3.5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        if (number) {
+          ctx.fillStyle = '#392344';
+          ctx.font = '700 ' + Math.round(radius * 1.36) + 'px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(number, x, y);
+        }
+      }};
+    });
+    const paths = links.map(({points, color, dash, arrow}) => {
+      const path = points.map(project);
+      return {depth: path[15][2], draw: () => {
+        stroke(path, '#fff4f9dc', 10.5, dash);
+        stroke(path, color, 4.25, dash);
+        if (arrow) {
+          const [x,y] = path[20];
+          const direction = Math.atan2(y - path[18][1], x - path[18][0]);
+          const tails = [-.54, .54].map(offset => [x - 13 * Math.cos(direction + offset),
+            y - 13 * Math.sin(direction + offset)]);
+          stroke([tails[0], [x,y], tails[1]], '#fff5eb', 8);
+          stroke([tails[0], [x,y], tails[1]], color, 3.8);
+        }
+      }};
+    });
+    const rims = rings.map(({points, color, weight, fill, dash}) => {
+      const path = points.map(project);
+      return {depth: (path[0][2] + path[24][2]) / 2, draw: () => {
+        if (fill) {
+          trace(path);
+          ctx.fillStyle = fill;
+          ctx.fill();
+          stroke(path, '#fff4dfba', weight + 6);
+        }
+        stroke(path, color, weight, dash);
+      }};
+    });
+    [...panels, ...lines, ...rims, ...paths, ...pieces].sort((a,b) => b.depth - a.depth).forEach(item => item.draw());
+    for (const {pos, text, color} of labels) {
+      const [x, y] = project(pos);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '650 ' + Math.round(Math.max(23, 10 / displayScale)) + 'px system-ui, sans-serif';
+      ctx.lineWidth = 5.5;
+      ctx.strokeStyle = '#f5eafd';
+      ctx.strokeText(text, x, y);
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y);
+    }
+  }
+
+  function bindScene(canvas, scene) {
+    const pointers = new Map();
+    const draw = () => drawArt(canvas, scene);
+    const scaled = (dx, dy) => [dx * canvas.width / canvas.clientWidth, dy * canvas.height / canvas.clientHeight];
+    const rotate = (dx, dy) => {
+      scene.camera.yaw -= dx * .48;
+      scene.camera.pitch = Math.max(-78, Math.min(78, scene.camera.pitch + dy * .48));
+    };
+    const shift = (dx, dy) => {
+      const [x, y] = scaled(dx, dy);
+      scene.pan[0] = Math.max(-canvas.width * .34, Math.min(canvas.width * .34, scene.pan[0] + x));
+      scene.pan[1] = Math.max(-canvas.height * .36, Math.min(canvas.height * .36, scene.pan[1] + y));
+    };
+    const zoom = factor => {
+      scene.camera.distance = Math.max(14, Math.min(35, scene.camera.distance * factor));
+    };
+    const current = () => canvas.parentElement.getAttribute('aria-current') === 'true';
+    canvas.addEventListener('pointerdown', event => {
+      if (!current() || event.button > 2 || event.button === 1) return;
+      pointers.set(event.pointerId, {x: event.clientX, y: event.clientY, pan: event.button === 2 || event.shiftKey});
+      canvas.setPointerCapture(event.pointerId);
+    });
+    canvas.addEventListener('pointermove', event => {
+      const previous = pointers.get(event.pointerId);
+      if (!previous || !current()) return;
+      const x = event.clientX, y = event.clientY;
+      const dx = x - previous.x, dy = y - previous.y;
+      if (pointers.size === 2) {
+        const other = [...pointers.values()].find(pointer => pointer !== previous);
+        const startDistance = Math.hypot(previous.x - other.x, previous.y - other.y);
+        const distance = Math.hypot(x - other.x, y - other.y);
+        if (distance > 4) zoom(startDistance / distance);
+        shift(dx / 2, dy / 2);
+      } else if (previous.pan || event.shiftKey) shift(dx, dy);
+      else rotate(dx, dy);
+      previous.x = x;
+      previous.y = y;
+      draw();
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      canvas.addEventListener(type, event => pointers.delete(event.pointerId));
+    }
+    canvas.addEventListener('contextmenu', event => { if (current()) event.preventDefault(); });
+    canvas.addEventListener('wheel', event => {
+      if (!current() || event.ctrlKey || event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      zoom(Math.exp(Math.sign(event.deltaY) * .075));
+      draw();
+    }, {passive: false});
+    canvas.addEventListener('dblclick', () => { scene.reset(); draw(); });
+    canvas.addEventListener('keydown', event => {
+      const movements = {ArrowLeft: [-18,0], ArrowRight: [18,0], ArrowUp: [0,-18], ArrowDown: [0,18]};
+      const movement = movements[event.key];
+      if (movement) {
+        if (event.shiftKey) shift(...movement);
+        else rotate(...movement);
+      } else if (event.key === '+' || event.key === '=') zoom(.9);
+      else if (event.key === '-') zoom(1.1);
+      else if (event.key === 'Home') scene.reset();
+      else return;
+      event.preventDefault();
+      event.stopPropagation();
+      draw();
+    });
+    canvas.addEventListener('focus', () => { if (!current()) canvas.blur(); });
+    draw();
+  }
+
+  function openScreen(resume = false) {
+    pending = false;
+    collapseCanvas.hidden = true;
+    setup.classList.remove('high-collapsing');
+    setup.inert = false;
+    if (!Game.setupOpen || screen.open) return;
+    if (!resume) {
+      focused = 0;
+      angle = 0;
+      byId('highGuide').open = false;
+    }
+    localize();
+    entry.focus({preventScroll: true});
+    screen.showModal();
+    mountPanels();
+    if (!resume) screen.scrollTop = 0;
+    placeCards(angle);
+    scenes.forEach(({canvas, model}) => drawArt(canvas, model));
+    byId('highBack').focus({preventScroll: true});
+  }
+
+  function sampleSetup(width, height, tile) {
+    const sample = document.createElement('canvas');
+    sample.width = Math.ceil(width / tile);
+    sample.height = Math.ceil(height / tile);
+    const paint = sample.getContext('2d', {willReadFrequently: true});
+    paint.scale(1 / tile, 1 / tile);
+    const paper = getComputedStyle(document.body);
+    paint.fillStyle = paper.backgroundColor === 'rgba(0, 0, 0, 0)' ? '#eee7d9' : paper.backgroundColor;
+    paint.fillRect(0, 0, width, height);
+
+    function copyCanvas(canvas, opacity) {
+      if (!canvas || !canvas.width || !canvas.height) return;
+      const bounds = canvas.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      paint.globalAlpha = opacity;
+      paint.drawImage(canvas, bounds.x, bounds.y, bounds.width, bounds.height);
+      paint.globalAlpha = 1;
+    }
+    function paintElement(node, strength = 1) {
+      const style = getComputedStyle(node);
+      if (style.visibility !== 'visible' || !node.getClientRects().length) return;
+      const bounds = node.getBoundingClientRect();
+      if (!bounds.width || !bounds.height || bounds.bottom < 0 || bounds.top > height) return;
+      paint.globalAlpha = strength * Number(style.opacity);
+      if (style.backgroundColor !== 'rgba(0, 0, 0, 0)') {
+        paint.fillStyle = style.backgroundColor;
+        paint.fillRect(bounds.x, bounds.y, bounds.width, bounds.height);
+      }
+      const text = (node.value ?? node.textContent).replace(/\s+/g, ' ').trim();
+      if (!text) return;
+      paint.fillStyle = style.color;
+      paint.font = style.fontWeight + ' ' + style.fontSize + ' ' + style.fontFamily;
+      paint.textBaseline = 'middle';
+      paint.textAlign = 'center';
+      if (style.writingMode.startsWith('vertical')) {
+        const columns = node.innerText.split(/\n+/);
+        const line = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.15;
+        const glyph = parseFloat(style.fontSize) + (parseFloat(style.letterSpacing) || 0);
+        columns.forEach((column, index) => {
+          [...column].forEach((letter, row) => {
+            paint.fillText(letter, bounds.right - (index + .5) * line, bounds.top + (row + .5) * glyph);
+          });
+        });
+      } else {
+        paint.fillText(text, bounds.x + bounds.width / 2, bounds.y + bounds.height / 2, bounds.width);
+      }
+    }
+
+    copyCanvas(byId('inkfield'), .7);
+    paintElement(byId('inscription'));
+    // Draw and sample the preview in one task. The WebGL buffer is discarded after compositing.
+    const preview = byId('gl');
+    if (Renderer.ok && Game.el.stage.classList.contains('preview') && preview.clientWidth) {
+      Game.drawPreview(0);
+      copyCanvas(preview, .74);
+    }
+    paint.save();
+    const bounds = setup.getBoundingClientRect();
+    paint.beginPath();
+    paint.rect(bounds.x, bounds.y, bounds.width, bounds.height);
+    paint.clip();
+    for (const node of setup.querySelectorAll('button, .rowLabel, .seal, .serif, .dimInput, #sizeSummary')) paintElement(node);
+    paint.restore();
+
+    const data = paint.getImageData(0, 0, sample.width, sample.height).data;
+    const pixels = [];
+    for (let row = 0; row < sample.height; row++) {
+      for (let col = 0; col < sample.width; col++) {
+        const x = col * tile;
+        const y = row * tile;
+        const dx = x + tile / 2 - width / 2;
+        const dy = y + tile / 2 - height / 2;
+        const radius = Math.hypot(dx / (width / 2), dy / (height / 2)) / Math.SQRT2;
+        const direction = Math.atan2(dy, dx);
+        const texture = ((col * 67 + row * 101 + col * row * 13) % 97) / 97;
+        const offset = (row * sample.width + col) * 4;
+        const [r, g, b] = data.subarray(offset, offset + 3);
+        const violet = (r > 212 && g > 200 && b > 184 && texture > .48) ? .45 + texture * .4 : .075;
+        pixels.push({
+          x, y, direction, radius, texture,
+          delay: radius * .54 + texture * .026,
+          color: 'rgb(' + Math.round(r + (156 - r) * violet) + ',' +
+            Math.round(g + (121 - g) * violet) + ',' + Math.round(b + (189 - b) * violet) + ')',
+        });
+      }
+    }
+    return pixels;
+  }
+
+  function collapseSetup() {
+    if (pending || screen.open) return;
+    const ctx = collapseCanvas.getContext('2d');
+    if (!ctx || reduceMotion.matches) { openScreen(); return; }
+    const width = innerWidth;
+    const height = innerHeight;
+    const tile = Math.max(9, Math.round(Math.min(width, height) / 58));
+    const pixels = sampleSetup(width, height, tile);
+    const duration = 820;
+    collapseCanvas.width = width;
+    collapseCanvas.height = height;
+    collapseCanvas.hidden = false;
+    pending = true;
+    setup.inert = true;
+    setup.classList.add('high-collapsing');
+
+    const ground = ctx.createRadialGradient(width * .5, height * .36, 0, width * .5, height * .36, Math.max(width, height) * .68);
+    ground.addColorStop(0, '#f0e5f8');
+    ground.addColorStop(.53, '#e4d4f0');
+    ground.addColorStop(1, '#c9acdc');
+    const started = performance.now();
+    function draw(now) {
+      const progress = Math.min(1, (now - started) / duration);
+      if (progress === 1 || reduceMotion.matches) { openScreen(); return; }
+      ctx.clearRect(0, 0, width, height);
+      // The intact screen stays visible until each square is reached by the wave.
+      ctx.beginPath();
+      for (const pixel of pixels) {
+        if (progress >= pixel.delay) ctx.rect(pixel.x, pixel.y, tile, tile);
+      }
+      ctx.fillStyle = ground;
+      ctx.fill();
+
+      for (const pixel of pixels) {
+        const age = (progress - pixel.delay) / .38;
+        if (age < 0 || age > 1) continue;
+        const launch = 1 - Math.pow(1 - age, 2);
+        const distance = launch * tile * (4.8 + pixel.texture * 7.4 + pixel.radius * 2.7);
+        const size = Math.max(2, Math.round(tile * (1 - age * .74)));
+        const x = pixel.x + Math.cos(pixel.direction) * distance + (tile - size) / 2;
+        const y = pixel.y + Math.sin(pixel.direction) * distance + (tile - size) / 2;
+        ctx.globalAlpha = Math.pow(1 - age, .9);
+        ctx.fillStyle = pixel.color;
+        ctx.fillRect(Math.round(x), Math.round(y), size, size);
+      }
+      ctx.globalAlpha = 1;
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+  scenes.forEach(({canvas, picker, model}, index) => {
+    bindScene(canvas, model);
+    picker.addEventListener('click', () => turn(index === neighbor(-1) ? -1 : 1));
+  });
+  presets.forEach((button, index) => button.addEventListener('click', () => {
+    selections[focused].preset = index;
+    renderSettings();
+  }));
+  settings.forEach(button => button.addEventListener('click', () => {
+    selections[focused][button.dataset.highField] = button.dataset.highValue;
+    renderSettings();
+  }));
+  level.addEventListener('input', () => { selections[focused].level = level.value; renderSettings(); });
+  entry.addEventListener('click', collapseSetup);
+  byId('highBack').addEventListener('click', () => screen.close());
+  langMenu.addEventListener('toggle', () => { if (langMenu.open) moreMenu.open = false; });
+  moreMenu.addEventListener('toggle', () => {
+    if (!moreMenu.open) return;
+    langMenu.open = false;
+    renderMoreMenu();
+  });
+  screen.addEventListener('pointerdown', event => {
+    for (const menu of [langMenu, moreMenu]) {
+      if (!menu.contains(event.target)) menu.open = false;
+    }
+  });
+  screen.addEventListener('keydown', event => {
+    if (frontPanel) {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        event.stopPropagation();
+        byId(frontPanel.close)?.click();
+      } else if (!aux.contains(event.target)) {
+        event.stopPropagation();
+      }
+      return;
+    }
+    event.stopPropagation();
+    const menu = [langMenu, moreMenu].find(item => item.open);
+    if (event.key === 'Escape' && menu) {
+      event.preventDefault();
+      menu.open = false;
+      menu.querySelector('summary').focus({preventScroll: true});
+      return;
+    }
+    if (menu || event.target === level || !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    event.preventDefault();
+    turn(event.key === 'ArrowLeft' ? -1 : 1);
+  });
+  wheel.addEventListener('wheel', event => {
+    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+    if (!delta || event.ctrlKey) return;
+    event.preventDefault();
+    const now = performance.now();
+    if (now - wheelUsed < 560) return;
+    wheelUsed = now;
+    turn(delta < 0 ? -1 : 1);
+  }, {passive: false});
+  screen.addEventListener('close', () => {
+    cancelAnimationFrame(frame);
+    rotating = false;
+    langMenu.open = false;
+    moreMenu.open = false;
+    unmountPanels();
+    byId('highAnnouncement').textContent = '';
+    if (Game.setupOpen && byId('introScreen').hidden) entry.focus({preventScroll: true});
+  });
+  touchPointer.addEventListener('change', () => {
+    if (screen.open) byId('highSceneHelp').textContent = sceneHelp[LANG][touchPointer.matches ? 1 : 0];
+  });
+  window.addEventListener('resize', () => {
+    if (!screen.open) return;
+    if (!rotating) placeCards(angle);
+    scenes.forEach(({canvas, model}) => drawArt(canvas, model));
+  });
+})();
+
 </script>
 </body>
 </html>

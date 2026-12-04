@@ -24,6 +24,8 @@ just a redirect. The full offline check is `node _verify/check-2d.mjs`.
 
 ![Setup screen](_verify/shots/start-v4.png)
 
+**v5.0.0 status:** 2D · Classic, 3D · Cube, and 4D · Time support matches. Choose **Higher dimensions** to explore 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes. You can rotate and pan their 3D boards, read the guides, and try the settings. Matches in those three modes are in development.
+
 ---
 
 ## 🎯 What this is
@@ -66,9 +68,9 @@ Pick **2D** on the setup screen, choose the board size, then **Start game**; cla
 - **View**: two boards side by side in landscape, stacked in portrait; scroll or pinch to zoom, drag to pan, double-tap to reset.
 - **Records**: after the game, open **History**, expand the move list and press **Replay**; export a long image or victory poster.
 
-### 3D · Classic
+### 3D · Cube
 
-Pick **3D · Classic** on the setup screen and set each axis; each accepts `8 – 30`, equal or different.
+Pick **3D · Cube** on the setup screen and set each axis; each accepts `8 – 30`, equal or different.
 
 ![3D: I×J×K board](_verify/shots/3d-game.png)
 ![3D: space wrapping](_verify/shots/3d-tutorial-wrap.png)
@@ -81,9 +83,9 @@ Pick **3D · Classic** on the setup screen and set each axis; each accepts `8 �
 - **Touch**: pinch to zoom, two-finger drag to pan, double-tap to reset.
 - **End of game**: the banner can be dragged (it cannot leave the left-hand view) and closed with **Close Esc** or Esc; after closing you must press **Undo** to continue the same game.
 
-### 4D · Myriad
+### 4D · Time
 
-Pick **4D · Myriad**; the board must be a cube, and Rubik rotation, space wrapping and day/night are all on.
+Pick **4D · Time**; the board must be a cube, and Rubik rotation, space wrapping and day/night are all on.
 
 ![4D: rotation preview](_verify/shots/4d-tutorial-rotation.png)
 ![4D: space wrapping](_verify/shots/4d-tutorial-wrap.png)
@@ -332,6 +334,12 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 ## 📝 Changelog
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
+
+### 2026.12.04
+
+- ✨ **v5.0.0** Added Higher Dimensions, with a full-screen pixel transition into interactive 3D previews, guides, and settings for 5D, 6D, and 7D.
+- 🎮 Renamed the existing modes to 2D · Classic, 3D · Cube, and 4D · Time. Modes 2D–4D support matches. Modes 5D–7D are currently previews.
+- 🔧 Fixed tutorial instructions obscuring the board. Hints now start collapsed, and the rotation and day/night lessons have clearer steps.
 
 ### 2026.12.02
 
