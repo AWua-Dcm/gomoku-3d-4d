@@ -337,6 +337,10 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
+### 2026.12.06
+
+- 🔧 **v5.1.2** Unified the paper background, halved the width of the help area, and kept the board clear of help at its default size while allowing overlap when zoomed in. Aligned the Deep Thought lightning toggle and delayed Play Now until the AI has been thinking for 10 seconds.
+
 ### 2026.12.05
 
 - 🔧 **v5.1.1** Fixed the touch states for the lightning toggle and move confirmation, kept the difficulty slider in place, and refined icon size and spacing.

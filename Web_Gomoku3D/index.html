@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.1.1">
+<meta name="application-version" content="5.1.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -2019,17 +2019,17 @@ html.app-loading body { visibility: hidden; }
 #view { display:flex; flex-direction:column; min-height:0; min-width:0; }
 #stage:not(.preview) #view { overflow:auto; overscroll-behavior:contain; }
 #boardViewport { position:relative; flex:1 0 124px; min-width:0; overflow:hidden; container-type:size; }
-#spatialView { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:100%; }
-#stage:not(.preview, .twod) #spatialView {
-  --hint-width:clamp(94px, 29cqw, 224px);
-  /* Keep the canvas centered whenever the margins can fit around a square drawing area. */
-  --far-margin:clamp(0px, calc(100cqw - 100cqh - var(--hint-width)), var(--hint-width));
-  grid-template-columns:var(--hint-width) minmax(0,1fr) var(--far-margin);
-}
-#spatialView #gl { min-width:0; min-height:0; }
+#spatialView { position:relative; height:100%; }
 #spatialView #hintbox {
-  align-self:center; min-width:0; max-height:100%; overflow:auto;
-  padding:5px 8px 5px 12px; scrollbar-width:thin; overscroll-behavior:contain;
+  position:absolute; inset-block:0; inset-inline-start:0; z-index:1;
+  width:clamp(47px, 14.5cqw, 112px); height:max-content; max-height:100%; margin-block:auto;
+  padding:4px 4px 4px 5px; overflow:auto; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#spatialView #hintHead { flex-direction:column; align-items:flex-start; }
+#spatialView #coords { flex:none; }
+#spatialView #hintToggle {
+  order:-1; min-width:0; max-width:100%; padding-inline:3px;
+  white-space:normal; overflow-wrap:anywhere;
 }
 #stage.preview #boardViewport { flex:1 1 0; }
 #stage.twod:not(.preview) #boardViewport { flex-basis:220px; margin-inline:8px; }
@@ -14775,21 +14775,13 @@ class OrbitCamera {
   frameBoard(aspect, resetDistance, dims) {
     const tanV = Math.tan(this.fov / 2);
     const tanH = tanV * Math.max(0.05, aspect);
-    let need = this.boardSpan * 0.5 * 1.45 / Math.min(tanV, tanH);
+    const tangent = Math.min(tanV, tanH);
+    let need = this.boardSpan * 0.5 * 1.45 / tangent;
     if (dims?.length === 3) {
-      const halfCell = cellSize(dims) / 2;
-      const [x, y, z] = dims.map(n => n * halfCell);
-      const view = this.view(null, 1);
-      // In camera space each corner needs enough depth to clear both sides of the frustum.
-      for (const px of [-x, x]) {
-        for (const py of [-y, y]) {
-          for (const pz of [-z, z]) {
-            const [u, v, depth] = M4.transformPoint(view, [px, py, pz]);
-            const requiredDepth = Math.max(Math.abs(u) / tanH, Math.abs(v) / tanV) / 0.96;
-            need = Math.max(need, this.distance + depth + requiredDepth);
-          }
-        }
-      }
+      // A bounding sphere keeps the same clearance from the hint as the player rotates the board.
+      const radius = Math.hypot(...dims) * cellSize(dims) / 2;
+      const angle = Math.atan(tangent * 0.96);
+      need = radius / Math.sin(angle);
     }
     this.minDistance = need * 0.40;
     this.maxDistance = need * 3.0;
@@ -15340,6 +15332,7 @@ const DeepThink = (() => {
 const Game = {
   session: null,
   camera: new OrbitCamera(),
+  spatialCenterShift: 0,
   activeLayer: 0,
   ghostMode: true,
   /** 三维静态格线是否可见。**只影响 draw3D 里的那次 drawLines 调用，不影响 uploadGrid** ——
@@ -15630,7 +15623,7 @@ const Game = {
           if (!width || !height || this.setupOpen) continue;
           if (target === this.el.gl) {
             const scale = this.camera.distance / this.camera.homeDistance;
-            this.camera.frameBoard(width / height, true, this.session?.board?.dims);
+            this.frameSpatialBoard(width, height, true);
             this.camera.distance *= scale;
             this.pan3dBy(0, 0);
           } else if (!this.el.stage.classList.contains("twod")) {
@@ -15897,7 +15890,7 @@ const Game = {
     if (!this.setupOpen && dims?.length === 3 && width && height) {
       const cam = this.camera;
       const atDefaultSize = Math.abs(cam.distance - cam.homeDistance) < 1e-6;
-      cam.frameBoard(width / height, atDefaultSize, dims);
+      this.frameSpatialBoard(width, height, atDefaultSize);
     }
   },
 
@@ -17765,16 +17758,24 @@ const Game = {
 
   // ------------------------------------------------------------------ 拾取
 
+  spatialProjection(width, height, centered = false) {
+    const projection = M4.perspective(this.camera.fov, width / Math.max(1, height), 0.1, 800);
+    // Shift the optical center while keeping the whole canvas available to zoom and pan.
+    if (!centered && !this.setupOpen) projection[8] = -this.spatialCenterShift;
+    return projection;
+  },
+
   /** 屏幕坐标 → 当前层平面上的格子。 */
   pick(sx, sy) {
     // 演示模式（起始界面）下不做拾取：那张棋盘是装饰，落子无处可落。
     if (this.setupOpen) return null;
     const rect = this.el.gl.getBoundingClientRect();
     const w = rect.width, h = rect.height;
+    if (!w || !h) return null;
     // 平移要一起进去 —— 和 draw3D 走的是同一个 camera.view()，
     // 不然"看到的位置"和"点到的位置"会差一个平移量
     const view = this.camera.view(this.pan3d, h);
-    const proj = M4.perspective(this.camera.fov, w / Math.max(1, h), 0.1, 800);
+    const proj = this.spatialProjection(w, h);
     const vp = M4.multiply(proj, view);
     const inv = M4.invert(vp);
     if (!inv) return null;
@@ -17835,7 +17836,7 @@ const Game = {
     // （手指走的就是 CSS 像素），用设备像素去换算的话，dpr=2 的手机上拖一格会跑两格。
     // 取图时视口高就是 forceH（pan 为 0，只影响相机取景比例）。
     const view = this.camera.view(this.pan3d, forceH ? h : canvas.clientHeight);
-    const proj = M4.perspective(this.camera.fov, w / h, 0.1, 800);
+    const proj = this.spatialProjection(w, h, Boolean(forceW || forceH || captureOpaque));
     const vp = M4.multiply(proj, view);
 
     // 1) 不透明棋子
@@ -21317,12 +21318,20 @@ const Game = {
       "setup.summary", { x: nx, y: ny, z: nz, cells: cellsText, who: sideName(this.setupFirst, LANG), rest: warn });
   },
 
+  frameSpatialBoard(width, height, resetDistance) {
+    if (!width || !height) return;
+    const dims = this.setupOpen ? undefined : this.session?.board?.dims;
+    const hintWidth = dims?.length === 3 ? this.el.hintbox.offsetWidth || 0 : 0;
+    const nearMargin = hintWidth ? hintWidth + 8 : 0;
+    const farMargin = Math.min(nearMargin, Math.max(0, width - height - nearMargin));
+    const available = Math.max(1, width - nearMargin - farMargin);
+    this.spatialCenterShift = (nearMargin - farMargin) / width;
+    this.camera.frameBoard(available / height, resetDistance, dims);
+  },
+
   resize() {
     const {width, height} = this.el.gl.getBoundingClientRect();
-    if (width && height) {
-      const dims = this.setupOpen ? undefined : this.session?.board?.dims;
-      this.camera.frameBoard(width / height, true, dims);
-    }
+    this.frameSpatialBoard(width, height, true);
     // 视口变了，起始界面那一列的可用宽度也变了 —— 行标重新量一次；
     // 顺带把 --compact 也重读（它决定按键要不要收一档，同样影响这一行的宽度）
     if (this.setupOpen) { this.syncLabelWidth(); this.syncInscription(); this.syncTitleFit(); }
