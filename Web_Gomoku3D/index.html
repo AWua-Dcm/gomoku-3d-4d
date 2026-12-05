@@ -246,10 +246,8 @@ html.app-loading body { visibility: hidden; }
   #sliceGroup.on { display: flex; }
   #sliceLabel { color: var(--dim); font-size: 13px; min-width: 128px; text-align: center; }
 
-  /* 对局棋钟。top 的 96px 只是 JS 跑起来之前的兜底（模式条高度随语言/换行变，
-     layoutClockHud 会实测覆盖）。字号用 clamp：窄屏上不挤、宽屏上不糊。 */
+  /* 对局棋钟 */
   #clockHud {
-    position: absolute; left: 14px; top: 96px; z-index: 5;
     pointer-events: none;
     background: var(--overlay); border: 1px solid var(--border); border-radius: 6px;
     padding: 5px 9px;
@@ -272,95 +270,26 @@ html.app-loading body { visibility: hidden; }
   #clockHud .clockVal { min-width: 6.4em; text-align: right; }
   #clockHud #clockLimit.warn { color: var(--danger); font-weight: 700; }
 
-  #hintbox {
-    position: absolute; left: 14px; bottom: 14px;
-    background: var(--overlay); border: 1px solid var(--border); border-radius: 6px;
-    padding: 10px 13px; line-height: 1.75; max-width: 560px;
+  #hintHead { display:flex; align-items:center; flex-wrap:wrap; gap:4px 8px; margin-bottom:2px; }
+  #coords { flex:1 1 10em; min-width:0; color:var(--accent); font-size:11px; overflow-wrap:anywhere; }
+  #hint { color:var(--dim); font-size:11px; line-height:1.35; overflow-wrap:anywhere; }
+  #hintToggle { flex:0 0 auto; min-height:24px; padding:2px 7px; font-size:11px; }
+  #hintbox.folded #hintHead { margin-bottom:0; }
+  #hintbox.folded :is(#coords, #hint) { display:none; }
+  @media (pointer:coarse) {
+    #hintToggle { min-height:32px; }
   }
-  /* 【教学翻页键和提示框不许压在一起】两块都在 #view 里贴着下沿：#hintbox 靠左、
-     #tutNav 靠右，宽窗口下本来就差几十像素擦肩而过，窄一点的桌面窗口
-     （1280 宽时 #view 只有 538）两颗键会直接压住提示框最后那两行字 ——
-     这正是用户口径里"按钮、提示窗、弹窗不要相互冲突"要挡的那种。
-     让位量是按**六种语言实测的最宽那一组**定的（键宽随译文变："上一关" 67px、
-     "Précédent" 91px、韩语两颗 180px）：
-       一颗键 —— 最宽 91（法语 Précédent）+ 右边距 16 + 左边 14 + 14 呼吸 = 135 → 取 145
-       两颗键 —— 最宽 180（韩语）+ 16 + 14 + 10 = 220 → 取 230
-     再宽的语言（或按钮 padding 变了）要么重新量一遍，要么改成 JS 实测 ——
-     这里没用实测是因为教学期间量它会按每次落子都逼一次重排，不值那几十像素。
-     教学之外这两个类不挂，#hintbox 一个像素都不动。
 
-     【两道夹，缺一个都会翻车】
-       · 外面的 min(560px, …)：基础规则那份 560px 的封顶不能被这里顶掉 ——
-         宽屏（视口 2200 时 #view 有 924）上算出来是 694，不夹的话教学里的提示框
-         反而比平时更宽。
-       · 外面的 max(64px, …)：窗口窄到 640（#view 只有 269）时，"减 230" 会算出 39px，
-         连折叠态那颗胶囊（自然宽 58px）都装不下、直接被切。64 是它的下限。
-       · max-height：宽度一夹，同一段文字会折成很高的窄柱 —— 实测 900 宽的窗口下
-         （#view 378、让位后 148 宽）中文那几句能长到 504px 高、顶到 182px，
-         而**教学条就在那上面**（top:96、最长的一关约 300px 高、还不透明），
-         两块直接压在一起。所以高度也夹住、超出部分在框内滚：
-         430 = 96（教学条顶）+ 约 300（最长那一关）+ 14（底）+ 20（呼吸）。
-         宽窗口上这两条都不生效（文字本来就装得下）。 */
-  #view.tutKeys #hintbox { max-width: max(64px, min(560px, calc(100% - 145px))); }
-  #view.tutTwo  #hintbox { max-width: max(64px, min(560px, calc(100% - 230px))); }
-  #view.tutKeys #hintbox, #view.tutTwo #hintbox {
-    max-height: calc(100% - 430px);
-    overflow-y: auto;
-  }
-  /* 坐标行和折叠按钮并排，**不把按钮绝对定位到右上角**：那样它会压在第一行文字上，
-     要让它就得给 #coords 写一个按"收起/隐藏"两种语言分别量出来的 padding-right ——
-     又是一个随语言漂移的写死值。并排不需要任何留白数学，英文界面下按钮宽几像素
-     也只是把坐标行挤窄一点。整块原来是 141px 高（360×640 上占三维视图 61%），
-     所以下面那个折叠态不是锦上添花。 */
-  #hintHead { display: flex; align-items: center; gap: 10px; margin-bottom: 5px; }
-  #coords { color: var(--accent); font-size: 15px; flex: 1 1 auto; }
-  #hint { color: var(--dim); font-size: 12.5px; }
-  #hintToggle { flex: 0 0 auto; }
-  /* 折叠态：整块只剩那个按钮，缩成左下角一颗胶囊，点它展开。
-     **不写宽度**——#hintbox 是绝对定位，宽度是 shrink-to-fit，内容一走开它自己
-     就缩到按钮那么宽。写死一个数反而会在换语言（"收起"↔"Hide"）时不匹配。 */
-  #hintbox.folded { padding: 5px 7px; }
-  #hintbox.folded #hintHead { margin-bottom: 0; }
-  #hintbox.folded #coords, #hintbox.folded #hint { display: none; }
-
-  /* 终局横幅。**可以拖动**（见 Game.bindBannerDrag），所以它是这一版里
-     唯一一个"位置会被 JS 改"的浮层。
-
-     居中是靠 transform 的 translate(-50%,-50%) 做的。拖动**不能**直接改写
-     style.transform —— transform 是简写属性，赋一次值就把里面的 -50%,-50% 一起抹掉，
-     弹窗会瞬间跳到右下角。所以拖动写成两个 translate 叠加：
-       translate(-50%,-50%) translate(Xpx, Ypx)
-     复位时把 style.transform 置空、落回这条 CSS 规则。
-     （另一条路是把位移放进独立的 CSS `translate:` 属性，它和 transform 互不干扰，
-     但那是 2022 才 Baseline 的属性，两个 translate 叠加零新基线要求、也一样清晰。）
-
-     touch-action: none 的理由同 #gl —— 它现在也是一个拖拽面。
-     cursor: move 是"这块能拖"的提示；里面的按钮靠 button{cursor:pointer} 覆盖回去
-     （cursor 是继承属性，但直接命中的规则永远赢过继承）。 */
   #banner {
-    position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); z-index: 6;
-    background: rgba(252,249,241,.97); border: 1px solid var(--border); border-radius: 8px;
-    padding: 26px 34px; text-align: center; display: none;
-    cursor: move; touch-action: none;
-    /* 宽度夹在 #view 之内。**这不是审美，是"关闭按钮会不会被裁掉"**：
-       #view 只有视口的 42%，而横幅原来的 min-width 是死数 300px，
-       所以窗口窄于约 714px 时横幅比 #view 还宽，被 overflow:hidden 裁掉右边一截 ——
-       而关闭按钮正是钉在右上角的那一个。表现就是：悔棋/再来一局（居中）点得到，
-       关闭（靠右）点不到，于是又变回"关不掉"。加这两个按钮之前，
-       溢出裁掉的只是文字，是观感问题；加了按钮之后就变成功能问题。
-       min() 是这个文件里已有的写法（见 #rulesCard 的 width: min(940px,100%)）。
-       正常宽度下 min(300px,100%) 就是 300px，一个像素都不动。 */
-    min-width: min(300px, 100%);
-    max-width: 100%;
+    position:relative; display:none; width:min(100%,350px);
+    margin-inline:auto; padding:8px 12px 12px;
+    background:rgba(252,249,241,.97); border:1px solid var(--border); border-radius:8px;
+    text-align:center; overflow-wrap:anywhere; cursor:move; touch-action:none;
   }
-  #banner.on { display: block; }
-  #bannerTitle { font-size: 27px; font-weight: 600; margin-bottom: 6px; white-space: pre-line; }
-  #bannerSub { color: var(--dim); font-size: 13px; margin-bottom: 18px; }
-  /* 关闭按钮钉在右上角，不进"悔棋 / 再来一局"那一排 —— 那一排是两个等宽的主操作，
-     塞第三个进去会改变它们的宽度和位置，而"关闭"是次要动作，混在一起还会让人误以为
-     它是第三个选项。绝对定位对既有布局零影响（browser-check 里有一条
-     "#banner 与 #bannerClose 不重叠"的几何断言盯着它）。 */
-  #bannerClose { position: absolute; right: 10px; top: 10px; }
+  #banner.on { display:block; }
+  #bannerTitle { font-size:clamp(16px,3vw,24px); font-weight:600; margin-bottom:6px; white-space:pre-line; }
+  #bannerSub { color:var(--dim); font-size:13px; margin-bottom:8px; }
+  #bannerClose { display:block; margin:0 0 4px auto; }
   /* 横幅里的次操作：胜利海报 / 长图。单独一行、比主操作小一档，
      不挤动「悔棋 / 再来一局」的等宽布局。 */
   #bannerExports { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
@@ -916,11 +845,6 @@ html.app-loading body { visibility: hidden; }
     display: flex; align-items: center; gap: 8px; flex: 0 0 auto;
     --lv: #4f7fa0; --pct: 25%;
   }
-  /* 档位名【脱离文档流】挂在拉条右边。留着它在流里的话，.row 居中的是
-     "拉条 + 名字"这一整块，拉条本身就会偏左半个名字的宽度 —— 看着像没居中。 */
-  #aiLevelName {
-    position: absolute; left: 100%; margin-left: 8px;
-  }
   #aiLevel[data-lv="0"] { --lv: #8a7f6b; }
   #aiLevel[data-lv="1"] { --lv: #4f7fa0; }
   #aiLevel[data-lv="2"] { --lv: #2f5d7c; }
@@ -959,22 +883,7 @@ html.app-loading body { visibility: hidden; }
   #aiRange:disabled { opacity: .45; cursor: default; }
   #aiLevel.dim #aiLevelName { opacity: .45; }
 
-  /* 提示独立定位，滑条在切换档位时不移动。 */
-  #aiHint {
-    position: absolute; top: 100%; left: 50%;
-    transform: translateX(-50%);
-    margin-top: 1px;
-    font-size: 11px; line-height: 1.2;
-    color: var(--dim); white-space: nowrap;
-    pointer-events: none;             /* 别挡住下面那一行的点击 */
-    display: none;
-  }
-  #aiLevel[data-lv="4"]:not(.dim) #aiHint { display: block; }
-  /* 语言越长这条越宽（俄语是全场最长的一句）。窄窗口下允许换行，
-     否则会把页面撑出横向滚动条 —— browser-check 有 docOver === 0 的断言。 */
-  @media (max-width: 520px) {
-    #aiHint { font-size: 10px; white-space: normal; width: 120px; text-align: center; }
-  }
+
 
   /* 固定高度。【这是按钮跳动的第二个根因，比行数变化更隐蔽】：
      这段文案的长度在两种模式下差一倍以上 —— 三维 15³ 是 2 行，四维 8³ 因为有实测数据
@@ -1019,22 +928,19 @@ html.app-loading body { visibility: hidden; }
      行距在紧凑档（手机 / ≤700px）是 12 不是 10，所以那个档在下面把变量改掉 ——
      不改的话"填空位"会差 2px，规则行和开始游戏被顶动（实测）。 */
   :root { --cool3d-take: 48px; }
-  #ruleNote { color: var(--dim); font-size: 12.5px; text-align: center; max-width: 660px;
-              line-height: 1.3; border-top: 1px solid var(--border); padding-top: 12px; }
-  /* 计时按钮骑在规则那条横线上：不占布局高度，起始界面的一像素高度预算不动。
-     按钮中心压线，下半伸进 12px 的 padding-top（正文从 padding 之后才开始，压不到字）。 */
-  #ruleWrap { position: relative; display: flex; justify-content: center; width: 100%; }
+  #ruleNote { color:var(--dim); font-size:12.5px; text-align:center; max-width:660px; line-height:1.3; }
+  #ruleWrap { display:flex; flex-direction:column; align-items:center; gap:8px; width:100%;
+              border-top:1px solid var(--border); padding-top:8px; }
+  #twoDRuleNote { order:1; }
   :is(#timingBtn, #highTimingBtn) {
-    position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
-    z-index: 3; padding: 3px 10px; font-size: 12px; font-weight: 600;
-    min-width: 0; white-space: nowrap; border-radius: 999px;
+    padding:3px 10px; font-size:12px; font-weight:600;
+    min-width:0; max-width:100%; overflow-wrap:anywhere; border-radius:999px;
     background: var(--panel); border: 1px solid var(--border);
     box-shadow: 0 1px 4px rgba(90,72,44,.14);
   }
   :is(#timingBtn, #highTimingBtn):hover { background: var(--panel-hi); }
 
-  :is(#ruleActions, .high-rule-actions) { position:absolute; top:0; left:50%; transform:translate(-50%,-50%); display:flex; gap:7px; z-index:3; }
-  #ruleActions #timingBtn, .high-rule-actions #highTimingBtn { position:static; transform:none; }
+  :is(#ruleActions, .high-rule-actions) { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; max-width:100%; }
   :is(#confirmMoveBtn, #highConfirmMove) { padding:3px 10px; font-size:12px; font-weight:600; border-radius:999px; white-space:nowrap; }
   :is(#confirmMoveBtn, #highConfirmMove)[aria-pressed="true"] { background:rgba(47,111,103,.86); color:#fff; border-color:#386c62; box-shadow:0 0 0 2px rgba(47,111,103,.14); }
   .restore-size { position:absolute; right:12px; top:12px; bottom:auto; z-index:8; padding:7px 13px; min-height:32px; border-radius:999px; font:600 12px system-ui,sans-serif; color:var(--ink); background:rgba(247,242,230,.52); border:1px solid rgba(255,255,255,.65); box-shadow:0 2px 12px rgba(45,58,51,.13); backdrop-filter:blur(14px) saturate(140%); -webkit-backdrop-filter:blur(14px) saturate(140%); opacity:0; pointer-events:none; transition:opacity .18s; }
@@ -1043,14 +949,9 @@ html.app-loading body { visibility: hidden; }
   .restore-size:focus-visible, :is(#confirmMoveBtn, #highConfirmMove):focus-visible { outline:2px solid #386c62; outline-offset:3px; }
   #stage.preview .restore-size { display:none; }
   #navRow .restore-size { position:static; flex:0 0 auto; min-height:28px; padding:5px 9px; font-size:12px; }
-  #stage.twod:not(.preview) #restoreSizeGl { top:auto; bottom:64px; right:12px; z-index:9; }
-  #boardWrap .restore-size { right:8px; bottom:8px; }
 
-  /* 小浮窗。绝对定位、向上展开；不推任何行。 */
   :is(#timingPanel, #highTimingPanel) {
-    position: absolute; bottom: calc(100% + 18px); left: 50%;
-    transform: translateX(-50%); z-index: 61;
-    width: min(360px, calc(100vw - 40px)); max-height: min(70vh, 420px);
+    width:min(360px,100%); max-height:min(60dvh,420px); margin-inline:auto;
     overflow-y: auto;
     background: var(--panel); border: 1px solid var(--border); border-radius: 6px;
     box-shadow: 0 10px 28px rgba(60,44,22,.24);
@@ -1067,7 +968,7 @@ html.app-loading body { visibility: hidden; }
   .timingField.off { display: none; }
   :is(#timingRangeInput, #highTimingSeconds) { width: 78px; padding: 5px 6px; font-size: 14px; }
   /* 开始游戏 + 游戏教学并排。两个键之间 12px，整组仍然居中。 */
-  #startRow { display: flex; align-items: center; justify-content: center; gap: 12px; }
+  #startRow { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:12px; }
   #startBtn { font-size: 18px; font-weight: 600; padding: 13px 48px; letter-spacing: 3px; }
 
   /* ---------- 右上角：语言切换 +「具体规则」，以及规则浮层 ---------- */
@@ -1075,14 +976,7 @@ html.app-loading body { visibility: hidden; }
      都要点得到。放进任何一侧的容器里，另一侧就会看不到它。
 
      top: 14px 是【横屏和桌面】的位置：那里它俩落在右侧面板的右上角，
-     和起始界面盖板的右上角也是同一处，两种状态下一个像素都不动。
-     【竖屏要分两种状态】见后面 @media (orientation: portrait) 那一段：
-     起始界面开着时钉在视口右上角，对局时退回面板右上角（顶端那条被模式条占满了）。
-
-     【为什么包一层容器】原来只有 #rulesBtn 自己 fixed，状态行的留白在 CSS 里
-     写死 104px（按中文「具体规则」四个字量的）。现在多了一个语言按钮，而且两种语言
-     下两个按钮的总宽不一样 —— 再写死就是"每加一个按钮、每换一种语言都重量一次"。
-     改成实测：留白本来就该跟着按钮走，见 layoutTopRight()。 */
+     和起始界面盖板的右上角也是同一处，两种状态下一个像素都不动。 */
   #topRight {
     position: fixed; top: 14px; right: 14px; z-index: 60;
     display: flex; align-items: center; gap: 8px;
@@ -1174,7 +1068,6 @@ html.app-loading body { visibility: hidden; }
   /* 对局时把状态行的右边留出来 —— 不然按钮会压在"黑棋落子（第 N 手）"上面。
      状态文字是左对齐的，右边本来就是空的，留白不影响观感。
      这个 104px 只是【JS 跑起来之前】的兜底值；真实值由 layoutTopRight() 实测写入。 */
-  #statusRow { padding-right: 104px; }
 
   #rulesPanel {
     position: fixed; inset: 0; z-index: 70;
@@ -1540,30 +1433,7 @@ html.app-loading body { visibility: hidden; }
     #boardWrap { min-height: min(86vw, 420px); flex-shrink: 0; }
     #stripWrap { height: 84px; }
 
-    /* 右上角那两个按钮（语言 / 具体规则）在竖屏下有两处落点，按【起始界面是否开着】分。
-       判据就是 #stage 上的 preview 类 —— 它本来就是"起始界面开着"的唯一事实源
-       （.preview 还管着模式条/提示框/横幅的显示与面板的 visibility）。
-
-       起始界面开着：模式条、提示框、终局横幅这时全被藏掉了，顶端那一条是空的，
-       两键就钉在视口右上角 —— 这正是"不要再压住标题"要的效果（改之前它俩在
-       y=42dvh+14 那一行，实测 393×852 下正好落在 y=371.8~399.8，压着
-       y=383.8 起的标题块）。env(safe-area-inset-top) 用来躲开全面屏手机的状态栏和电量；
-       微信内置浏览器里页面本来就始于状态栏下方，这一项量到 0，位置不变。
-
-       对局中：顶端那条被模式条占满了 —— 实测 393×852 下模式条 379×56、右边缘正好顶到
-       屏幕边，两键放上去会盖住最后一个「只看白」，那不是难看，是把下棋要用的按钮盖住。
-       所以退回面板右上角，恢复和横屏一样的位置关系（#statusRow 早就用
-       layoutTopRight() 实测出的 padding-right 给它俩留好了位置）。
-
-       用后代选择器（#topRight 在 #stage 里面，见那条 HTML 注释），不用 :has()：
-       :has() 在 Chrome 105 / Safari 15.4 就有了，但 Firefox 要到 121 ——
-       本工程的目标里有 Firefox，而 :has() 不被支持时整条规则会被丢掉。
-
-       用 dvh 而不是 %：#stage 的高度是 100dvh（见文件上面的注释），而固定定位的
-       百分比参照的是视口，两者在 iOS Safari 上正好差一个地址栏的高度。差了这一下，
-       按钮就会往下窜出状态行、压到底下的文字上。上面那行 % 是给不认 dvh 的浏览器兜底。 */
     #stage.preview #topRight { top: calc(env(safe-area-inset-top, 0px) + 14px); }
-    #stage:not(.preview) #topRight { top: calc(42% + 14px); top: calc(42dvh + 14px); }
   }
 
   /* ---------- 小屏 / 触屏：按键整体收一档 ----------
@@ -2068,7 +1938,7 @@ html.app-loading body { visibility: hidden; }
 #mode2d { padding-left:8px; padding-right:8px; }
 @media(max-width:600px){ #setup #mode2d, #setup #mode3d, #setup #mode4d { font-size:12px; padding:7px 6px; } }
 #dimsRow2d.hide { visibility:hidden; pointer-events:none; }
-#twoDOptions { display:none; position:relative; width:262px; max-width:100%; height:114px; flex:0 0 114px; margin:0 auto var(--setup-gap); }
+#twoDOptions { display:none; width:min(100%,262px); margin-inline:auto; }
 .twoDOptionRow { position:relative; height:38px; }
 .twoDOptionRow > .extraBtn { width:100%; height:38px; border-radius:0; }
 .twoDOptionRow:first-child > .extraBtn { border-radius:6px 6px 0 0; }
@@ -2078,17 +1948,17 @@ html.app-loading body { visibility: hidden; }
 #optSpinBtn, #optWrapBtn { position:relative; }
 .threeDParams { font-weight:400; text-align:left; pointer-events:none; }
 .twoDParams[hidden] { visibility:hidden; display:block; }
-#twoDComboNote { position:absolute; top:calc(100% + 2px); left:0; right:0; font-size:11.5px; font-weight:700; line-height:1.25; color:var(--text); }
+#twoDComboNote { display:block; margin-top:6px; font-size:11.5px; line-height:1.35; overflow-wrap:anywhere; }
 #twoDComboNote[hidden] { display:none; }
-#twoDSettingsAccess { position:absolute; top:calc(100% + var(--setup-gap) + var(--setup-gap)); left:0; right:0; height:calc(var(--summary-h) - 38px); display:flex; align-items:center; justify-content:center; gap:12px; }
-#twoDCurrentSummary { position:absolute; right:calc(50% + 72px); color:var(--dim); font-size:13.5px; white-space:nowrap; }
+#twoDSettingsAccess { display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:8px; margin-top:8px; }
+#twoDCurrentSummary { color:var(--dim); font-size:13.5px; overflow-wrap:anywhere; }
 #twoDSettingsBtn { font-weight:600; min-width:6em; white-space:nowrap; }
 #twoDSettingsBtn.off { display:none; }
 #setup.twoDSetup #extraRow, #setup.twoDSetup #coolRow, #setup.twoDSetup #phaseRow { display:none !important; }
 #setup.twoDSetup #twoDOptions { display:block; }
-#setup.twoDSetup #sizeSummary { height:calc(var(--summary-h) - 38px); visibility:hidden; }
-#twoDRuleNote { display:none; position:absolute; inset:0; color:var(--dim); font-size:12.5px; line-height:1.3; text-align:center; padding-top:12px; border-top:1px solid var(--border); pointer-events:none; }
-#setup.twoDSetup #ruleNote { visibility:hidden; }
+#setup.twoDSetup #sizeSummary { display:none; }
+#twoDRuleNote { display:none; color:var(--dim); font-size:12.5px; line-height:1.3; text-align:center; }
+#setup.twoDSetup #ruleNote { display:none; }
 #setup.twoDSetup #twoDRuleNote { display:block; }
 #twoDSettings, #twoDReplay { position:fixed; inset:0; background:#2f2a2370; z-index:160; display:flex; align-items:center; justify-content:center; padding:18px; }
 #twoDSettings.off, #twoDReplay.off { display:none; }
@@ -2101,35 +1971,25 @@ html.app-loading body { visibility: hidden; }
 .twoDNote { font-size:13px; color:var(--dim); line-height:1.7; white-space:pre-line; }
 .twoDField[hidden], .twoDNote[hidden] { display:none; }
 #twoDSettingsError { color:var(--danger); min-height:22px; }
-#twoDBoardHost { display:none; position:absolute; inset:64px 12px 124px; z-index:1; }
-#stage.twod:not(.preview) #view { flex:1 1 100%; width:100%; }
+#twoDBoardHost { display:none; height:100%; }
+#stage.twod:not(.preview) { flex-direction:column; }
+#stage.twod:not(.preview) #view { flex:1 1 0; }
 #stage.twod:not(.preview) #twoDBoardHost { display:block; }
-/* 终局横幅和 #twoDBoardHost 同在 #view 里；棋盘层有 z-index:1，横幅默认 auto，
-   二维下会被棋盘层盖住 —— 看得见、拖不动、关闭也点不到。抬到棋盘之上、底栏之下。 */
-#stage.twod:not(.preview) #banner { z-index: 6; }
-#stage.twod:not(.preview) #gl, #stage.twod:not(.preview) #modebar, #stage.twod:not(.preview) #hintbox { display:none; }
-#stage.twod:not(.preview) #panel { position:absolute; left:0; right:0; bottom:0; height:auto; max-height:122px; padding:8px 16px; z-index:8; border-top:1px solid var(--border); border-left:0; overflow:visible; gap:3px; }
-#stage.twod:not(.preview) #panel > :not(#statusRow):not(#info):not(#buttons):not(#emojiSlot) { display:none !important; }
-#stage.twod:not(.preview) #statusRow { min-height:20px; margin:0; justify-content:center; font-size:15px; padding-right:88px; }
-#stage.twod:not(.preview) #info { margin:0; text-align:center; font-size:12px; min-height:18px; }
-#stage.twod:not(.preview) #buttons { width:min(660px,100%); margin:0 auto; flex-wrap:nowrap; }
-#stage.twod:not(.preview) #buttons button { min-width:0; font-size:13px; padding:8px 3px; }
-#stage.twod:not(.preview) #clockHud { top:8px !important; left:12px; }
-#stage.twod.twoDTutorial { --tutorial-top: 62px; --tutorial-height: min(145px, 23dvh); }
-#stage.twod:not(.preview) #tutBar { top:var(--tutorial-top, 62px); left:18px; right:18px; width:max-content; }
-#stage.twod.twoDTutorial #tutHintContent { max-height:var(--tutorial-height); }
-#stage.twod.twoDTutorial #twoDBoardHost { top:calc(var(--tutorial-top) + 38px); }
-#stage.twod.twoDTutorial:has(#tutDetails[open]) #twoDBoardHost {
-  top:calc(var(--tutorial-top) + var(--tutorial-height) + 43px);
+#stage.twod:not(.preview) :is(#spatialView, #modebar) { display:none; }
+#stage.twod:not(.preview) #panel {
+  flex:0 1 auto; max-height:45%; padding:8px 16px; gap:4px;
+  border-top:1px solid var(--border); border-left:0;
 }
-#stage.twod:not(.preview) #tutNav { bottom:132px; }
-#stage.twod:not(.preview) #emojiToasts { bottom:140px; }
+#stage.twod:not(.preview) #panel > :not(#statusRow):not(#info):not(#buttons):not(#emojiSlot) { display:none !important; }
+#stage.twod:not(.preview) #statusRow { min-height:20px; justify-content:center; }
+#stage.twod:not(.preview) #status { flex:0 1 auto; font-size:16px; }
+#stage.twod:not(.preview) #info { margin:0; text-align:center; font-size:12px; min-height:18px; }
+#stage.twod:not(.preview) #buttons { width:min(660px,100%); margin:0 auto; flex-wrap:wrap; }
+#stage.twod:not(.preview) #buttons button { font-size:13px; padding:8px 3px; }
 #twoDReplay .twoDCard { width:min(920px,100%); }
 #twoDReplayCanvas { width:100%; height:min(64vh,580px); display:block; }
 #twoDReplayRange { flex:1; min-width:80px; }
 @media (max-width:600px) {
-  #stage.twod:not(.preview) #topRight { top:8px; }
-  #stage.twod:not(.preview) #clockHud { font-size:10px; }
   #stage.twod:not(.preview) #panel { padding:6px 8px; }
   .twoDCard { padding:14px; }
 }
@@ -2139,21 +1999,90 @@ html.app-loading body { visibility: hidden; }
   .twoDParamCompact { display:inline; }
   .twoDOptionRow.hasParams .extraLabel { transform:translateY(-7px); }
   #extraRow .extraBtn.hasParams .extraLabel { transform:translateY(-7px); }
-  #twoDCurrentSummary { right:calc(50% + 56px); font-size:11px; }
+  #twoDCurrentSummary { font-size:11px; }
 }
 
 /* Embedded 2D board styles. */
-.two-d-ui{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:150px;color:#283b3b;overflow:hidden;background:linear-gradient(145deg,rgba(246,241,229,.6),rgba(232,223,204,.22))}
+.two-d-ui{position:relative;display:flex;flex-direction:column;width:100%;height:100%;min-height:150px;color:#283b3b;overflow:auto;overscroll-behavior:contain;background:linear-gradient(145deg,rgba(246,241,229,.6),rgba(232,223,204,.22))}
 .two-d-hud{flex:0 0 auto;display:flex;justify-content:center;align-items:center;gap:12px;min-height:28px;padding:2px 10px;font-size:12px;line-height:1.45;text-align:center;flex-wrap:wrap}
 .two-d-hud strong{font-weight:600;color:#344b4c}.two-d-hud .two-d-help{border:0;background:transparent;color:#486362;padding:1px 4px;cursor:pointer;text-decoration:underline;font:inherit}
 .two-d-surface{position:relative;flex:1 1 auto;min-height:80px;overflow:hidden}.two-d-surface canvas{display:block;width:100%;height:100%;touch-action:none;outline:none;cursor:crosshair}.two-d-surface canvas:focus-visible{box-shadow:inset 0 0 0 2px #426967}
-.two-d-caption{position:absolute;bottom:4px;right:9px;max-width:80%;font-size:11px;line-height:1.4;pointer-events:none;color:#6c7168;background:rgba(247,242,232,.85);padding:2px 5px;border-radius:3px}
+.two-d-caption{flex:0 0 auto;align-self:center;max-width:100%;padding:2px 8px;text-align:center;font-size:11px;line-height:1.4;color:#555d54;overflow-wrap:anywhere}
 .two-d-toolbar{flex:0 0 auto;min-height:36px;display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 8px 6px;border-top:1px solid rgba(92,83,64,.15);background:rgba(245,239,225,.85);flex-wrap:wrap;font-size:12px}
 .two-d-toolbar button,.two-d-toolbar select{min-height:29px;padding:3px 9px;border:1px solid rgba(62,83,78,.35);border-radius:4px;background:#f6f0e3;color:#344b4c;font:inherit;cursor:pointer;box-sizing:border-box}.two-d-toolbar button:hover:not(:disabled){background:#e6e7d9}.two-d-toolbar button:disabled{opacity:.42;cursor:default}.two-d-toolbar .two-d-primary{background:#365d5c;color:#fff9e9;border-color:#365d5c}.two-d-toolbar select{max-width:100px}.two-d-toolbar .two-d-status{font-size:11px;line-height:1.3;color:#696e63;max-width:300px}
-.two-d-ui [hidden]{display:none!important}.two-d-aura-note{position:absolute;z-index:8;left:50%;top:35px;transform:translateX(-50%);width:min(360px,85%);padding:12px 15px;border:1px solid #809187;border-radius:5px;background:#fbf7ea;box-shadow:0 5px 20px #283b3b20;font-size:13px;line-height:1.6;cursor:pointer}
+.two-d-ui [hidden]{display:none!important}.two-d-aura-note{flex:0 0 auto;align-self:center;width:min(360px,95%);max-height:22dvh;overflow:auto;padding:8px 12px;border:1px solid #809187;border-radius:5px;background:#fbf7ea;font-size:13px;line-height:1.6;cursor:pointer}
 @media(max-width:600px){.two-d-hud{gap:6px;min-height:24px;font-size:11px}.two-d-toolbar{gap:4px;padding:4px;min-height:32px}.two-d-toolbar button,.two-d-toolbar select{padding:3px 6px;min-height:30px}.two-d-caption{font-size:10px}.two-d-toolbar .two-d-status{max-width:170px}}
 
 /* GOMOKU-2D-CSS-END */
+
+/* Match controls use their own rows around the drawing area. */
+#view { display:flex; flex-direction:column; min-height:0; min-width:0; }
+#stage:not(.preview) #view { overflow:auto; overscroll-behavior:contain; }
+#boardViewport { position:relative; flex:1 0 124px; min-width:0; overflow:hidden; container-type:size; }
+#spatialView { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); height:100%; }
+#stage:not(.preview, .twod) #spatialView {
+  --hint-width:clamp(94px, 29cqw, 224px);
+  /* Keep the canvas centered whenever the margins can fit around a square drawing area. */
+  --far-margin:clamp(0px, calc(100cqw - 100cqh - var(--hint-width)), var(--hint-width));
+  grid-template-columns:var(--hint-width) minmax(0,1fr) var(--far-margin);
+}
+#spatialView #gl { min-width:0; min-height:0; }
+#spatialView #hintbox {
+  align-self:center; min-width:0; max-height:100%; overflow:auto;
+  padding:5px 8px 5px 12px; scrollbar-width:thin; overscroll-behavior:contain;
+}
+#stage.preview #boardViewport { flex:1 1 0; }
+#stage.twod:not(.preview) #boardViewport { flex-basis:220px; margin-inline:8px; }
+#viewControls, #viewNotes {
+  flex:0 0 auto; display:flex; flex-wrap:wrap; align-items:flex-start;
+  gap:8px; padding:8px 12px; min-width:0;
+}
+#stage.preview :is(#viewControls, #viewNotes, #resultRow) { display:none; }
+#viewControls > *, #viewNotes > * { min-width:0; max-width:100%; }
+#viewControls :is(#modebar, #clockHud, #restoreSizeGl),
+#viewNotes :is(#tutNav, #toast),
+#viewControls #tutBar {
+  position:static; inset:auto; z-index:auto; transform:none;
+}
+#viewControls #modebar { align-items:stretch; }
+#viewControls #modebar .mbRow, #viewControls #sliceGroup { flex-wrap:wrap; }
+#sliceLabel { min-width:0; overflow-wrap:anywhere; }
+#clockHud .clockRow { flex-wrap:wrap; }
+#viewControls #restoreSizeGl { margin-inline-start:auto; }
+.restore-size:not(.on) { visibility:hidden; }
+#viewNotes { gap:5px 8px; padding-block:5px; }
+#viewControls #tutBar { flex-basis:100%; }
+#tutDetails + #tutDone { position:static; max-width:100%; margin-top:4px; overflow-wrap:anywhere; }
+#viewNotes #tutNav { flex-wrap:wrap; margin-inline-start:auto; }
+#viewNotes #toast {
+  flex:1 1 145px; min-height:18px; align-self:center; text-align:center; font-size:13px;
+  line-height:1.4; text-shadow:none; overflow-wrap:anywhere;
+}
+#viewNotes #toast:not(.on) { display:none; }
+#resultRow { flex:0 0 auto; padding-inline:12px; overflow:hidden; }
+#resultRow :is(#bannerUndo, #bannerRestart) { margin-top:4px; }
+#matchNav:empty { display:none; }
+#stage:not(.preview) :is(#matchNav, #viewControls) #topRight {
+  position:relative; inset:auto; z-index:auto;
+  max-width:100%; flex-wrap:wrap; justify-content:flex-end;
+}
+#stage:not(.preview) :is(#matchNav, #viewControls) #topRight :is(#langList, #compactNavItems) {
+  position:static; max-height:28dvh;
+}
+#stage:not(.preview) #topRight #langList { order:1; }
+#viewControls #topRight { order:-1; flex-basis:100%; }
+#statusRow { flex-wrap:wrap; padding-right:0; }
+#stage:not(.preview) #buttons button { flex:1 1 auto; white-space:normal; overflow-wrap:anywhere; }
+#status { min-width:0; overflow-wrap:anywhere; }
+#navRow { flex-wrap:wrap; }
+#navRow button { flex-shrink:0; }
+#layerLabel { min-width:0; overflow-wrap:anywhere; }
+#stage:not(.preview) #boardWrap { min-height:140px; flex-shrink:0; }
+@media (orientation:portrait) {
+  #stage:not(.preview):not(.twod) #view { flex-basis:max(42%, min(310px,55%)); }
+  #stage:not(.preview) #boardWrap { min-height:min(86vw,420px); }
+}
+
 /* SETUP-PARAMETERS-BEGIN: one shared set of columns, regardless of hint length. */
 #setup.fourDSetup #dimsSlot { width: 100%; max-width: 580px; }
 #setup.fourDSetup #dimsRow4d, #setup.fourDSetup #coolRow, #setup.fourDSetup #phaseRow {
@@ -2724,11 +2653,11 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 }
 
 #setup .deep-control, #highSetup .deep-control {
-  display: inline-flex;
-  align-items: center;
-  gap: 0;
-  position: relative;
-  min-width: 0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 27px fit-content(calc(100% - 27px)) minmax(0,1fr);
+  justify-items:center;
+  align-items:center;
+  min-width:0;
   --deep-purple: #522c6c;
 }
 #setup .deep-control button, #highSetup .deep-control button {
@@ -2736,38 +2665,57 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   border-radius: 5px; color: var(--deep-purple); background: transparent; box-shadow: none;
 }
 #setup .deep-control .deep-switch, #highSetup .deep-control .deep-switch {
-  display: inline-grid; place-items: center; width: 27px; flex: 0 0 27px;
+  grid-column:2; display:inline-grid; place-items:center; width:27px;
   -webkit-tap-highlight-color: transparent;
 }
 .deep-switch svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .deep-switch[aria-pressed="true"] svg { fill: currentColor; }
 .deep-switch:disabled { opacity: .36; cursor: default; }
 #setup .deep-control .deep-help, #highSetup .deep-control .deep-help {
-  padding-inline: 1px; font: 600 11px/1.2 system-ui, sans-serif; text-align: start;
+  grid-column:3; padding-inline:1px; font:600 11px/1.2 system-ui,sans-serif;
+  text-align:start; white-space:normal; overflow-wrap:anywhere;
 }
 .deep-control .deep-help:hover { text-decoration: underline; text-underline-offset: 3px; }
 #setup .deep-control .deep-switch:focus:not(:focus-visible),
 #highSetup .deep-control .deep-switch:focus:not(:focus-visible) { outline: none; }
 .deep-help-popup {
-  position: absolute; z-index: 12; bottom: calc(100% + 5px); right: 0;
-  display: block; width: min(250px, calc(100vw - 40px)); padding: 10px 12px;
+  grid-column:1 / -1;
+  display:block; width:min(100%,250px); padding:8px 10px;
   border: 1px solid #b69ac3; border-radius: 6px; color: #432b54; background: #fbf1fd;
   box-shadow: 0 5px 16px #432b542b; font-size: 12px; line-height: 1.6; text-align: start;
 }
 .deep-help-popup[hidden] { display: none; }
-#aiLevel .deep-control + #aiHint { width: 100%; }
-#aiLevel #aiLevelName { position: static; margin: 0; min-inline-size: 5.8em; }
-:is(html[lang^="zh"], html[lang^="ja"], html[lang^="ko"]) #aiLevel #aiLevelName { min-inline-size: 2em; }
-#deepMoveNow { margin-inline-start: 5px; flex: 0 0 auto; }
-#deepMoveNow[hidden], #deepPonderState[hidden] { display: none; }
-#deepPonderState { color: var(--dim); font-size: 12px; }
-.high-level { flex-wrap: nowrap; gap: 5px; }
-#highSetup .high-level .deep-control { max-width: 60%; }
-#highSetup .high-level #highLevel { flex-basis: 82px; }
-html[lang^="zh"] #highSetup .high-level output,
-html[lang^="zh"] #highSetup .high-level .deep-help { white-space: nowrap; }
-html[lang^="zh"] #highSetup .high-level .deep-control,
-html[lang^="zh"] #highSetup .high-level output { flex-shrink: 0; }
+/* The side columns balance the difficulty name around the slider. */
+:is(#aiLevel, #highSetup .high-level) {
+  display:grid; grid-template-columns:minmax(0,1fr) min(104px,48%) minmax(0,1fr);
+  align-items:center; column-gap:6px; row-gap:3px; width:100%; min-width:0;
+}
+:is(#aiRange, #highSetup #highLevel) { grid-column:2; width:100%; min-width:0; }
+:is(#aiLevel #aiLevelName, #highSetup #highLevelName) {
+  grid-column:3; position:static; margin:0; min-width:0; min-height:2.5em;
+  display:flex; align-items:center;
+  white-space:normal; overflow-wrap:anywhere; text-align:start;
+}
+:is(#aiHint, #highAiHint) {
+  grid-column:1 / -1; visibility:hidden; display:block; position:static;
+  transform:none; margin:0; width:auto; color:var(--dim);
+  white-space:normal; overflow-wrap:anywhere; font-size:11px; line-height:1.3; text-align:center;
+}
+:is(#aiLevel, #highSetup .high-level) > .deep-control {
+  grid-column:1 / -1; width:100%;
+}
+:is(#aiLevel, #highSetup .high-level) > .deep-control:not([data-enabled]),
+:is(#aiLevel, #highSetup .high-level):not(:has(> .deep-control[data-enabled])) > :is(#aiHint, #highAiHint) {
+  visibility:hidden;
+}
+:is(#aiLevel, #highSetup .high-level):has(> .deep-control[data-enabled]) > :is(#aiHint, #highAiHint) {
+  visibility:visible;
+}
+#highSetup .high-setting-row:has(.high-level) { align-items:start; }
+#highSetup .high-setting-row:has(.high-level) > label { padding-top:4px; }
+#deepMoveNow { flex:0 0 auto; max-width:100%; }
+#deepMoveNow[hidden], #deepPonderState[hidden] { display:none; }
+#deepPonderState { color:var(--dim); font-size:12px; overflow-wrap:anywhere; }
 .high-rule-footer {
   position: relative;
   border-top: 1px solid var(--high-edge);
@@ -2778,7 +2726,9 @@ html[lang^="zh"] #highSetup .high-level output { flex-shrink: 0; }
 .high-rule-buttons {
   display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
 }
-.high-rule-footer p { margin: 0 auto 12px; padding-top: 12px; color: var(--high-soft-ink); font-size: 12.5px; line-height: 1.3; }
+.high-rule-footer #highTimingPanel { margin-block:8px; }
+.high-rule-actions { padding-top:8px; }
+.high-rule-footer p { margin: 0 auto 12px; padding-top: 8px; color: var(--high-soft-ink); font-size: 12.5px; line-height: 1.3; }
 #highSetup :is(#highTimingBtn, #highConfirmMove, #highTimingPanel button) {
   background: #f5eafa;
   border-color: #b99bc8;
@@ -7031,45 +6981,10 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 <div id="stage" class="preview">
 
   <div id="view">
-    <canvas id="gl"></canvas>
-    <div id="twoDBoardHost"></div>
-    <button id="restoreSizeGl" class="restore-size" type="button">恢复大小</button>
-
-    <!-- 对局棋钟：贴在三维棋盘左上角（模式条下面，见 layoutClockHud）。
-         黑白两方各自累计 + 本手用时 + 全场总用时；联机限时时多一行剩余。
-         **精确到 ms**，50ms 刷一次。pointer-events:none：它只是显示，不许吃点击。 -->
-    <div id="clockHud" class="off" aria-hidden="true">
-      <div class="clockRow">
-        <span class="clockDot black"></span>
-        <span class="clockVal" id="clockBlack">00:00.000</span>
-        <span class="clockDot white"></span>
-        <span class="clockVal" id="clockWhite">00:00.000</span>
-      </div>
-      <div class="clockRow">
-        <span class="clockLbl" id="clockMoveLabel" data-i18n="clockMoveLabel">本手</span>
-        <span class="clockVal" id="clockMove">00:00.000</span>
-        <span class="clockLbl" id="clockTotalLabel" data-i18n="clockTotalLabel">总</span>
-        <span class="clockVal" id="clockTotal">00:00.000</span>
-      </div>
-      <div class="clockRow off" id="clockLimitRow">
-        <span class="clockLbl" id="clockLimitLabel" data-i18n="clockLimitLabel">剩余</span>
-        <span class="clockVal" id="clockLimit">00:00.000</span>
-      </div>
-    </div>
+    <div id="viewControls">
 
 
-    <!-- 起始界面打开时，左边这块画布就变成演示棋盘（自动缓慢旋转的 10×10×10）。
-         铭牌是必须的：从对局里点「设置」进来时，左边仍然摆着一盘棋，
-         不说明的话看起来像是自己的棋局还在。 -->
-    <!-- 角落那行小字：**方位随屏幕方向变** —— 横屏时设置区在右边，竖屏时在下面。
-         原来写死成"与左侧设置无关"，可设置区从来不在左边，两个方向下都指错了。
-         两个 span 各挂一个 data-i18n-html 键，由 CSS 按 orientation 决定露出哪一个。
-         【容器上不能带 data-i18n】applyStatic 是拿 innerHTML 覆写的，挂在容器上会把这两个
-         span 一起冲掉 —— 那一冲是静默的：切一次语言就变回中文原样。 -->
-    <div id="previewTag">
-      <span id="previewTagRight" data-i18n-html="previewTagRight">演示棋盘 · 10 × 10 × 10<br>与右侧设置无关，也不参与对局</span>
-      <span id="previewTagBelow" data-i18n-html="previewTagBelow">演示棋盘 · 10 × 10 × 10<br>与下方设置无关，也不参与对局</span>
-    </div>
+
 
     <!-- 【v3.0.0：改成两条等宽行】原来是一条自动换行的 flex 条子，哪几个键落在哪一行
          取决于语言和窗口宽度（法语/俄语下换行点都不一样）。现在按"管什么"分两行写死：
@@ -7105,25 +7020,26 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       </div>
     </div>
 
-    <!-- 提示框。**手机上默认折叠**（判定见 CSS 的 --compact 与 JS 的 readCompact）：
-        它原来在 360×640 上要占掉三维视图 61% 的高度。折叠按钮上的字是【这个按钮的
-         两个状态】（展开时写"收起"、收起时写"提示"），不是同一句话的两种译法，
-        所以它不进 data-i18n —— 和右上角那个语言按钮同一条理由，由 syncHintFold() 写。 -->
-    <div id="hintbox">
-      <div id="hintHead">
-        <div id="coords">把鼠标移到棋盘上以选择落点</div>
-        <button id="hintToggle" class="mini">收起</button>
-      </div>
-      <div id="hint" data-i18n-html="hint">左键拖拽旋转 · 右键（或 Shift + 左键）拖拽平移 · 滚轮缩放 · 单击当前层落子<br>
-        触屏：两指缩放 / 平移 · 点击「恢复大小」复位 · 开启二次确认后双击落子<br>
-        Z 悔棋 · R 重开 · Q/E 换层 · G 切换视图模式 · H 格线 · B 只看黑/白 · T 转动 · Y 恢复本次转动<br>
-        绿框 = 待转的那一层 · 蓝框 = 当前层（开了「魔方旋转」才有绿框）</div>
-    </div>
 
-    <!-- v3.0.0 游戏教学。**铺满屏幕**：进入教学时把 #setup 关掉、直接进对局视图，
-         所以"满屏"是靠复用对局视图实现的，不是另搭一套。
-         条子挂左上（和模式条同一侧，但更靠下），退出固定在右下角 ——
-         退出永远在同一个位置，不管当前是第几关。 -->
+    <div id="clockHud" class="off" aria-hidden="true">
+      <div class="clockRow">
+        <span class="clockDot black"></span>
+        <span class="clockVal" id="clockBlack">00:00.000</span>
+        <span class="clockDot white"></span>
+        <span class="clockVal" id="clockWhite">00:00.000</span>
+      </div>
+      <div class="clockRow">
+        <span class="clockLbl" id="clockMoveLabel" data-i18n="clockMoveLabel">本手</span>
+        <span class="clockVal" id="clockMove">00:00.000</span>
+        <span class="clockLbl" id="clockTotalLabel" data-i18n="clockTotalLabel">总</span>
+        <span class="clockVal" id="clockTotal">00:00.000</span>
+      </div>
+      <div class="clockRow off" id="clockLimitRow">
+        <span class="clockLbl" id="clockLimitLabel" data-i18n="clockLimitLabel">剩余</span>
+        <span class="clockVal" id="clockLimit">00:00.000</span>
+      </div>
+    </div>
+      <button id="restoreSizeGl" class="restore-size" type="button">恢复大小</button>
     <div id="tutBar" class="off">
       <details id="tutDetails">
         <summary id="tutToggle">提示</summary>
@@ -7135,17 +7051,44 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       </details>
       <div id="tutDone" role="status"></div>
     </div>
-    <!-- 翻页键（v3.1.5 起是两颗：上一关 / 下一关）。**同一个容器、同一行**：
-         只有一颗时它落在容器最右边 —— 也就是原来「下一关」那颗键的位置；
-         两颗时「上一关」加在「下一关」左边（用户口径："这两个按键在同一个位置"、
-         "上一关在下一关左侧同一行"）。整组在没键可显示时 off（display:none）。
-         文案走 data-i18n（元素 id → STATIC_TEXT），不进 TEXT ——
-         它们是静态的两颗键，不是会被 JS 改写的两态按钮。 -->
+    </div>
+    <div id="boardViewport">
+      <div id="spatialView">
+        <div id="hintbox">
+          <div id="hintHead">
+            <div id="coords">把鼠标移到棋盘上以选择落点</div>
+            <button id="hintToggle" class="mini" aria-expanded="true" aria-controls="coords hint">收起</button>
+          </div>
+          <div id="hint" data-i18n-html="hint">左键拖拽旋转 · 右键（或 Shift + 左键）拖拽平移 · 滚轮缩放 · 单击当前层落子<br>
+            触屏：两指缩放 / 平移 · 点击「恢复大小」复位 · 开启二次确认后双击落子<br>
+            Z 悔棋 · R 重开 · Q/E 换层 · G 切换视图模式 · H 格线 · B 只看黑/白 · T 转动 · Y 恢复本次转动<br>
+            绿框 = 待转的那一层 · 蓝框 = 当前层（开了「魔方旋转」才有绿框）</div>
+        </div>
+        <canvas id="gl"></canvas>
+      </div>
+      <div id="twoDBoardHost"></div>
+    <!-- 起始界面打开时，左边这块画布就变成演示棋盘（自动缓慢旋转的 10×10×10）。
+         铭牌是必须的：从对局里点「设置」进来时，左边仍然摆着一盘棋，
+         不说明的话看起来像是自己的棋局还在。 -->
+    <!-- 角落那行小字：**方位随屏幕方向变** —— 横屏时设置区在右边，竖屏时在下面。
+         原来写死成"与左侧设置无关"，可设置区从来不在左边，两个方向下都指错了。
+         两个 span 各挂一个 data-i18n-html 键，由 CSS 按 orientation 决定露出哪一个。
+         【容器上不能带 data-i18n】applyStatic 是拿 innerHTML 覆写的，挂在容器上会把这两个
+         span 一起冲掉 —— 那一冲是静默的：切一次语言就变回中文原样。 -->
+    <div id="previewTag">
+      <span id="previewTagRight" data-i18n-html="previewTagRight">演示棋盘 · 10 × 10 × 10<br>与右侧设置无关，也不参与对局</span>
+      <span id="previewTagBelow" data-i18n-html="previewTagBelow">演示棋盘 · 10 × 10 × 10<br>与下方设置无关，也不参与对局</span>
+    </div>
+    </div>
+    <div id="viewNotes">
     <div id="tutNav" class="off">
       <button id="tutPrev" class="off" data-i18n="tutPrev">上一关</button>
       <button id="tutNext" class="off" data-i18n="tutNext">下一关</button>
     </div>
 
+    <div id="toast" role="status"></div>
+    </div>
+    <div id="resultRow">
     <div id="banner">
       <button id="bannerClose" class="mini" data-i18n="bannerClose">关闭 Esc</button>
       <div id="bannerTitle">黑棋胜</div>
@@ -7159,28 +7102,11 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       </div>
     </div>
 
-    <div id="toast"></div>
+    </div>
   </div>
 
 
-  <!-- 右上角：语言切换 +「具体规则」。用 position:fixed：
-     起始界面（#setup 是 fixed 且 z-index:50）和对局界面都要能点到它，
-     放进 #view 或 #panel 里就会在另一侧消失。
-
-     【它其实在 #stage 里面】这一条的上一版注释写着"刻意放在 #stage 外面"，
-     而实际嵌套是 #stage > [#view, #topRight, #rulesPanel] —— #stage 一直关到
-     下面那个 </div>。以实测为准（真浏览器里读 topRight.parentElement 得到
-     DIV#stage）。竖屏下那两条"位置随起始界面分两处"的 CSS 用的正是后代选择器
-     #stage.preview #topRight / #stage:not(.preview) #topRight，所以：
-     别再往上挪它，挪出 #stage 那两条规则就全部失效 ——
-     而症状只是"竖屏下位置回到了改动前"，不会报任何错。
-
-     fixed 不受这个嵌套影响：#stage 上没有任何 transform / filter / perspective /
-     contain，不会成为 fixed 的包含块，量出来的位置确实贴着视口。
-
-     两个按钮包在一个容器里，是为了让对局时的状态行能按【实测总宽】给它们让位 ——
-     总宽随语言变，写死一个数就必然按不住。见 CSS 里 #topRight 的注释。
-     语言按钮刻意排在前面：这样「具体规则」仍然贴着右边 14px，位置和加它之前一模一样。 -->
+  <!-- 语言与规则导航 -->
 <div id="topRight">
   <!-- 按钮上写的是【当前语言】的短标签（中文 / EN / 日本語 / 한국어 / РУ / FR），
        点了弹下面那个列表。所以它不能走 data-i18n（那是"固定文案"表），
@@ -7370,6 +7296,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
 
 <aside id="panel">
+    <div id="matchNav"></div>
     <div id="statusRow"><div id="chip"></div><div id="status">黑棋落子</div><div id="phaseChip"></div><span id="deepPonderState" hidden></span><button type="button" id="deepMoveNow" class="mini" hidden>立即落子</button></div>
     <div id="rule"></div>
     <div id="info"></div>
@@ -7594,15 +7521,12 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       <div id="aiLevel">
         <input type="range" id="aiRange" min="0" max="4" step="1" value="1">
         <span id="aiLevelName"></span>
+        <span id="aiHint"></span>
         <span class="deep-control">
           <button type="button" id="deepThinkToggle" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
           <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="deepThinkHelp">深度思考</button>
           <span class="deep-help-popup" id="deepThinkHelp" hidden></span>
         </span>
-        <!-- 极限档的耗时提示。【为什么是空的、字由 JS 写】和 #aiLevelName 同一条理由：
-             带 data-i18n 的元素会被 applyStatic 覆写，而这一条是条件显示的动态文案，
-             走 say() + TEXT。 -->
-        <span id="aiHint"></span>
       </div>
     </div>
 
@@ -7742,12 +7666,9 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
   <div id="sizeSummary"></div>
 
-  <!-- v3.2.0 第 7 条：对局计时。**按钮绝对定位在规则横线上**，不占布局高度 ——
-       起始界面 1280×800 法语只剩 10px 余量，任何新增内联行都会把「开始游戏」挤出视口。
-       点开的小浮窗也是绝对定位的，逐级显示：是否计时 → 是否限时 → 时间范围。 -->
   <div id="ruleWrap">
     <div id="twoDRuleNote"></div>
-    <div id="ruleActions"><button id="timingBtn" type="button" aria-haspopup="dialog" aria-expanded="false">计时</button><button id="confirmMoveBtn" type="button" aria-pressed="false" title="开启后，在同一格双击确认落子；再次点击关闭">二次确认</button></div>
+    <div id="ruleActions"><button id="timingBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="timingPanel">计时</button><button id="confirmMoveBtn" type="button" aria-pressed="false" title="开启后，在同一格双击确认落子；再次点击关闭">二次确认</button></div>
     <div id="timingPanel" class="off" role="dialog" aria-modal="false" aria-labelledby="timingTitle">
       <div id="timingHead">
         <div id="timingTitle" data-i18n="timingTitle">对局计时</div>
@@ -7905,6 +7826,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
           <div class="high-level">
             <input type="range" id="highLevel" min="0" max="4" step="1" value="1">
             <output id="highLevelName" for="highLevel"></output>
+            <span id="highAiHint"></span>
             <span class="deep-control">
           <button type="button" id="highDeepThink" class="deep-switch rule-control" disabled aria-pressed="false" aria-label="深度思考"><svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M13.5 2.5 5.5 13h6l-1 8.5L19 10.7h-6.1z"/></svg></button>
           <button type="button" class="deep-help rule-control" aria-expanded="false" aria-controls="highDeepThinkHelp">深度思考</button>
@@ -13121,8 +13043,8 @@ const TEXT = { en: {
   "info.board": " · board {x}×{y}×{z} · layer {layer}/{n}",
   // ---- 电脑对手。中文在各自的调用点，这里只放另外五种语言。
   "info.aiOpp": " · computer plays {who}",
-  "info.aiThink": " · the computer is thinking…",
-  "toast.aiTurn": "It is the computer's turn",
+  "info.aiThink": " · Deep in thought…",
+  "toast.aiTurn": "Your opponent is thinking",
   "toast.rotPreview": "Rotation not confirmed yet — press Confirm or Cancel first",
   "toast.aiPlace": "The computer played ({x},{y},{z})",
   "toast.aiRotUndo": "Against the computer, use Undo to step back",
@@ -13450,8 +13372,8 @@ TEXT.ja = {
   "info.rotations.many": " · {n}回転",
   "info.board": " · 盤 {x}×{y}×{z} · レイヤー {layer}/{n}",
   "info.aiOpp": " · コンピュータは{who}番",
-  "info.aiThink": " · コンピュータが考えています…",
-  "toast.aiTurn": "今はコンピュータの番です",
+  "info.aiThink": " · 深く考えています…",
+  "toast.aiTurn": "相手が考えています",
   "toast.rotPreview": "回転がまだ確定していません — 先に「確定」か「キャンセル」を押してください",
   "toast.aiPlace": "コンピュータは ({x},{y},{z}) に打ちました",
   "toast.aiRotUndo": "コンピュータ対戦では「取り消し」で戻してください",
@@ -13689,8 +13611,8 @@ TEXT.ko = {
   "info.rotations.many": " · {n}회 회전",
   "info.board": " · 판 {x}×{y}×{z} · 레이어 {layer}/{n}",
   "info.aiOpp": " · 컴퓨터는 {who}",
-  "info.aiThink": " · 컴퓨터가 생각 중…",
-  "toast.aiTurn": "지금은 컴퓨터 차례입니다",
+  "info.aiThink": " · 깊이 생각 중…",
+  "toast.aiTurn": "상대가 생각 중입니다",
   "toast.rotPreview": "회전이 아직 확정되지 않았습니다 — 먼저 「확인」이나 「취소」를 누르세요",
   "toast.aiPlace": "컴퓨터가 ({x},{y},{z})에 두었습니다",
   "toast.aiRotUndo": "컴퓨터 대국에서는 「되돌리기」로 돌아가세요",
@@ -13939,8 +13861,8 @@ TEXT.ru = {
   "info.rotations.many": " · {n} поворотов",
   "info.board": " · доска {x}×{y}×{z} · слой {layer}/{n}",
   "info.aiOpp": " · компьютер: {who}",
-  "info.aiThink": " · компьютер думает…",
-  "toast.aiTurn": "Сейчас ход компьютера",
+  "info.aiThink": " · Идёт глубокий расчёт…",
+  "toast.aiTurn": "Соперник думает",
   "toast.rotPreview": "Поворот не подтверждён — сначала «Подтвердить» или «Отмена»",
   "toast.aiPlace": "Компьютер сыграл ({x},{y},{z})",
   "toast.aiRotUndo": "В игре с компьютером отступайте кнопкой «Отменить»",
@@ -14190,8 +14112,8 @@ TEXT.fr = {
   "info.rotations.many": " · {n} rotations",
   "info.board": " · plateau {x}×{y}×{z} · couche {layer}/{n}",
   "info.aiOpp": " · ordinateur : {who}",
-  "info.aiThink": " · l'ordinateur réfléchit…",
-  "toast.aiTurn": "C'est au tour de l'ordinateur",
+  "info.aiThink": " · Réflexion approfondie…",
+  "toast.aiTurn": "Votre adversaire réfléchit",
   "toast.rotPreview": "Rotation non confirmée — appuyez d'abord sur « Confirmer » ou « Annuler »",
   "toast.aiPlace": "L'ordinateur a joué ({x},{y},{z})",
   "toast.aiRotUndo": "Contre l'ordinateur, utilisez « Annuler » pour revenir en arrière",
@@ -14850,11 +14772,25 @@ class OrbitCamera {
     const t = this.targetFor(panPx, viewportH);
     return M4.lookAt(this.eye(t), t, [0, 1, 0]);
   }
-  frameBoard(aspect, resetDistance) {
-    const halfV = this.fov / 2;
-    const halfH = Math.atan(Math.tan(halfV) * Math.max(0.05, aspect));
-    const half = this.boardSpan * 0.5 * 1.45;
-    const need = half / Math.tan(Math.min(halfV, halfH));
+  frameBoard(aspect, resetDistance, dims) {
+    const tanV = Math.tan(this.fov / 2);
+    const tanH = tanV * Math.max(0.05, aspect);
+    let need = this.boardSpan * 0.5 * 1.45 / Math.min(tanV, tanH);
+    if (dims?.length === 3) {
+      const halfCell = cellSize(dims) / 2;
+      const [x, y, z] = dims.map(n => n * halfCell);
+      const view = this.view(null, 1);
+      // In camera space each corner needs enough depth to clear both sides of the frustum.
+      for (const px of [-x, x]) {
+        for (const py of [-y, y]) {
+          for (const pz of [-z, z]) {
+            const [u, v, depth] = M4.transformPoint(view, [px, py, pz]);
+            const requiredDepth = Math.max(Math.abs(u) / tanH, Math.abs(v) / tanV) / 0.96;
+            need = Math.max(need, this.distance + depth + requiredDepth);
+          }
+        }
+      }
+    }
     this.minDistance = need * 0.40;
     this.maxDistance = need * 3.0;
     this.homeDistance = need;
@@ -15166,7 +15102,8 @@ const DeepThink = (() => {
     ru:['Глубокий поиск','Сделать ход','Расчёт на опережение','Ответ подготовлен'],
     fr:['Réflexion approfondie','Jouer maintenant','Anticipation en cours','Réponse préparée'],
   };
-  let worker=null, failed=false, job=null, generation=0, timer=0;
+  const moveNowDelay = 10000;
+  let worker=null, failed=false, job=null, generation=0, timer=0, moveNowTimer=0;
   const help = {
     zh:'升到「极限」后可点亮闪电。AI 会在你落子前预判应手。开启每步限时后，AI 会在截止前提交当前最佳走法。',
     en:'Select the highest difficulty to turn on the bolt. The AI considers replies during your turn. With a time limit, it plays its best available move before the deadline.',
@@ -15182,6 +15119,8 @@ const DeepThink = (() => {
     toggle.setAttribute('aria-pressed',String(active));
     toggle.setAttribute('aria-label',text);
     const group=toggle.parentElement;
+    group?.toggleAttribute?.('data-enabled', !toggle.disabled);
+    if(toggle.disabled)closeHelp(toggle);
     const trigger=group?.querySelector('.deep-help');
     const popup=group?.querySelector('.deep-help-popup');
     if(trigger&&popup){
@@ -15228,7 +15167,7 @@ const DeepThink = (() => {
     const action=game.el.deepMoveNow;
     if(!action)return;
     const thinking=!!(job&&job.turn&&job.game===game&&!game.setupOpen&&game.isAiTurn());
-    action.hidden=!thinking;
+    action.hidden=!(thinking && Date.now() >= job.moveNowAt);
     action.textContent=label(game.lang,1);
     const note=game.el.deepPonderState;
     if(note){
@@ -15237,9 +15176,18 @@ const DeepThink = (() => {
     }
   }
 
-  function clearTimer(){if(timer){clearTimeout(timer);timer=0;}}
+  function clearTimers(){
+    clearTimeout(timer);
+    clearTimeout(moveNowTimer);
+    timer=moveNowTimer=0;
+  }
+
+  function playNow(game) {
+    if(job?.game!==game || !job.turn || Date.now()<job.moveNowAt)return false;
+    return play(game);
+  }
   function stop(){
-    clearTimer();
+    clearTimers();
     const game=job?.game;
     job=null;
     if(worker){worker.terminate();worker=null;}
@@ -15286,7 +15234,7 @@ const DeepThink = (() => {
     const current=job&&job.game===game&&job.session===game.session&&job.turn ? job : null;
     if(current?.playing)return false;
     if(current)current.playing=true;
-    clearTimer();
+    clearTimers();
     game.aiThinking=false;
     game.deepClockCutoff=game.clockDeadline||current?.deadline||0;
     try{
@@ -15354,12 +15302,16 @@ const DeepThink = (() => {
       }
       return false;
     }
-    clearTimer();
+    clearTimers();
     if(game.aiPending){clearTimeout(game.aiPending);game.aiPending=0;}
     const turn=game.isAiTurn();
     const deadline=turn&&game.gameTimed&&game.recLimitSec ? game.clockDeadline||Date.now()+game.recLimitSec*1000 : 0;
     const id=++generation;
-    job={id,game,session:s,turn,deadline,best:null};
+    const moveNowAt = turn ? Date.now() + moveNowDelay : 0;
+    job={id,game,session:s,turn,deadline,moveNowAt,best:null};
+    if(turn)moveNowTimer=setTimeout(()=>{
+      if(job?.id===id)sync(game);
+    },moveNowDelay);
     game.aiThinking=turn;
     sync(game);
     if(turn)game.refreshTexts();
@@ -15382,7 +15334,7 @@ const DeepThink = (() => {
     }
   }
 
-  return {label,syncControl,bindHelp,closeHelp,sync,stop,play,update};
+  return {label,syncControl,bindHelp,closeHelp,sync,stop,play,playNow,update};
 })();
 
 const Game = {
@@ -15604,6 +15556,7 @@ const Game = {
       "clockHud","clockBlack","clockWhite","clockMove","clockTotal","clockLimitRow","clockLimit",
       "topLayer","layerLabel","stripWrap","strip","undoBtn","restartBtn","swapBtn","setupBtn","quitBtn",
       "setup","firstBlack","firstWhite","sizeSummary","startBtn","tutorialBtn","view","stage","previewTag",
+      "viewControls","matchNav",
       "confirmMoveBtn","restoreSizeGl","restoreSizeLayer","timingBtn","timingPanel","timingClose","timingOnRow","timingOff","timingOn",
       "timingLimitRow","timingNoLimit","timingLimit","timingRangeRow","timingRangeInput","timingRangeHint",
       "inscription",
@@ -15671,6 +15624,24 @@ const Game = {
 
     this.bindInput();
     this.bindBannerDrag();
+    if (typeof ResizeObserver === "function") {
+      const boardObserver = new ResizeObserver(entries => {
+        for (const {target, contentRect: {width, height}} of entries) {
+          if (!width || !height || this.setupOpen) continue;
+          if (target === this.el.gl) {
+            const scale = this.camera.distance / this.camera.homeDistance;
+            this.camera.frameBoard(width / height, true, this.session?.board?.dims);
+            this.camera.distance *= scale;
+            this.pan3dBy(0, 0);
+          } else if (!this.el.stage.classList.contains("twod")) {
+            this.drawLayerBase();
+            this.drawLayerOverlay();
+          }
+        }
+      });
+      boardObserver.observe(this.el.gl);
+      boardObserver.observe(this.el.layerBase);
+    }
     this.bindUi();
     this.newGame(this.setupDims, this.setupFirst);
     // 起始页在 HTML 里本来就是"设置页打开着"（#setup 没有 off 类），所以启动时要做的
@@ -15810,7 +15781,7 @@ const Game = {
     // 放不下的要按列宽缩一档 —— 见 syncTitleFit 的注释
     this.syncTitleFit();
     // 语言变了，模式条高度也可能变（换行/字号），棋钟的 top 要重新量。
-    this.layoutClockHud();
+
     this.updateClockHud(true);
     this.refreshSetupSummary();
     // 这两个是 JS 写的、不挂 data-i18n 的元素，applyStatic 管不到它们。
@@ -15870,34 +15841,12 @@ const Game = {
     }
   },
 
-  /**
-   * 状态行右边留出右上角那两个按钮的宽度，否则按钮会压在"黑棋落子（第 N 手）"上。
-   *
-   * 【这里原来是一个写死的数】：CSS 里 #statusRow 的 padding-right: 104px，
-   * 按中文「具体规则」四个字量的。现在右上角多了一个语言按钮，而且两种语言下
-   * 两个按钮的总宽都不一样 —— 继续写死就是"每加一个按钮、每换一种语言都重量一次"，
-   * 而量漏了没有任何东西会报警，只表现为对局时状态文字被按钮压住。
-   * 所以改成实测：留白本来就该跟着按钮走。
-   *
-   * CSS 里那个 104px 留着当兜底（JS 还没跑起来时用）。量到 0 宽就不动它 ——
-   * node 桩里的 getBoundingClientRect 返回的是常量，量出来的数没有布局意义。
-   */
+  /** 对局时导航随控件排布，设置时回到起始界面的右上角。 */
   layoutTopRight() {
-    const box = this.el.topRight, row = this.el.statusRow;
-    if (!box || !row || typeof box.getBoundingClientRect !== "function") return;
-    let w = 0;
-    try { w = box.getBoundingClientRect().width || 0; } catch (e) { w = 0; }
-    if (w > 0) {
-      row.style.paddingTop = '';
-      const nav = box.getBoundingClientRect(), status = row.getBoundingClientRect();
-      const overlaps = nav.top < status.bottom && nav.bottom > status.top;
-      const occupied = Math.max(0,status.right - nav.left + 12);
-      if (!overlaps) row.style.paddingRight = '0px';
-      else if (status.width - occupied < 160) {
-        row.style.paddingRight = '0px';
-        row.style.paddingTop = Math.ceil(nav.bottom - status.top + 10) + 'px';
-      } else row.style.paddingRight = Math.ceil(occupied) + 'px';
-    }
+    const {topRight, stage, viewControls, matchNav} = this.el;
+    let host = stage;
+    if (!this.setupOpen) host = stage.classList.contains("twod") ? viewControls : matchNav;
+    if (topRight && host?.appendChild && topRight.parentElement !== host) host.appendChild(topRight);
   },
 
   // ------------------------------------------------------------------ 一局棋
@@ -15943,6 +15892,13 @@ const Game = {
     // 都要它，而它们最后都落到这个函数上。
     this.cancelPendingTap();
     this.placeMode = 0;
+    const dims = this.session?.board?.dims;
+    const {width, height} = this.el.gl.getBoundingClientRect();
+    if (!this.setupOpen && dims?.length === 3 && width && height) {
+      const cam = this.camera;
+      const atDefaultSize = Math.abs(cam.distance - cam.homeDistance) < 1e-6;
+      cam.frameBoard(width / height, atDefaultSize, dims);
+    }
   },
 
   /**
@@ -16231,18 +16187,6 @@ const Game = {
       this.el.clockLimit.textContent = this.fmtElapsed(remain);
       this.el.clockLimit.classList.toggle("warn", remain <= 10000);
     }
-  },
-
-  /** 时钟 HUD 贴在模式条下面（模式条也在左上角，直接 top:14 会压住它）。
-   *  模式条高度随语言/换行变，所以每次 resize / 切语言都实测一次。 */
-  layoutClockHud() {
-    const hud = this.el.clockHud, bar = this.el.modebar, view = this.el.view;
-    if (!hud || !bar || !view || typeof bar.getBoundingClientRect !== "function") return;
-    try {
-      const b = bar.getBoundingClientRect(), v = view.getBoundingClientRect();
-      const top = Math.max(10, Math.round(b.bottom - v.top + 8));
-      hud.style.top = top + "px";
-    } catch (e) { /* 桩环境没有真布局，保持 CSS 兜底值 */ }
   },
 
   syncWinBanner() {
@@ -16975,7 +16919,7 @@ const Game = {
     this.refreshSetupSummary();
     this.ensurePreview();
     this.uploadPreviewInstances();
-    this.layoutClockHud();
+
     this.updateClockHud(true);
     // 背景字符场只在起始界面活着。它自己管 rAF 的启停（全静止时连循环都停），
     // 所以这里只是"允许它跑"，不是"每帧推它一把"。
@@ -16993,7 +16937,7 @@ const Game = {
     // 但看不见不等于不烧 CPU —— 不显式停掉的话，一整局棋都在后台跑物理。
     InkField.stop();
     this.layoutTopRight();
-    this.layoutClockHud();
+
     this.updateClockHud(true);
   },
 
@@ -17877,23 +17821,13 @@ const Game = {
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
 
     gl.viewport(0, 0, w, h);
-    // 【起始界面那张演示盘要【全透明】清屏】#gl 整体压着 opacity .3，清屏若是不透明的，
-    // 左边就只透出 70% 强度的纸纹（0.3 × 纯色 + 0.7 × 纸纹），而右边是满的 ——
-    // 中间那条【缝】是没了，但两半的亮度差着一档，看着还是两块不同的纸。
-    // 清成透明之后，纸纹原样透出来，两半逐像素同色。（画布因此必须开 alpha，见 Renderer.init）
-    //
-    // 【透明必须是"透明的黑"，不能是"(--bg 的 RGB, alpha 0)"】——踩过一次，代价是整块变白：
-    // 画布是 premultipliedAlpha（WebGL 默认），缓冲区里存的是【预乘过】的颜色，
-    // alpha=0 就意味着 RGB 也必须是 0。而 clearColor 是把 RGB 原样写进去的、不做预乘，
-    // 于是 (239,232,219,0) 这组"RGB 比 alpha 还大"的非法预乘值交给合成器之后，
-    // 左边半屏被合成为**纯白 (255,255,255)**，比不透明清屏还糟。
-    // 读回像素只看 alpha 是看不出来的（alpha 确实是 0），必须看合成后的截图才现形 ——
-    // browser-check 里那条"藏起画布前后左半屏必须逐点相同"就是为它加的。
+    // 页面上的画布透出同一张纸底，导出的图片使用实色背景。
     const inSetup = this.setupOpen && !captureOpaque;
-    if (inSetup) gl.clearColor(0, 0, 0, 0);
-    else {
-      const bgc = Palette.rgb("--bg");
-      gl.clearColor(bgc[0], bgc[1], bgc[2], 1);
+    if (captureOpaque) {
+      const bg = Palette.rgb("--bg");
+      gl.clearColor(bg[0], bg[1], bg[2], 1);
+    } else {
+      gl.clearColor(0, 0, 0, 0);
     }
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -17915,25 +17849,13 @@ const Game = {
     //    它只会把背景越加越亮，浅灰底色会直接糊成一片白。浅灰主题必须换成标准 alpha 混合。
     //    代价是格线之间不再"顺序无关"，但格线是静态细线、重叠很少，看不出差别。
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    if (inSetup) {
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    } else {
+      // RGB 按覆盖率混合，alpha 单独累计覆盖率，供浏览器在纸纹上正确合成。
+      gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    }
     gl.depthMask(false);
-    // 【这一趟不许写 alpha，否则浅色格线会被合成器冲成纯白】—— 下面是实测记录。
-    //
-    // 画布是 premultipliedAlpha，而 alpha 混合把 alpha 通道也一起写小了
-    // （dstA = a·a + dstA·(1−a)：一层就掉到 0.75，叠几层掉到 0.48）。
-    // 合成器按"帧缓冲里的颜色已经乘过 alpha"去合成，于是又叠了一遍纸底色：
-    // 【帧缓冲里 rgb(234,225,191) 的淡黄线（alpha 134），到屏幕上成了 rgb(255,255,255) 的纯白】，
-    // 棋盘内部叠得越多越白 —— 白棋和那片白网糊在一起，正是"看不清白棋"的根源。
-    // 对照实验：把格线设成纯黑，屏幕上也只是 rgb(164,160,153) 的灰。
-    // 也就是说修这一行之前，--grid 填什么颜色【根本不影响观感】。
-    // 关掉 alpha 写入之后帧缓冲的 alpha 始终是清屏时的 255，
-    // 合成结果 = 帧缓冲（同一点：rgb(234,225,191) 进、rgb(235,225,194) 出），所见即所得。
-    //
-    // **只有对局态能这么干**：起始界面的演示盘是故意要透出纸纹的（那边清屏就是 (0,0,0,0)），
-    // 那里 alpha 必须可写，否则整块演示盘会直接消失。所以这里按 setupOpen 分开。
-    //
-    // 幽灵子、光标、获胜连线都在这一趟里，一起受益：它们原来也被同一个机制冲淡了。
-    if (!inSetup) gl.colorMask(true, true, true, false);
     // 静态格线可以整体关掉。**只跳过这一次 drawLines，不动 staticGridCount、
     // 也不重传缓冲** —— 见 Game.gridVisible 的注释。
     //
@@ -17981,9 +17903,6 @@ const Game = {
       this.drawInstances(Renderer.cursorBuf, Renderer.cursorCol, 1, vp, 0.8, 0.0);
     }
 
-    // 恢复 alpha 写入。**必须在 draw3D 退出前恢复**：gl.clear 同样受 colorMask 管，
-    // 漏了这一步，下一帧的清屏就清不动 alpha（起始界面和对局态来回切时最先现形）。
-    gl.colorMask(true, true, true, true);
     gl.depthMask(true);
     gl.disable(gl.BLEND);
   },
@@ -18542,7 +18461,7 @@ const Game = {
     if (this.aiMode) {
       info += say(() => " · 电脑执" + cnOf(this.aiColor), "info.aiOpp",
                   { who: sideName(this.aiColor, LANG) });
-      if (this.aiThinking) info += say(() => " · 电脑思考中…", "info.aiThink");
+      if (this.aiThinking) info += say(() => " · 深度思考中…", "info.aiThink");
     }
     this.el.info.textContent = info;
     this.el.layerLabel.textContent = say(() => "第 " + (this.activeLayer + 1) + " / " + nz + " 层",
@@ -18600,7 +18519,16 @@ const Game = {
     this.syncBannerExports();
   },
 
-  showBanner() { this.el.banner.classList.add("on"); this.refreshTexts(); },
+  showBanner() {
+    const banner = this.el.banner;
+    const wasOpen = this.bannerOpen;
+    banner.classList.add("on");
+    this.refreshTexts();
+    if (!wasOpen) {
+      this.reclampBanner();
+      banner.scrollIntoView?.({block:"nearest"});
+    }
+  },
   hideBanner() { this.el.banner.classList.remove("on"); },
 
   toast(msg, dim) {
@@ -18828,7 +18756,7 @@ const Game = {
       this.setupDeep = !this.setupDeep;
       this.syncAiLevel();
     });
-    on("deepMoveNow", () => DeepThink.play(this));
+    on("deepMoveNow", () => DeepThink.playNow(this));
     on("orderMe", () => this.setSetupOrder("me"));
     on("orderCpu", () => this.setSetupOrder("cpu"));
 
@@ -19050,7 +18978,7 @@ const Game = {
   bannerClampBounds() {
     const banner = this.el.banner;
     if (!banner) return null;
-    const viewRect = this.el.view.getBoundingClientRect();
+    const viewRect = (banner.parentElement || this.el.view).getBoundingClientRect();
     const rect = banner.getBoundingClientRect();
     const baseL = rect.left - this.bannerDX, baseR = rect.right - this.bannerDX;
     const baseT = rect.top - this.bannerDY, baseB = rect.bottom - this.bannerDY;
@@ -19114,10 +19042,8 @@ const Game = {
   applyBannerOffset() {
     const b = this.el.banner;
     if (!b || !b.style) return;
-    // **必须是两个 translate 叠加**：只写 translate(X,Y) 会把 CSS 里居中的
-    // translate(-50%,-50%) 一起抹掉（transform 是简写属性），横幅会瞬间跳到右下角。
     b.style.transform = (this.bannerDX || this.bannerDY)
-      ? "translate(-50%,-50%) translate(" + this.bannerDX + "px," + this.bannerDY + "px)"
+      ? (b.parentElement ? "" : "translate(-50%,-50%) ") + "translate(" + this.bannerDX + "px," + this.bannerDY + "px)"
       : "";
   },
 
@@ -19501,6 +19427,7 @@ const Game = {
   syncHintFold() {
     if (this.el.hintbox) this.el.hintbox.classList.toggle("folded", this.hintFolded);
     if (!this.el.hintToggle) return;
+    this.el.hintToggle.setAttribute("aria-expanded", String(!this.hintFolded));
     this.el.hintToggle.textContent = this.hintFolded
       ? say(() => "提示", "hint.show")
       : say(() => "收起", "hint.hide");
@@ -19520,7 +19447,7 @@ const Game = {
     // 电脑的回合里玩家点棋盘。**不能静默 return** —— "点了没反应"和"页面卡了"
     // 在玩家眼里是同一件事，这条和下面那条"终局之后"是同一类，所以走同一套说法。
     if (this.isAiTurn()) {
-      this.toast(say(() => "现在是电脑的回合", "toast.aiTurn"), false);
+      this.toast(say(() => "对方正在思考", "toast.aiTurn"), false);
       return;
     }
     // 终局之后点棋盘：原来是**静默 return**。落子确实没落下（内核也会拒），
@@ -19753,7 +19680,7 @@ const Game = {
   doRotate() {
     if (!this.session || !this.session.rotationEnabled) return;
     if (this.isAiTurn()) {
-      this.toast(say(() => "现在是电脑的回合", "toast.aiTurn"), false);
+      this.toast(say(() => "对方正在思考", "toast.aiTurn"), false);
       return;
     }
     // 【已经在预览里了 —— 这里刻意不让 T 键变成"确定"】那样连按两下 T 就落定了，
@@ -19959,7 +19886,7 @@ const Game = {
       // 【必须无条件重排一次，不能只在 n > 0 时排】上面那句 cancelAiTimer() 已经把
       // "待走的电脑着"撤掉了。如果这一手又什么都没悔成（n === 0），就没人把它排回来：
       // 电脑执先手时按一下 Z（开局第 0 手、无可悔）正是这种情形 —— 电脑永远不再走，
-      // 玩家落子又被 isAiTurn 挡着提示"现在是电脑的回合"，棋局就此死锁（等多久都不动，
+      // 玩家落子又被 isAiTurn 挡着提示"对方正在思考"，棋局就此死锁（等多久都不动，
       // 只有按 R 能救回来）。maybeScheduleAi 自己会先 cancelAiTimer、再只在确实轮到
       // 电脑时才排，所以无条件调用是安全的。
       this.maybeScheduleAi();
@@ -20820,6 +20747,7 @@ const Game = {
     if (!this.el.timingPanel) return;
     this.syncTimingUi();
     this.el.timingPanel.classList.remove("off");
+    this.el.timingPanel.scrollIntoView?.({block:"nearest"});
     if (this.el.timingBtn) this.el.timingBtn.setAttribute("aria-expanded", "true");
   },
 
@@ -21155,7 +21083,6 @@ const Game = {
     if (deep) {
       deep.disabled = !enabled;
       DeepThink.syncControl(deep, this.lang, this.setupDeep);
-      if (this.setupAi !== "cpu") DeepThink.closeHelp(deep);
     }
     DeepThink.sync(this);
     const lv = this.el.aiLevel;
@@ -21169,13 +21096,7 @@ const Game = {
     const name = this.aiLevelNameText();
     if (this.el.aiLevelName) this.el.aiLevelName.textContent = name;
     if (this.el.aiHint) {
-      // 【只在极限档且选了人机时才有字】没选人机时拉条是 disabled + dim 的，
-      // 那时候提示"会变慢"没有意义；CSS 那边也用 :not(.dim) 把显示挡住了。
-      // 文案走 say() —— 中文在下面这句表达式里，其余五种语言在 TEXT 表里。
-      const on = this.setupLevel === AI_LEVELS.length - 1 && this.setupAi === "cpu";
-      this.el.aiHint.textContent = on
-        ? say(() => "思考时间可能会明显增长", "aiHint.ultra")
-        : "";
+      this.el.aiHint.textContent = say(() => "思考时间可能会明显增长", "aiHint.ultra");
     }
     // 无障碍：滑块本身报出当前档位。它是 attribute 不是文本，不进 data-i18n 表。
     if (this.el.aiRange) {
@@ -21397,17 +21318,18 @@ const Game = {
   },
 
   resize() {
-    const r = this.el.view.getBoundingClientRect();
-    this.camera.frameBoard(r.width / Math.max(1, r.height), true);
+    const {width, height} = this.el.gl.getBoundingClientRect();
+    if (width && height) {
+      const dims = this.setupOpen ? undefined : this.session?.board?.dims;
+      this.camera.frameBoard(width / height, true, dims);
+    }
     // 视口变了，起始界面那一列的可用宽度也变了 —— 行标重新量一次；
     // 顺带把 --compact 也重读（它决定按键要不要收一档，同样影响这一行的宽度）
     if (this.setupOpen) { this.syncLabelWidth(); this.syncInscription(); this.syncTitleFit(); }
-    this.layoutClockHud();
+
     // 平移量的边界是"半个视口"，转屏会改视口尺寸 —— 不重新夹一次的话，
     // 横屏里拖出来的平移量在竖屏下可能已经越界（棋盘贴边甚至露不出一半）
     this.pan3dBy(0, 0);
-    // 终局横幅同理：它的边界是 #view 的四条边，视口一变那四条边就变了 ——
-    // 拖动过的横幅不动它的话，转屏之后可能整块停在面板甚至屏幕外（实测 left = −103）。
     this.reclampBanner();
     this.drawLayerBase();
     this.drawLayerOverlay();
@@ -21509,10 +21431,10 @@ const TwoDUI = (() => {
   function mount(container,options={}){
     destroy();state.options=options;state.lang=options.lang||"zh";
     const root=state.root=create("div","two-d-ui",container);state.hud=create("div","two-d-hud",root);state.hud.setAttribute("aria-live","polite");state.summary=create("strong","",state.hud);state.counts=create("span","",state.hud);state.holeCount=create("span","",state.hud);state.life=create("span","",state.hud);state.aura=button(state.hud,"aura",()=>{state.auraNote.hidden=!state.auraNote.hidden;},"two-d-help");
-    const area=state.area=create("div","two-d-surface",root),canvas=state.canvas=create("canvas","",area);canvas.id="board2d";canvas.tabIndex=0;canvas.setAttribute("role","img");state.ctx=canvas.getContext("2d");state.caption=create("div","two-d-caption",area);
+    state.auraNote=create("div","two-d-aura-note",root);state.auraNote.hidden=true;state.auraNote.addEventListener("click",()=>{state.auraNote.hidden=true;});
+    const area=state.area=create("div","two-d-surface",root),canvas=state.canvas=create("canvas","",area);canvas.id="board2d";canvas.tabIndex=0;canvas.setAttribute("role","img");state.ctx=canvas.getContext("2d");state.caption=create("div","two-d-caption",root);
     const bar=state.toolbar=create("div","two-d-toolbar",root);state.swapBtn=button(bar,"swap",beginSwap);state.swapStatus=create("span","two-d-status",bar);state.axis=create("select","",bar);for(const key of["row","col"]){const o=create("option","",state.axis);o.value=key;o.dataset.twoText=key;}state.axis.addEventListener("change",()=>{state.swap={axis:state.axis.value,lines:[]};refresh();});
     state.lineA=create("select","",bar);state.lineB=create("select","",bar);state.lineA.addEventListener("change",selectFromMenus);state.lineB.addEventListener("change",selectFromMenus);state.confirm=button(bar,"confirm",confirmSwap,"two-d-primary");state.cancel=button(bar,"cancel",cancelSwap);
-    state.auraNote=create("div","two-d-aura-note",root);state.auraNote.hidden=true;state.auraNote.addEventListener("click",()=>{state.auraNote.hidden=true;});
     canvas.addEventListener("pointerdown",pointerDown);canvas.addEventListener("pointermove",pointerMove);canvas.addEventListener("pointerup",pointerUp);canvas.addEventListener("pointercancel",pointerCancel);canvas.addEventListener("pointerleave",()=>{if(!state.pointers.size){state.hover=null;state.needs=true;}});canvas.addEventListener("wheel",wheel,{passive:false});canvas.addEventListener("contextmenu",e=>e.preventDefault());canvas.addEventListener("keydown",keyDown);
     state.observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(resize):null;if(state.observer)state.observer.observe(area);state.resizeHandler=resize;window.addEventListener("resize",resize);state.reduced=!!(window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches);setLanguage(state.lang);resize();tick(0);return api;
   }
@@ -21759,7 +21681,7 @@ const D2_LABELS = {
   replay: ['回放棋局','Replay game','棋譜を再生','기보 재생','Повтор партии','Revoir la partie'],
   moves: ['落子 {n} · 交换 {s} · 动作 {a}','Placements {n} · Swaps {s} · Actions {a}','着手 {n} · 交換 {s} · 操作 {a}','착수 {n} · 교환 {s} · 행동 {a}','Камни {n} · Обмены {s} · Действия {a}','Poses {n} · Échanges {s} · Actions {a}'],
   waiting: ['等待对方操作','Waiting for the other player','相手の操作を待っています','상대 차례입니다','Ожидание соперника','Au tour de l’adversaire'],
-  aiTurn: ['电脑思考中…','Computer thinking…','コンピューター思考中…','컴퓨터 생각 중…','Компьютер думает…','L’ordinateur réfléchit…'],
+  aiTurn: ['深度思考中…','Deep in thought…','深く考えています…','깊이 생각 중…','Идёт глубокий расчёт…','Réflexion approfondie…'],
   invalid: ['设置超出允许范围','Settings are outside the allowed range','設定が許容範囲外です','설정 범위를 벗어났습니다','Недопустимые настройки','Réglages hors limites'],
   classicRule: ['横、竖、两斜方向连五。先手必须恰好五连，六连及以上判负；后手五连及以上获胜。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
   swap: ['交换','Swap','交換','교환','Обмен','Échange'],
@@ -22006,6 +21928,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     if (!this.el || !this.el.stage) return;
     const active = isSession2(this.session) && !this.setupOpen;
     this.el.stage.classList.toggle('twod', active);
+    this.layoutTopRight();
     this.el.stage.classList.toggle('twoDTutorial', active && this.tutActive);
     if (!active) { redraw3DLayers(this); return; }
     if (!this.twoDMounted) {
@@ -22020,7 +21943,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   Game.twoDAction = function (action) {
     const s = this.session;
     if (!isSession2(s) || this.setupOpen || this.replayViewing) return {ok:false};
-    if (this.isAiTurn()) { this.toast(d2Text('aiTurn'),false); return {ok:false}; }
+    if (this.isAiTurn()) { this.toast(say(() => "对方正在思考", "toast.aiTurn"),false); return {ok:false}; }
     if (this.tutActive && ui().tutorial.allowed && !ui().tutorial.allowed(this.tutIndex,action)) {
       this.toast(ui().text('tutorial.actionHint',LANG),false); return {ok:false};
     }
@@ -23897,7 +23820,7 @@ if (typeof module !== "undefined" && module.exports) {
     deep.disabled = selection.opponent !== 'cpu' || Number(selection.level) !== AI_LEVELS.length - 1;
     if (deep.disabled) selection.deep = false;
     DeepThink.syncControl(deep, LANG, selection.deep);
-    if (selection.opponent !== 'cpu') DeepThink.closeHelp(deep);
+    byId('highAiHint').textContent = say(() => "思考时间可能会明显增长", "aiHint.ultra");
     renderHighRuleFooter(selection);
   }
 
@@ -24577,6 +24500,7 @@ if (typeof module !== "undefined" && module.exports) {
   function toggleHighTiming(open) {
     highTiming.hidden = !open;
     byId('highTimingBtn').setAttribute('aria-expanded', String(open));
+    if(open)highTiming.scrollIntoView({block:'nearest'});
   }
   byId('highTimingBtn').addEventListener('click', () => toggleHighTiming(highTiming.hidden));
   byId('highTimingClose').addEventListener('click', () => {

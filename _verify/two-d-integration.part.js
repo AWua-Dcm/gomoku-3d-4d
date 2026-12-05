@@ -281,6 +281,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     if (!this.el || !this.el.stage) return;
     const active = isSession2(this.session) && !this.setupOpen;
     this.el.stage.classList.toggle('twod', active);
+    this.layoutTopRight();
     this.el.stage.classList.toggle('twoDTutorial', active && this.tutActive);
     if (!active) { redraw3DLayers(this); return; }
     if (!this.twoDMounted) {
@@ -295,7 +296,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   Game.twoDAction = function (action) {
     const s = this.session;
     if (!isSession2(s) || this.setupOpen || this.replayViewing) return {ok:false};
-    if (this.isAiTurn()) { this.toast(d2Text('aiTurn'),false); return {ok:false}; }
+    if (this.isAiTurn()) { this.toast(say(() => "对方正在思考", "toast.aiTurn"),false); return {ok:false}; }
     if (this.tutActive && ui().tutorial.allowed && !ui().tutorial.allowed(this.tutIndex,action)) {
       this.toast(ui().text('tutorial.actionHint',LANG),false); return {ok:false};
     }
