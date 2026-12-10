@@ -1745,13 +1745,16 @@ step("长方体棋盘：缩略条里的棋子必须画在瓦片内，且两个�
   if (Math.abs(stoneRects[0].w - Math.max(1, cs * 0.68)) > 1e-6)
     throw new Error("缩略条里子的大小应为 " + (cs * 0.68) + "，实际 " + stoneRects[0].w);
 
-  // 同一层里三颗子的相对位置必须按 (x,y) 的格距走 —— 两个方向共用一个 cs
-  const byX = stoneRects.slice().sort((a, b) => a.x - b.x);
-  // (0,0) 与 (3,5)：横距 3cs、纵距 5cs
-  if (Math.abs((byX[1].x - byX[0].x) - 3 * cs) > 1e-6)
-    throw new Error("横向格距不对：期望 " + 3 * cs + "，实际 " + (byX[1].x - byX[0].x));
-  if (Math.abs(Math.abs(byX[1].y - byX[0].y) - 5 * cs) > 1e-6)
-    throw new Error("纵向格距不对：期望 " + 5 * cs + "，实际 " + Math.abs(byX[1].y - byX[0].y));
+  // 逐颗检查投影位置，包括非对称的中央点，确保缩略图不会恢复旧镜像。
+  const ox = tile.x + (tile.size - d[0] * cs) / 2;
+  const oy = tile.y + (tile.size - d[1] * cs) / 2;
+  for (const [x, y] of [[0, 0], [7, 11], [3, 5]]) {
+    const sx = ox + (d[0] - x - .5) * cs;
+    const sy = oy + (d[1] - y - .5) * cs;
+    const found = stoneRects.some(o => Math.abs(o.x + o.w / 2 - sx) < 1e-6 &&
+      Math.abs(o.y + o.h / 2 - sy) < 1e-6);
+    if (!found) throw new Error("缩略图漏画或镜像了棋子 (" + x + "," + y + ")");
+  }
 
   Game.newGame(15, 1);
 });
