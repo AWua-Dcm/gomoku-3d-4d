@@ -333,80 +333,80 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ---
 
-## 📝 Changelog
+## 📋 Changelog
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
 ### 2026.12.11
 
-- **v5.2.1 Fixes** aligns layer views and their click targets with the front of the 3D board, corrects higher-dimensional drag rotation, and fixes preview scaling and pixel transitions.
+- 🛠️ **v5.2.1 Fixes** aligns layer views and their click targets with the front of the 3D board, corrects higher-dimensional drag rotation, and fixes preview scaling and pixel transitions.
 
 ### 2026.12.10
 
-- **v5.2.0 Higher Dimensions Demo** adds local two-player and AI matches, configurable 7–11 cubical boards and mode-specific settings, and a fixed fullscreen match layout.
+- 🧪 **v5.2.0 Higher Dimensions Demo** adds local two-player and AI matches, configurable 7–11 cubical boards and mode-specific settings, and a fixed fullscreen match layout.
 
 ### 2026.12.06
 
-- 🔧 **v5.1.2** Unified the paper background, halved the width of the help area, and kept the board clear of help at its default size while allowing overlap when zoomed in. Aligned the Deep Thought lightning toggle and delayed Play Now until the AI has been thinking for 10 seconds.
+- 🛠️ **v5.1.2** Unified the paper background, halved the width of the help area, and kept the board clear of help at its default size while allowing overlap when zoomed in. Aligned the Deep Thought lightning toggle and delayed Play Now until the AI has been thinking for 10 seconds.
 
 ### 2026.12.05
 
-- 🔧 **v5.1.1** Fixed the touch states for the lightning toggle and move confirmation, kept the difficulty slider in place, and refined icon size and spacing.
-- ✨ **v5.1.0** Added the Deep Thought lightning control with background analysis and timed move selection, improved tactical and rotation search, and refined the high-dimensional timing and move confirmation previews.
+- 🛠️ **v5.1.1** Fixed the touch states for the lightning toggle and move confirmation, kept the difficulty slider in place, and refined icon size and spacing.
+- 🧩 **v5.1.0** Added the Deep Thought lightning control with background analysis and timed move selection, improved tactical and rotation search, and refined the high-dimensional timing and move confirmation previews.
 
 ### 2026.12.04
 
-- 🔧 **v5.0.3** Improved animation.
-- 🔧 **v5.0.2** Added extra-rule toggles and plain-language descriptions for Higher Dimensions presets, and fixed the pixel transition so it reveals the live interface tile by tile.
-- 🔧 **v5.0.1** Aligned the Higher Dimensions settings layout with the main setup, added the reverse transition on return, and kept pixels fixed while revealing the full preview as soon as the transition ends.
-- ✨ **v5.0.0** Added Higher Dimensions with a full-screen pixel transition and interactive board, guide, and settings previews for 5D–7D. Renamed the playable 2D–4D modes, made tutorial hints collapsible, and clarified the rotation and day/night instructions.
+- 🛠️ **v5.0.3** Improved animation.
+- 🛠️ **v5.0.2** Added extra-rule toggles and plain-language descriptions for Higher Dimensions presets, and fixed the pixel transition so it reveals the live interface tile by tile.
+- 🛠️ **v5.0.1** Aligned the Higher Dimensions settings layout with the main setup, added the reverse transition on return, and kept pixels fixed while revealing the full preview as soon as the transition ends.
+- 🧩 **v5.0.0** Added Higher Dimensions with a full-screen pixel transition and interactive board, guide, and settings previews for 5D–7D. Renamed the playable 2D–4D modes, made tutorial hints collapsible, and clarified the rotation and day/night instructions.
 
 ### 2026.12.02
 
-- 🔧 **v4.2.3** Fixed several issues
+- 🛠️ **v4.2.3** Fixed several issues
 
 ### 2026.11.11
 
-- ✨ **v4.2.2** The online version adds copy-invite links (auto-join after sign-in) and a quick-rematch return flow; the public build is offline-only and only carries the version bump.
+- 🧩 **v4.2.2** The online version adds copy-invite links (auto-join after sign-in) and a quick-rematch return flow; the public build is offline-only and only carries the version bump.
 
 ### 2026.11.09
 
-- ✨ **v4.2.1** Six-language account and friends panels (including sign-in / registration, with short button labels); records show wins and losses only; new accounts start with a letter, digits optional, no underscores (online version).
-- ✨ **v4.2.0** Added social features: accounts, friends and friendly matches, cloud records and privacy settings (online version).
+- 🧩 **v4.2.1** Six-language account and friends panels (including sign-in / registration, with short button labels); records show wins and losses only; new accounts start with a letter, digits optional, no underscores (online version).
+- 🧩 **v4.2.0** Added social features: accounts, friends and friendly matches, cloud records and privacy settings (online version).
 
 ### 2026.11.08
 
-- ✨ **v4.1.1** Expanded the knowledge panels with scientific concepts for black holes, floating stones, aging, the thirteen directions, layer rotation and connected edges (event horizon, Epiphyllum, Chebyshev distance, gravitational time dilation and more); underlined terms open a second-level panel, with X / Esc returning level by level.
-- ✨ **v4.1.0** Added the **Multidimensional Entry** introduction: a scrolling long-form tour of 2D, 3D and 4D play with knowledge panels, and unified flat paper-and-indigo buttons; the introduction is isolated from real games and stays inside the single file.
+- 🧩 **v4.1.1** Expanded the knowledge panels with scientific concepts for black holes, floating stones, aging, the thirteen directions, layer rotation and connected edges (event horizon, Epiphyllum, Chebyshev distance, gravitational time dilation and more); underlined terms open a second-level panel, with X / Esc returning level by level.
+- 🧩 **v4.1.0** Added the **Multidimensional Entry** introduction: a scrolling long-form tour of 2D, 3D and 4D play with knowledge panels, and unified flat paper-and-indigo buttons; the introduction is isolated from real games and stays inside the single file.
 
 ### 2026.11.02
 
-- ✨ **v4.0.0** Added 2D gameplay (classic, black-hole, floating and aging modes plus all eight combinations) and custom keybindings, with new 2D tutorials, AI, rule tests and mobile layout fixes.
+- 🧩 **v4.0.0** Added 2D gameplay (classic, black-hole, floating and aging modes plus all eight combinations) and custom keybindings, with new 2D tutorials, AI, rule tests and mobile layout fixes.
 
 ### 2026.10.26
 
-- 🔧 **v3.2.1** Fixed 4D day/night "Haste" losing its overflow time when only one cell was left in the phase: a full cycle is no longer one move longer (always 2 × period); 15 phase-clock regression assertions added.
+- 🛠️ **v3.2.1** Fixed 4D day/night "Haste" losing its overflow time when only one cell was left in the phase: a full cycle is no longer one move longer (always 2 × period); 15 phase-clock regression assertions added.
 
 ### 2026.10.24
 
-- ✨ **v3.2.0** Game-screen, clock and online update: flat-shaded stones, five bottom keys with board-appearance settings, millisecond clocks (local clock option / online per-move limit), online start confirmation and emoji; fixed the preview pan and LAN room-code copy.
+- 🧩 **v3.2.0** Game-screen, clock and online update: flat-shaded stones, five bottom keys with board-appearance settings, millisecond clocks (local clock option / online per-move limit), online start confirmation and emoji; fixed the preview pan and LAN room-code copy.
 
 ### 2026.10.22
 
-- ✨ **v3.1.11** Membership removed and entries reorganized (Human hides thinking level / who plays first; online builds put the Online button there; History/Membership/Online hidden in play); new full move record, victory poster and long-image export (both show the difficulty ladder; Ultra gets an exclusive badge), with a nickname dialog before export; the tip panel now shows Alipay/WeChat QR codes and the Afdian link; mobile export uses the share sheet so the image is easy to save.
+- 🧩 **v3.1.11** Membership removed and entries reorganized (Human hides thinking level / who plays first; online builds put the Online button there; History/Membership/Online hidden in play); new full move record, victory poster and long-image export (both show the difficulty ladder; Ultra gets an exclusive badge), with a nickname dialog before export; the tip panel now shows Alipay/WeChat QR codes and the Afdian link; mobile export uses the share sheet so the image is easy to save.
 
 ### 2026.10.21
 
-- ✨ **v3.1.10** Added a web app icon and a **Tip** entry top-right (Alipay/WeChat QR codes + Afdian); tipping changes nothing.
-- ✨ **v3.1.9** Public release cleanup: the repository and the public distribution contain the single-player game only.
+- 🧩 **v3.1.10** Added a web app icon and a **Tip** entry top-right (Alipay/WeChat QR codes + Afdian); tipping changes nothing.
+- 🧩 **v3.1.9** Public release cleanup: the repository and the public distribution contain the single-player game only.
 
 ### 2026.10.14
 
-- ✨ **v3.1.8** Game records plus a gameplay audit: each finished game leaves a one-line summary (last 50; undoing back into the game removes its line), two 4D-vs-computer bugs fixed, and the rules text now matches the implementation.
+- 🧩 **v3.1.8** Game records plus a gameplay audit: each finished game leaves a one-line summary (last 50; undoing back into the game removes its line), two 4D-vs-computer bugs fixed, and the rules text now matches the implementation.
 
 ### 2026.10.09
 
-- 🔧 **v3.1.7** Fixed a batch of issues found by testing, ordered by whether a player can
+- 🛠️ **v3.1.7** Fixed a batch of issues found by testing, ordered by whether a player can
   feel them: UI state (particle ghosts, the rotation-preview/restart fork, `R` in a tutorial,
   an unbanner that would not go away), an interaction deadlock, layout overflow on narrow and
   phone-landscape screens, English plurals and four copy statements that contradicted the
@@ -415,7 +415,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.10.06
 
-- ✨ **v3.1.6** Visual overhaul plus a new interaction: renamed to **Gomokube** across all six
+- 🧩 **v3.1.6** Visual overhaul plus a new interaction: renamed to **Gomokube** across all six
   languages, and the start screen restyled — rice-paper ground, bamboo/jade controls, a
   running-script brush title (inlined font subset, 5.5 KB, single-file premise kept) and a vertical
   classical-Chinese watermark; behind it all, a character-particle layer scatters away from the
@@ -423,99 +423,99 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.10.01
 
-- 🔧 **v3.1.5** Various fixes
+- 🛠️ **v3.1.5** Various fixes
 
 ### 2026.09.30
 
-- 🔧 **v3.1.4** Verification gaps closed: three invariants that only a throwaway probe was watching
+- 🛠️ **v3.1.4** Verification gaps closed: three invariants that only a throwaway probe was watching
   are now in the real suites — canvas bitmap sizing, the phase halo (one check for the 2D panel's
   pixels, one for the 3D instance count) and self-play under wrapping; the first halo check was a
   **false test** (it only covered the 2D pass, and stayed green with the 3D pass removed)
-- 🔧 **v3.1.3** Various fixes
-- ✨ **v3.1.2** Wrapping joins the game for real: the 4D mode "4D · Myriad" turns all three on at once
+- 🛠️ **v3.1.3** Various fixes
+- 🧩 **v3.1.2** Wrapping joins the game for real: the 4D mode "4D · Myriad" turns all three on at once
   (Rubik rotation / space wrapping / day and night); 3D gains two checkboxes — "Rubik rotation" and
   "Space wrapping" — tick whichever you want (neither is ticked by default; unticked is plain 3D)
-- ✨ **v3.1.1** Day and night now show the phase with a **halo**: a thin ring around every stone,
+- 🧩 **v3.1.1** Day and night now show the phase with a **halo**: a thin ring around every stone,
   pale red for day and pale blue for night — both phases are drawn equally clearly instead of
   being told apart by opacity
-- ✨ **v3.1.0** Wrapping is **now visible**: the ring of cells hugging the outside of the board
+- 🧩 **v3.1.0** Wrapping is **now visible**: the ring of cells hugging the outside of the board
   draws **shadows** of the stones on the boundary — a line leaving the right edge shows its
   continuation one cell past it, so a five across the seam no longer has to be imagined
-- 🔧 **v3.0.1** Various fixes
+- 🛠️ **v3.0.1** Various fixes
 
 ### 2026.09.29
 
-- ✨ **v3.0.0** New 4D mechanics: **wrapping** (the six faces are joined, so a five may cross an
+- 🧩 **v3.0.0** New 4D mechanics: **wrapping** (the six faces are joined, so a five may cross an
   edge), **day / night** (the board alternates phase and only lines of the current phase count; a move
   may declare "hold" to stall the clock or "hasten" to push it — borrowed time is repaid out of the
   next phase, so you can only shift it, never create it) and a **phase timeline** below the flat board
   (one column per move, the background shows the phase); plus a **tutorial** whose three levels cover
   rotation, wrapping and day / night
-- 🎨 **v2.10.17** Setup screen: the mode bar is now two rows (how to look / whom to show); rotation
+- 🖼️ **v2.10.17** Setup screen: the mode bar is now two rows (how to look / whom to show); rotation
   cooldown becomes a typed number like the board size (3 – 10), and the freed row goes to the new
   "phase length" (10 – 30); at Ultra the slider shifts up a few pixels with a small note below it
-- ✨ **v2.10.16** Computer opponent: 4D rotation now competes with placing a stone (same search,
+- 🧩 **v2.10.16** Computer opponent: 4D rotation now competes with placing a stone (same search,
   higher score wins); Ultra gains a kill search over open threes (VCT); added a Zobrist table
-- 🔧 **v2.10.15** Board size upper limit lowered from 50 to 30 (`8 – 30`)
+- 🛠️ **v2.10.15** Board size upper limit lowered from 50 to 30 (`8 – 30`)
 
-- ✨ **v2.10.14** Stronger computer opponent: fixed "its second stone wanders off to the player's
+- 🧩 **v2.10.14** Stronger computer opponent: fixed "its second stone wanders off to the player's
   layer"; the leaf evaluation adds the two best threats; Extra high goes to 5 plies and Ultra deepens
   iteratively; the kill search stops missing one case
 
 ### 2026.09.28
 
-- 🎨 **v2.10.13** Reworked the start-screen background: the light is staged again so the demo board's lower edge no longer dissolves into the paper (the two washes used to sit on different light paths, so the page read flat and a near-white wireframe on an equally bright sheet had no structure); the vermilion seal now carries a soft glow as the page's single point of light
+- 🖼️ **v2.10.13** Reworked the start-screen background: the light is staged again so the demo board's lower edge no longer dissolves into the paper (the two washes used to sit on different light paths, so the page read flat and a near-white wireframe on an equally bright sheet had no structure); the vermilion seal now carries a soft glow as the page's single point of light
 
 ### 2026.09.27
 
-- 🐛 **v2.10.12** Various fixes
-- 🎨 **v2.10.11** 4D rotation panel: "Confirm" and "Cancel" are now permanent — greyed out and inert until you press "Rotate", when they light up with a ring. The "Restore rotation" button is gone (that slot now holds these two); use Undo or the `Y` key for the same thing.
-- ✨ **v2.10.10** Rotating a layer in 4D is now two steps: "Rotate" first **turns the board so you can see it** (no turn used, not counted as a move); the two buttons then become "Confirm" and "Cancel" with a highlighted ring, and only "Confirm" makes it real. No placing stones during the preview.
-- 🎨 **v2.10.9** Colour tweaks: ghost-layer stones are a shade deeper, and the 3D static grid is now a greyer, paler tone (it used to be a warm brown that read as too loud once a whole board was covered); in 4D the computer no longer rotates layers constantly — it rotates only when that genuinely breaks up an open three or better, and its 4D search now goes deeper
-- 🐛 **v2.10.8** Various fixes
-- 🐛 **v2.10.7** Various fixes
-- 🎨 **v2.10.6** Start screen: in all six languages the row labels share one column width and the buttons have a uniform minimum width, so every row lines up; the column was tightened to keep "Start game" above the fold
-- 🎨 **v2.10.5** Start screen: the strength slider is centred; with "Human" selected it is now dimmed and non-interactive rather than hidden (the same treatment the rotation-cooldown buttons get in 3D mode)
-- 🎨 **v2.10.4** Start screen: the strength slider now sits on its own row below the Human / Computer switch, and the two buttons are centred
-- 🐛 **v2.10.3** The strength slider is now genuinely draggable (a native range input, square corners like every other button) and its fill deepens one step per level; the opponent row is now a Human / Computer switch, with the slider appearing only once you pick the computer; all six languages updated
-- ✨ **v2.10.2** The computer opponent is now a five-stop slider (Low / Mid / High / Extra high / Ultra); replaced the evaluation (threat counting per direction, gapped shapes and double threats); the top tier adds a kill search (forced runs of fours)
+- 🛠️ **v2.10.12** Various fixes
+- 🖼️ **v2.10.11** 4D rotation panel: "Confirm" and "Cancel" are now permanent — greyed out and inert until you press "Rotate", when they light up with a ring. The "Restore rotation" button is gone (that slot now holds these two); use Undo or the `Y` key for the same thing.
+- 🧩 **v2.10.10** Rotating a layer in 4D is now two steps: "Rotate" first **turns the board so you can see it** (no turn used, not counted as a move); the two buttons then become "Confirm" and "Cancel" with a highlighted ring, and only "Confirm" makes it real. No placing stones during the preview.
+- 🖼️ **v2.10.9** Colour tweaks: ghost-layer stones are a shade deeper, and the 3D static grid is now a greyer, paler tone (it used to be a warm brown that read as too loud once a whole board was covered); in 4D the computer no longer rotates layers constantly — it rotates only when that genuinely breaks up an open three or better, and its 4D search now goes deeper
+- 🛠️ **v2.10.8** Various fixes
+- 🛠️ **v2.10.7** Various fixes
+- 🖼️ **v2.10.6** Start screen: in all six languages the row labels share one column width and the buttons have a uniform minimum width, so every row lines up; the column was tightened to keep "Start game" above the fold
+- 🖼️ **v2.10.5** Start screen: the strength slider is centred; with "Human" selected it is now dimmed and non-interactive rather than hidden (the same treatment the rotation-cooldown buttons get in 3D mode)
+- 🖼️ **v2.10.4** Start screen: the strength slider now sits on its own row below the Human / Computer switch, and the two buttons are centred
+- 🛠️ **v2.10.3** The strength slider is now genuinely draggable (a native range input, square corners like every other button) and its fill deepens one step per level; the opponent row is now a Human / Computer switch, with the slider appearing only once you pick the computer; all six languages updated
+- 🧩 **v2.10.2** The computer opponent is now a five-stop slider (Low / Mid / High / Extra high / Ultra); replaced the evaluation (threat counting per direction, gapped shapes and double threats); the top tier adds a kill search (forced runs of fours)
 
-- ✨ **v2.10.1** The medium and hard tiers now search: medium looks one reply ahead, hard four plies; fixed moves outside the hard tier's win/block path never being sorted (all three tiers played near-randomly on most turns)
-- ✨ **v2.10.0** Added a computer opponent: easy / medium / hard on the start screen; in 4D it rotates layers too
-- 🐛 **v2.9.1** Desktop: right-drag (or Shift + left-drag) now pans the 3D board; fixed the trackpad pinch zooming the wrong way (the mouse wheel direction was wrong too)
+- 🧩 **v2.10.1** The medium and hard tiers now search: medium looks one reply ahead, hard four plies; fixed moves outside the hard tier's win/block path never being sorted (all three tiers played near-randomly on most turns)
+- 🧩 **v2.10.0** Added a computer opponent: easy / medium / hard on the start screen; in 4D it rotates layers too
+- 🛠️ **v2.9.1** Desktop: right-drag (or Shift + left-drag) now pans the 3D board; fixed the trackpad pinch zooming the wrong way (the mouse wheel direction was wrong too)
 
 ### 2026.09.26
 
-- 🐛 **v2.9.0** Four phone fixes: setup-screen buttons overlapped, "White only" slid off the screen, the vertical drag moved against your finger, and the language button now reads 中文
-- 🌐 **v2.8.0** Added Japanese, Korean, Russian and French: six UI languages, four more full rule translations, plurals chosen per language (three forms in Russian)
-- 🐛 **v2.7.4** Fixed zooming on phones: pinch to zoom and pan, double-tap to reset
-- 🎨 **v2.7.3** Moved the language and rules buttons to the top-right of the setup screen
-- 🐛 **v2.7.2** Fixed misplaced buttons in the English portrait layout
+- 🛠️ **v2.9.0** Four phone fixes: setup-screen buttons overlapped, "White only" slid off the screen, the vertical drag moved against your finger, and the language button now reads 中文
+- 🗣️ **v2.8.0** Added Japanese, Korean, Russian and French: six UI languages, four more full rule translations, plurals chosen per language (three forms in Russian)
+- 🛠️ **v2.7.4** Fixed zooming on phones: pinch to zoom and pan, double-tap to reset
+- 🖼️ **v2.7.3** Moved the language and rules buttons to the top-right of the setup screen
+- 🛠️ **v2.7.2** Fixed misplaced buttons in the English portrait layout
 
 ### 2026.09.25
 
-- 🐛 **v2.7.1** Various fixes
-- 📱 **v2.7.0** Added portrait support — playable in a phone or tablet browser
-- ✨ **v2.6.0** Added the "black only / white only" buttons
+- 🛠️ **v2.7.1** Various fixes
+- 📲 **v2.7.0** Added portrait support — playable in a phone or tablet browser
+- 🧩 **v2.6.0** Added the "black only / white only" buttons
 
 ### 2026.09.24
 
-- ✨ **v2.5.0** Added the grid-lines switch, which hides the 3D lattice
-- 🌐 **v2.4.0** Added the English / Chinese switch
-- 🐛 **v2.3.2** Various fixes; published the project on GitHub
-- 🎨 **v2.3.1** Moved the buttons on the setup screen
-- 🎨 **v2.3.0** Reworked the setup screen so it no longer feels split in two
-- 📝 **v2.2.1** Revised the rule text
-- ✨ **v2.2.0** Added the rules overlay in the top-right corner
-- 🎨 **v2.1.0** Adjusted the game screen and a few details
-- ✨ **v2.0.0** Added 4D mode: the board can be rotated like a Rubik's cube (more gameplay to come)
+- 🧩 **v2.5.0** Added the grid-lines switch, which hides the 3D lattice
+- 🗣️ **v2.4.0** Added the English / Chinese switch
+- 🛠️ **v2.3.2** Various fixes; published the project on GitHub
+- 🖼️ **v2.3.1** Moved the buttons on the setup screen
+- 🖼️ **v2.3.0** Reworked the setup screen so it no longer feels split in two
+- 📖 **v2.2.1** Revised the rule text
+- 🧩 **v2.2.0** Added the rules overlay in the top-right corner
+- 🖼️ **v2.1.0** Adjusted the game screen and a few details
+- 🧩 **v2.0.0** Added 4D mode: the board can be rotated like a Rubik's cube (more gameplay to come)
 
 ### 2026.09.23
 
-- 🐛 **v1.1.1** Various fixes
-- ✨ **v1.1.0** Added the hover lines that mark a cell
-- 🐛 **v1.0.1** Various fixes
-- 🎉 **v1.0.0** First working 3D gomoku prototype
+- 🛠️ **v1.1.1** Various fixes
+- 🧩 **v1.1.0** Added the hover lines that mark a cell
+- 🛠️ **v1.0.1** Various fixes
+- 🚀 **v1.0.0** First working 3D gomoku prototype
 
 ---
 
