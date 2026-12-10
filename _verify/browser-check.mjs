@@ -3220,7 +3220,7 @@ try {
       const dims = Game.session.board.dims, nx = dims[0], ny = dims[1];
       const w = cv.clientWidth, h = cv.clientHeight;
       const lay = Game.gridLayout(w, h, nx, ny);
-      const px = (i) => lay.ox + i * lay.cs, py = (j) => lay.oy + j * lay.cs;
+      const px = (i) => lay.ox + (nx - 1 - i) * lay.cs, py = (j) => lay.oy + j * lay.cs;
       const at = (i, j) => { const X = Math.round(px(i) * (W / w)), Y = Math.round((h - py(j)) * (W / w));
         const k = (Y * W + X) * 4; return [img[k], img[k+1], img[k+2], img[k+3]]; };
       // 该有影子的格子：当前层上"在边界"的那些子，各算一份像
@@ -3272,7 +3272,7 @@ try {
       const dims = Game.session.board.dims;
       const w = cv.clientWidth, h = cv.clientHeight;
       const lay = Game.gridLayout(w, h, dims[0], dims[1]);
-      const at = (i, j) => { const X = Math.round((lay.ox + i * lay.cs) * (W / w));
+      const at = (i, j) => { const X = Math.round((lay.ox + (dims[0] - 1 - i) * lay.cs) * (W / w));
         const Y = Math.round((h - (lay.oy + j * lay.cs)) * (W / w));
         const k = (Y * W + X) * 4; return [img[k], img[k+1], img[k+2], img[k+3]]; };
       // 这里格距已经按 n 算了，所以量的是"棋盘右边外面一格"那块 —— 关掉拓扑后应当是空底

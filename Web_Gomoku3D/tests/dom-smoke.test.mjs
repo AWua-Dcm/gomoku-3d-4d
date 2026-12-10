@@ -604,7 +604,7 @@ step("面板点击坐标换算（cellFromEvent）命中【交织点】", () => {
   // gridLayout 现在收 nx, ny（长方体棋盘两条边不一样长）。立方时传两次同一个 n。
   const lay = Game.gridLayout(w, h, n, n);
   // (i,j) 交织点的屏幕坐标：canvas 的 y 向下，所以 y 要翻过来
-  const sx = (i) => lay.ox + i * lay.cs;
+  const sx = (i) => lay.ox + (n - 1 - i) * lay.cs;
   const sy = (j) => h - (lay.oy + j * lay.cs);
 
   // 1) 往返一致：交织点 → 屏幕 → 必须还是同一个交织点（含四角与另外两角）
@@ -619,7 +619,7 @@ step("面板点击坐标换算（cellFromEvent）命中【交织点】", () => {
   //    这一条专门盯死"用 floor 算格子、再当成格点用"的写法：那种写法整体偏半格，
   //    点在交织点右下时会被算到右下那一格去，而且是系统性偏差、越往边越明显。
   for (const [fx, fy] of [[7.4, 3.4], [0.4, 0.4], [13.6, 13.6], [7.5, 9.3]]) {
-    const want = [Math.round(fx), Math.round(fy)];
+    const want = [n - 1 - Math.round(fx), Math.round(fy)];
     const cell = Game.cellFromEvent(
       { clientX: lay.ox + fx * lay.cs, clientY: h - (lay.oy + fy * lay.cs) }, Game.el.layerBase);
     if (!cell) throw new Error("(" + fx + "," + fy + ") 应能换算成格子");
@@ -630,7 +630,7 @@ step("面板点击坐标换算（cellFromEvent）命中【交织点】", () => {
 
   // 3) 最外圈线再往外一整个格，必须落空。命中区只向外扩半格（round 的必然结果），
   //    不能扩到"整块画布都有响应" —— 那会让棋盘外的空白也变成可落子区。
-  const outX = Game.cellFromEvent({ clientX: sx(0) - lay.cs, clientY: sy(7) }, Game.el.layerBase);
+  const outX = Game.cellFromEvent({ clientX: sx(n - 1) - lay.cs, clientY: sy(7) }, Game.el.layerBase);
   if (outX) throw new Error("板外一格应落空，却命中了 " + JSON.stringify(outX));
   const outY = Game.cellFromEvent({ clientX: sx(7), clientY: h - (lay.oy - lay.cs) }, Game.el.layerBase);
   if (outY) throw new Error("板外一格应落空，却命中了 " + JSON.stringify(outY));
@@ -1088,9 +1088,9 @@ step("拓扑影子：点外面那一圈不落子", () => {
   const n = Game.session.board.nx;
   const w = Game.el.layerBase.clientWidth, h = Game.el.layerBase.clientHeight;
   const lay = Game.gridLayout(w, h, n, n);
-  const sx = (i) => lay.ox + i * lay.cs;
+  const sx = (i) => lay.ox + (n - 1 - i) * lay.cs;
   const sy = (j) => h - (lay.oy + j * lay.cs);
-  // 壳上一格（x = n，也就是棋盘右边外面那一列）
+  // 壳上一格（x = n，从 -z 看时位于棋盘左侧）。
   const out = Game.cellFromEvent({ clientX: sx(n), clientY: sy(7) }, Game.el.layerBase);
   if (out) throw new Error("壳上不该能落子，却命中了 " + JSON.stringify(out));
   // 而棋盘内那一列必须照常能点
@@ -1861,7 +1861,7 @@ step("长方体棋盘：面板交织点换算往返一致，且板外一格必�
   Game.setActiveLayer(4);
   const w = Game.el.layerBase.clientWidth, h = Game.el.layerBase.clientHeight;
   const lay = Game.gridLayout(w, h, d[0], d[1]);
-  const sx = (i) => lay.ox + i * lay.cs;
+  const sx = (i) => lay.ox + (d[0] - 1 - i) * lay.cs;
   const sy = (j) => h - (lay.oy + j * lay.cs);
 
   for (const [cx, cy] of [[0, 0], [7, 19], [7, 0], [0, 19], [3, 14]]) {
@@ -1871,7 +1871,7 @@ step("长方体棋盘：面板交织点换算往返一致，且板外一格必�
       throw new Error("换算错位：期望 (" + cx + "," + cy + ") 实际 (" + cell.x + "," + cell.y + ")");
   }
   // x 和 y 的边长不同，边界必须各按各的判 —— 用同一个 n 判会让短边之外也能点中
-  const outX = Game.cellFromEvent({ clientX: sx(0) - lay.cs, clientY: sy(10) }, Game.el.layerBase);
+  const outX = Game.cellFromEvent({ clientX: sx(d[0] - 1) - lay.cs, clientY: sy(10) }, Game.el.layerBase);
   if (outX) throw new Error("x 方向板外一格应落空，却命中 " + JSON.stringify(outX));
   const outY = Game.cellFromEvent({ clientX: sx(3), clientY: h - (lay.oy - lay.cs) }, Game.el.layerBase);
   if (outY) throw new Error("y 方向板外一格应落空，却命中 " + JSON.stringify(outY));
@@ -3218,6 +3218,29 @@ step("相机拖拽：两个轴同一个隐喻 —— 内容跟着手指走", () 
   cam.yaw = -32; cam.pitch = 24;
 });
 
+step("相机拖拽：俯视左拖使标记顺时针移动，右拖回到原位", () => {
+  const cam = Game.camera;
+  const previous = [cam.yaw, cam.pitch];
+  function screenPoint() {
+    const view = cam.view([0, 0], 400);
+    // 世界 +x 的标记，返回画布坐标系（y 朝下），以投影中心为原点。
+    return [view[0], -view[1]];
+  }
+  try {
+    cam.yaw = 0;
+    cam.pitch = camConst("CAM_POLE");
+    const [x0, y0] = screenPoint();
+    Game.applyDrag(-100, 0);
+    const [x1, y1] = screenPoint();
+    if (!(x0 * y1 - y0 * x1 > 0)) throw new Error("从上方看，左拖应顺时针旋转");
+    Game.applyDrag(100, 0);
+    const [x2, y2] = screenPoint();
+    if (Math.hypot(x2 - x0, y2 - y0) > 1e-8) throw new Error("反向等距拖动应回到原位");
+  } finally {
+    [cam.yaw, cam.pitch] = previous;
+  }
+});
+
 step("相机拖拽：垂直方向不会在极点附近震荡（这是被砍掉的'翻越极点'版本的病）", () => {
   const cam = Game.camera;
   const DEG = camConst("CAM_DEG_PER_PX");
@@ -3441,7 +3464,7 @@ step("单层棋盘：放大之后 cellFromEvent 仍然命中【同一格】", ()
     // 把某几格的【交织点】按当前布局换算成屏幕坐标，再交给 cellFromEvent，
     // 必须拿回同一格。放大之后坐标系变了，这条是"看到的 = 点到的"的离线版
     for (const [cx, cy] of [[0, 0], [7, 7], [14, 0], [3, 11]]) {
-      const sx = r.left + lay.ox + cx * lay.cs;
+      const sx = r.left + lay.ox + (15 - 1 - cx) * lay.cs;
       const sy = r.top + (h - (lay.oy + cy * lay.cs));   // canvas 的 y 向下
       const got = Game.cellFromEvent({ clientX: sx, clientY: sy }, c);
       if (!got || got.x !== cx || got.y !== cy)

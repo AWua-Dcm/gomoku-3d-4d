@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.1.2">
+<meta name="application-version" content="5.2.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>五子魔方</title>
@@ -2529,7 +2529,11 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 #highSetup::selection, #highSetup *::selection { color: white; background: var(--high-accent); }
 #highSetup:focus { outline: none; }
 #highSetup::backdrop { background: transparent; }
-#highSetup.high-mode-fading { pointer-events: none; will-change: opacity; }
+#highSetup.high-pixel-transition { pointer-events: none; }
+#highSetup .high-transition-pixels {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 120; pointer-events: none;
+}
 #highSetup :focus-visible { outline: 2px solid var(--high-accent); outline-offset: 4px; }
 
 .high-content {
@@ -2537,17 +2541,21 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   margin-inline: auto;
   padding: clamp(10px, 1.5vw, 24px) clamp(12px, 3vw, 42px) 16px;
 }
-.high-picker-area { min-width: 0; }
+.high-picker-area { min-width: 0; display: grid; grid-template-rows: minmax(180px, 1fr) auto; }
+.high-picker-footer { position: relative; min-width: 0; padding-block-end: 10px; }
 @media (min-width: 1000px) and (orientation: landscape) {
   .high-content:not(.hm-active) {
     display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(320px, 1fr);
-    min-height: 100%; grid-template-rows: auto minmax(min-content, 1fr);
-    column-gap: clamp(20px, 3vw, 52px); row-gap: 12px;
-    align-items: safe center;
+    min-height: 100%; grid-template-rows: auto auto minmax(0, 1fr);
+    column-gap: clamp(20px, 3vw, 52px); row-gap: 10px;
   }
   .high-content:not(.hm-active) > .high-header { grid-column: 1 / -1; }
-  .high-content:not(.hm-active) .high-options { width: 100%; margin: 0; align-self: safe center; }
-  .high-picker-area .high-wheel { height: clamp(190px, 23vw, 345px); }
+  .high-content:not(.hm-active) > .high-mode-nav { grid-column: 1; grid-row: 2; }
+  .high-picker-area { grid-column: 1; grid-row: 3; }
+  .high-content:not(.hm-active) .high-options {
+    grid-column: 2; grid-row: 2 / 4; width: 100%; margin: 0; align-self: safe center;
+  }
+  .high-picker-area .high-wheel { min-height: clamp(270px, 47dvh, 550px); height: 100%; }
 }
 .high-header {
   display: grid;
@@ -2592,16 +2600,17 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 
 .high-mode-nav {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr));
-  max-width: 720px; margin: 10px auto 0; gap: 6px;
+  position: sticky; top: 0; z-index: 14;
+  width: min(100%, 720px); margin: 0 auto; padding: 5px 0; gap: 6px;
 }
 #highSetup .high-mode-nav button { min-width: 0; padding: 7px; overflow-wrap: anywhere; }
 .high-wheel {
-  position: relative; isolation: isolate; overflow: hidden; touch-action: pan-y;
-  width: 100%; height: clamp(119px, 32vw, 310px); margin: 0 auto;
+  position: relative; isolation: isolate; touch-action: pan-y;
+  width: 100%; height: clamp(215px, 43vw, 350px); margin: 0 auto;
 }
 #highSetup .high-card {
-  position: absolute; inset: 50% auto auto 50%;
-  width: 0; text-align: center; color: var(--high-ink);
+  position: absolute; inset: 0 auto 0 50%;
+  width: var(--high-preview-width, 0px); text-align: center; color: var(--high-ink);
 }
 #highSetup .high-wheel[data-turning] .high-card { pointer-events: none; }
 #highSetup .high-content .high-card-picker {
@@ -2612,9 +2621,8 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 .high-card:not([aria-current="true"]) canvas { background: none; }
 .high-mode-heading { text-align: center; }
 .high-card canvas {
-  display: block; width: 100%; aspect-ratio: 960 / 510;
+  display: block; width: 100%; height: 100%;
   touch-action: pan-y; cursor: grab;
-  background: radial-gradient(ellipse at center, #efe4f4 35%, #efe4f400 76%);
 }
 .high-card canvas:active { cursor: grabbing; }
 #highSetup .high-card canvas:focus-visible { outline-offset: -3px; border-radius: 4px; }
@@ -2705,7 +2713,9 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 .high-rule-buttons {
   display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
 }
-.high-rule-footer #highTimingPanel { margin-block:8px; }
+.high-rule-footer #highTimingPanel {
+  position: absolute; z-index: 18; inset-inline: 0; bottom: calc(100% + 5px); margin: 0 auto;
+}
 .high-rule-actions { padding-top:8px; }
 .high-rule-footer p { margin: 0 auto 12px; padding-top: 8px; color: var(--high-soft-ink); font-size: 12.5px; line-height: 1.3; }
 #highSetup :is(#highTimingBtn, #highConfirmMove, #highTimingPanel button) {
@@ -2749,6 +2759,10 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   justify-content: center;
   gap: 10px;
 }
+#highSetup [data-high-cpu][hidden] {
+  display: grid; visibility: hidden; pointer-events: none;
+}
+.high-setting-row[data-high-cpu]:has(.high-level) { min-height: 79px; }
 .high-setting-row {
   display: grid;
   grid-column: 1 / -1;
@@ -2787,8 +2801,17 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   color: var(--high-soft-ink);
 }
 .high-extras {
-  width: min(100%, 460px);
-  margin: 14px auto 0;
+  position: relative; width: min(100%, 460px); margin: 14px auto 0;
+}
+.high-extras[open] { z-index: 18; }
+.high-options .high-extras > :is(.high-extras-list, .high-param-list) {
+  position: absolute; inset-inline: 0; top: calc(100% + 6px);
+  max-height: var(--high-menu-height, 280px); overflow-y: auto; overscroll-behavior: contain;
+  margin: 0; border: 1px solid var(--high-edge); border-radius: 7px;
+  background: var(--high-glass); box-shadow: 0 10px 24px #56316d26; backdrop-filter: blur(16px);
+}
+.high-options .high-extras[data-open-up] > :is(.high-extras-list, .high-param-list) {
+  top: auto; bottom: calc(100% + 6px);
 }
 .high-extras summary {
   display: flex;
@@ -2840,7 +2863,10 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 .high-extra-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--high-accent); }
 .high-extra-name { display: block; font-size: 13px; font-weight: 650; }
 .high-extra-note { display: block; margin-top: 2px; color: var(--high-soft-ink); font-size: 12px; line-height: 1.45; }
-.high-preset-description { grid-column: 1 / -1; contain: inline-size; min-width: 0; text-align: center; }
+.high-preset-description {
+  grid-column: 1 / -1; contain: inline-size; min-width: 0; block-size: 79px;
+  overflow: auto; text-align: center;
+}
 .high-preset-description .high-preset-copy { margin-bottom: 0; }
 .high-preset-plain {
   margin: 4px auto 1px;
@@ -2849,7 +2875,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
   line-height: 1.45;
 }
 .high-size { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-.high-param-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 9px; padding-top: 7px; }
+.high-param-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 5px 9px; padding: 8px; }
 .high-param { display: flex; align-items: center; justify-content: space-between; gap: 5px; font-size: 13px; }
 #highSetup :is(.high-size, .high-param) input {
   width: 69px; min-width: 55px; min-height: 32px;
@@ -3175,7 +3201,7 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 }
 .high-guide {
   width: min(100%, 740px);
-  margin: -8px auto 12px;
+  margin: 0 auto;
   color: var(--high-ink);
 }
 .high-guide > summary {
@@ -3197,17 +3223,16 @@ body button.sel:hover, #setup .row button.sel:hover, #setup #startBtn:hover { ba
 .high-guide > summary:hover { background: #fbf3ff; }
 .high-guide[open] > summary::after { transform: rotate(225deg) translateY(-.13em); }
 .high-guide dl {
-  display: grid;
-  grid-template-columns: minmax(5em, auto) 1fr;
-  gap: 10px 16px;
-  margin: 14px 0 0;
-  padding: 16px 18px;
-  border-top: 1px solid var(--high-edge);
-  color: var(--high-soft-ink);
-  background: #f7edfb8a;
-  font-size: 14px;
-  line-height: 1.55;
+  position: absolute; z-index: 15; bottom: calc(100% + 8px); inset-inline: 0;
+  display: grid; grid-template-columns: minmax(5em, auto) 1fr;
+  gap: 8px 14px; max-height: min(30dvh, 245px); overflow: auto;
+  margin: 0; padding: 12px 16px;
+  border: 1px solid var(--high-edge); border-radius: 8px;
+  color: var(--high-soft-ink); background: var(--high-glass);
+  box-shadow: 0 10px 24px #56316d26; backdrop-filter: blur(16px);
+  font-size: 14px; line-height: 1.55;
 }
+.high-guide:not([open]) dl { display: none; }
 .high-guide dt { font-weight: 700; color: var(--high-ink); }
 .high-guide dd { margin: 0; }
 @media (max-width: 590px) {
@@ -7974,12 +7999,12 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
         </details>
       </nav>
     </header>
-    <div class="high-picker-area">
     <div class="high-mode-nav" id="highDimensionsNav" role="group" aria-label="选择维度">
       <button type="button" data-high-dimension="0" aria-pressed="true">五维</button>
       <button type="button" data-high-dimension="1" aria-pressed="false">六维</button>
       <button type="button" data-high-dimension="2" aria-pressed="false">七维</button>
     </div>
+    <div class="high-picker-area">
     <div class="high-wheel" id="highWheel" role="group" aria-label="选择维度">
       <article class="high-card" data-high-card="0" aria-current="true">
         <canvas class="high-scene" width="960" height="510" role="img" tabindex="0" aria-label="五维·因果诸界" aria-describedby="highSceneHelp"></canvas>
@@ -7994,6 +8019,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
         <button type="button" class="high-card-picker" aria-label="七维·关联织局" tabindex="-1" hidden></button>
       </article>
     </div>
+    <div class="high-picker-footer">
     <div class="high-mode-heading">
       <h2 class="high-card-name" id="highModeName">五维·因果诸界</h2>
       <p class="high-card-copy" id="highModeCopy"></p>
@@ -8003,6 +8029,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       <summary id="highGuideLabel" aria-controls="highGuideBody">玩法介绍</summary>
       <dl id="highGuideBody"></dl>
     </details>
+    </div>
     </div>
 
     <div class="high-options">
@@ -15531,6 +15558,8 @@ function applyStatic() {
  * 所以任何形状都框得住，相机参数不用动。
  */
 function cellSize(dims) { return 10 / Math.max(dims[0], dims[1], dims[2]); }
+/** -z 侧正视一层时，世界 +x 指向左侧。列号与 x 的换算互为逆运算。 */
+function layerViewColumn(nx, x) { return nx - 1 - x; }
 
 /* --------------------------------------------------------------------------
    拓扑（贯通）的"影子子"。
@@ -15984,6 +16013,11 @@ class OrbitCamera {
     this.homeDistance = need;
     this.distance = Math.max(this.minDistance, Math.min(this.maxDistance, resetDistance ? need : this.distance));
     return need;
+  }
+  orbit(deltaYaw, deltaPitch, pole) {
+    // From above (+y), a negative yaw delta turns the board clockwise on screen.
+    this.yaw += deltaYaw;
+    this.pitch = Math.max(-pole, Math.min(pole, this.pitch + deltaPitch));
   }
   reset() { this.yaw = -32; this.pitch = 24; }
 }
@@ -16745,7 +16779,7 @@ const Game = {
       "chip","status","rule","info","boardWrap","timelineWrap","timeline","layerBase","layerOverlay","prevLayer","nextLayer",
       "clockHud","clockBlack","clockWhite","clockMove","clockTotal","clockLimitRow","clockLimit",
       "topLayer","layerLabel","stripWrap","strip","undoBtn","restartBtn","swapBtn","setupBtn","quitBtn",
-      "setup","firstBlack","firstWhite","sizeSummary","startBtn","tutorialBtn","view","stage","previewTag",
+      "setup","highSetup","firstBlack","firstWhite","sizeSummary","startBtn","tutorialBtn","view","stage","previewTag",
       "viewControls","matchNav",
       "confirmMoveBtn","restoreSizeGl","restoreSizeLayer","timingBtn","timingPanel","timingClose","timingOnRow","timingOff","timingOn",
       "timingLimitRow","timingNoLimit","timingLimit","timingRangeRow","timingRangeInput","timingRangeHint",
@@ -19184,7 +19218,7 @@ const Game = {
     const w = Math.max(1, Math.round(canvas.clientWidth * dpr));
     const h = Math.max(1, Math.round(canvas.clientHeight * dpr));
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
-    // y 轴翻转为向上：右侧面板画的就是"从 -z 正视第 k 层"，y 方向必须和三维世界一致
+    // 画布原点从左下开始，保持世界 +y 朝上。横轴由 layerViewColumn 换算。
     ctx.setTransform(dpr, 0, 0, -dpr, 0, h);
     return { w: w, h: h, dpr: dpr };
   },
@@ -19206,11 +19240,7 @@ const Game = {
     this.layout.cell = lay.cs;
     const board = this.session.board;
     const cs = lay.cs;
-    // 交织点 / 格线的屏幕坐标。面板的坐标约定就这一条，
-    // drawLayerOverlay 和 cellFromEvent 里各有一份一模一样的副本 ——
-    // 三处必须同时改。改之前它们各写各的，于是面板用格心、三维用格点，
-    // 两边差半格错了很久都没人发现。
-    const px = (i) => lay.ox + i * cs;
+    const px = (i) => lay.ox + layerViewColumn(nx, i) * cs;
     const py = (j) => lay.oy + j * cs;
 
     // 【拓扑模式：棋盘外面那一圈】先铺壳的底 —— 颜色和板面不同，让"壳"读起来是
@@ -19362,7 +19392,7 @@ const Game = {
     const board = this.session.board;
 
     // 交织点的屏幕坐标 —— 与 drawLayerBase 里 px()/py() 同一套约定
-    const px = (i) => lay.ox + i * lay.cs;
+    const px = (i) => lay.ox + layerViewColumn(dims[0], i) * lay.cs;
     const py = (j) => lay.oy + j * lay.cs;
 
     // 最后一手
@@ -19566,8 +19596,7 @@ const Game = {
             const s = board.get(x, y, z);
             if (s === EMPTY) continue;
             ctx.globalAlpha = 1;
-            // canvas 的 y 向下，而三维世界里 y 向上，这里翻一下，缩略图才和 3D 视图同向
-            const sx = x0 + x * cs, sy = y0 + (ny - 1 - y) * cs;
+            const sx = x0 + layerViewColumn(nx, x) * cs, sy = y0 + (ny - 1 - y) * cs;
             // 【v3.1.1 相位光圈，缩略图版】这一格只有 3 像素见方，画不下真正的"薄光"，
             // 就用同一套语义的最小写法：子外面套一个 1px 的相位色方框。
             // 挤不下（px 太小）时**宁可不画**，也不退回"淡显"—— 同一种信息在一个页面里
@@ -20116,7 +20145,7 @@ const Game = {
     // 用 floor 算格子再当格点用，落子点会整体偏 (-0.5,-0.5)，而且越往右下偏得越多。
     // round 还有个附带好处 —— 每个交织点的命中区向外扩了半格，
     // 所以最外圈（x=0、y=ny-1 这些）也点得到，不会因为贴着板边而点不中。
-    const x = Math.round((mx - lay.ox) / lay.cs);
+    const x = layerViewColumn(nx, Math.round((mx - lay.ox) / lay.cs));
     const y = Math.round((r.height - my - lay.oy) / lay.cs);  // 翻回 y 向上
     if (x < 0 || y < 0 || x >= nx || y >= ny) return null;
     return { x: x, y: y };
@@ -20146,9 +20175,7 @@ const Game = {
    * 换句话说【两轴同号不是顺手改的，是回到了"直接操纵"这个共同约定】。
    */
   applyDrag(dx, dy) {
-    const cam = this.camera;
-    cam.yaw += dx * CAM_DEG_PER_PX;
-    cam.pitch = Math.max(-CAM_POLE, Math.min(CAM_POLE, cam.pitch + dy * CAM_DEG_PER_PX));
+    this.camera.orbit(dx * CAM_DEG_PER_PX, dy * CAM_DEG_PER_PX, CAM_POLE);
   },
 
   /**
@@ -22564,8 +22591,10 @@ const Game = {
       this.toastTimer -= Math.min(0.2, dt || 0);
       if (this.toastTimer <= 0) this.el.toast.classList.remove("on");
     }
-    if (this.setupOpen) this.drawPreview(dt);
-    else this.draw3D();
+    if (this.setupOpen) {
+      // Keep the last painted board behind the higher-dimensional dialog.
+      if (!this.el.highSetup?.open) this.drawPreview(dt);
+    } else this.draw3D();
     // 棋钟在 RAF 里刷，内部 50ms 节流；setup/教学期间自动收起（见 updateClockHud）。
     this.updateClockHud();
     requestAnimationFrame(() => this.loop());
@@ -25966,7 +25995,8 @@ function bindHigherMatch(container, onSwapFirst) {
   el.stoneBlack.addEventListener('click', () => setFilter(BLACK));
   el.stoneWhite.addEventListener('click', () => setFilter(WHITE));
   const turnView = (dx, dy) => {
-    yaw += dx;
+    // This view projects onto a canvas with +y down, so increasing yaw turns it clockwise.
+    yaw -= dx;
     pitch = Math.max(-1.24, Math.min(1.24, pitch + dy));
     paint();
   };
@@ -26050,7 +26080,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   const ctx = canvas.getContext('2d');
   if (!ctx?.createImageData) return () => {};
   const first = performance.now();
-  let timer, pixels, levels, breathA, breathB;
+  let frame, pixels, levels, phases, rates, speedVariations, amplitudes;
   const palette = Array.from({length: 114}, (_, i) => {
     const light = .849 + i * .001;
     // One hue (281°) and one saturation. Only the lightness can vary.
@@ -26076,15 +26106,17 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   function measure() {
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (!width || !height) return false;
-    const size = width > 800 ? 7 : 5;
+    const size = width > 800 ? 14 : 10;
     const columns = Math.ceil(width / size), rows = Math.ceil(height / size);
     if (pixels?.width === columns && pixels.height === rows) return true;
     canvas.width = columns;
     canvas.height = rows;
     pixels = ctx.createImageData(columns, rows);
     levels = new Float32Array(columns * rows);
-    breathA = new Float32Array(levels.length);
-    breathB = new Float32Array(levels.length);
+    phases = new Float32Array(levels.length);
+    rates = new Float32Array(levels.length);
+    speedVariations = new Float32Array(levels.length);
+    amplitudes = new Float32Array(levels.length);
     const span = Math.max(columns, rows);
     for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < columns; x++, i++) {
       const u = x / span, v = y / span;
@@ -26093,31 +26125,39 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       const grain = field(u * 11.4 - 3, v * 10.7 + 9, 221) - .5;
       const dither = random(x, y, 56) - .5;
       levels[i] = 64 + sweep * 72 + grain * 27 + dither * 19;
-      breathA[i] = (field(u * 4.1 - 8, v * 3.6 + 1, 42) - .5) * 29;
-      breathB[i] = (field(u * 4.2 + 2, v * 5.3 - 4, 84) - .5) * 19;
+      phases[i] = field(u * 4.1 - 8, v * 3.6 + 1, 42) * 7 + dither * 1.55;
+      rates[i] = .23 + field(u * 3.4 + 2, v * 5.1 - 4, 84) * .23 + random(x, y, 205) * .07;
+      speedVariations[i] = random(x, y, 171);
+      amplitudes[i] = 6 + field(u * 6.1 + 5, v * 3.2, 153) * 9;
       pixels.data[i * 4 + 3] = 255;
     }
     return true;
   }
 
   function refresh() {
-    clearTimeout(timer);
+    cancelAnimationFrame(frame);
     if (!dialog.open || document.hidden || !measure()) return;
     const t = reducedMotion.matches ? 0 : (performance.now() - first) / 1000;
-    const a = Math.sin(t * .28), b = Math.sin(t * .403);
     for (let i = 0, offset = 0; i < levels.length; i++, offset += 4) {
-      const shade = Math.max(0, Math.min(palette.length - 1, Math.round(levels[i] + a * breathA[i] + b * breathB[i])));
+      const variation = speedVariations[i];
+      const frequency = .15 + variation * .22;
+      const baseSpeed = 1.62 + variation * .26;
+      // Integrating the speed modulation keeps the phase continuous at every speed.
+      const phase = phases[i] + rates[i] * (baseSpeed * t +
+        .12 / frequency * (Math.sin(frequency * t + phases[i]) - Math.sin(phases[i])));
+      const light = levels[i] + Math.sin(phase) * amplitudes[i];
+      const shade = Math.max(0, Math.min(palette.length - 1, Math.round(light)));
       const [r, g, blue] = palette[shade];
       pixels.data[offset] = r;
       pixels.data[offset + 1] = g;
       pixels.data[offset + 2] = blue;
     }
     ctx.putImageData(pixels, 0, 0);
-    if (!reducedMotion.matches) timer = setTimeout(refresh, 90);
+    if (!reducedMotion.matches) frame = requestAnimationFrame(refresh);
   }
   document.addEventListener('visibilitychange', refresh);
   reducedMotion.addEventListener('change', refresh);
-  dialog.addEventListener('close', () => clearTimeout(timer));
+  dialog.addEventListener('close', () => { if (!dialog.open) cancelAnimationFrame(frame); });
   new ResizeObserver(refresh).observe(dialog);
   return refresh;
 }
@@ -26146,11 +26186,9 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   let mountedPanels = [];
   let frontPanel, panelReturnFocus;
   const cards = [...wheel.querySelectorAll('[data-high-card]')];
-  const scenes = cards.map((card, index) => {
-    const model = buildScene(index);
-    const overview = {...model, camera: Object.assign(new OrbitCamera(), model.camera), pan: model.pan.slice()};
-    return {canvas: card.querySelector('canvas'), picker: card.querySelector('.high-card-picker'), model, overview};
-  });
+  const scenes = cards.map((card, index) => ({
+    canvas: card.querySelector('canvas'), picker: card.querySelector('.high-card-picker'), model: buildScene(index),
+  }));
   const touchPointer = matchMedia('(pointer: coarse)');
   const presets = [...screen.querySelectorAll('[data-high-preset]')];
   const settings = [...screen.querySelectorAll('[data-high-field]')];
@@ -26453,9 +26491,10 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     return {row, input, title, note};
   });
   let focused = 0;
-  let wheelAngle = 0, wheelFrame = 0, lastWheel = -Infinity;
+  let wheelAngle = 0, wheelFrame = 0, wheelTimer = 0;
+  let wheelWidth = 0, wheelHeight = 0, wheelDpr = 0;
   const fullTurn = Math.PI * 2, turnStep = fullTurn / cards.length;
-  let pending = false, modeAnimation;
+  let pending = false, transitionFrame = 0, transitionLayer = null;
 
   function renderGuide() {
     const [label, entries] = guideCopy[LANG];
@@ -26659,7 +26698,10 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     settings.forEach(button => {
       button.setAttribute('aria-pressed', String(selection[button.dataset.highField] === button.dataset.highValue));
     });
-    cpuOnly.forEach(group => { group.hidden = selection.opponent !== 'cpu'; });
+    cpuOnly.forEach(group => {
+      group.hidden = selection.opponent !== 'cpu';
+      group.inert = group.hidden;
+    });
     level.value = selection.level;
     level.style.setProperty('--pct', (Number(level.value) / Number(level.max) * 100) + '%');
     const levelName = Game.aiLevelNameText(Number(selection.level));
@@ -26697,22 +26739,29 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
 
   function placeWheel(angle) {
     wheelAngle = angle;
-    const width = wheel.clientWidth;
+    if (!wheelWidth) return;
+    const baseWidth = Math.min(650, wheelWidth * .56);
     const positions = cards.map((card, index) => {
       const theta = angle + index * turnStep;
       const depth = (1 + Math.cos(theta)) * .5;
-      const x = width * .442 * Math.sin(theta);
-      const size = Math.min(650, width * (.16 + .40 * depth ** 2));
+      const x = wheelWidth * .442 * Math.sin(theta);
+      const size = Math.min(650, wheelWidth * (.16 + .40 * depth ** 2));
       return {card, depth, x, size};
     }).sort((a, b) => b.depth - a.depth);
     const visible = [];
+    const fade = value => {
+      const p = Math.max(0, Math.min(1, value));
+      return p * p * (3 - 2 * p);
+    };
     for (const {card, depth, x, size} of positions) {
       const left = x - size / 2, right = x + size / 2;
-      const overlap = visible.some(other => left < other.right + 2 && right > other.left - 2);
-      const opacity = overlap ? 0 : Math.min(1, Math.max(0, (depth - .11) * 5.4));
-      if (opacity) visible.push({left, right});
-      card.style.width = size + 'px';
-      card.style.transform = 'translate(calc(-50% + ' + x + 'px), calc(-50% + ' + (1 - depth) * 18 + 'px))';
+      let opacity = fade((depth - .11) * 5.4);
+      for (const other of visible) {
+        const overlap = Math.min(right, other.right) - Math.max(left, other.left);
+        opacity *= 1 - other.opacity * fade(1 + overlap / 16);
+      }
+      if (opacity) visible.push({left, right, opacity});
+      card.style.transform = 'translateX(calc(-50% + ' + x + 'px)) scale(' + size / baseWidth + ')';
       card.style.zIndex = String(Math.round(depth * 100));
       card.style.opacity = String(opacity);
       card.style.visibility = opacity ? 'visible' : 'hidden';
@@ -26720,14 +26769,25 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   }
 
   function drawWheel() {
-    scenes.forEach(({canvas, model, overview}, index) => drawArt(canvas, index === focused ? model : overview));
+    const width = wheel.clientWidth, height = wheel.clientHeight;
+    if (!width || !height) return;
+    const dpr = window.devicePixelRatio || 1;
+    if (width !== wheelWidth || height !== wheelHeight || dpr !== wheelDpr) {
+      wheelWidth = width;
+      wheelHeight = height;
+      wheelDpr = dpr;
+      wheel.style.setProperty('--high-preview-width', Math.min(650, width * .56) + 'px');
+      scenes.forEach(({canvas, model}) => drawArt(canvas, model));
+    }
+    placeWheel(wheelAngle);
   }
 
   function settleWheel(angle = -focused * turnStep) {
     cancelAnimationFrame(wheelFrame);
-    wheelFrame = 0;
+    clearTimeout(wheelTimer);
+    wheelFrame = wheelTimer = 0;
     delete wheel.dataset.turning;
-    placeWheel(angle);
+    wheelAngle = angle;
     drawWheel();
   }
 
@@ -26780,6 +26840,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     if (next === focused) return;
     const wasOnWheel = wheel.contains(document.activeElement);
     cancelAnimationFrame(wheelFrame);
+    clearTimeout(wheelTimer);
     const from = wheelAngle, ideal = -next * turnStep;
     const target = ideal + Math.round((from - ideal) / fullTurn) * fullTurn;
     focused = next;
@@ -26799,6 +26860,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       wheelFrame = requestAnimationFrame(advance);
     }
     wheelFrame = requestAnimationFrame(advance);
+    wheelTimer = setTimeout(finish, 470);
   }
 
   function turnWheel(direction) {
@@ -26923,20 +26985,55 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       pan.fill(0);
     };
     reset();
-    return {camera, pan, boards, tones, faces, grid, links, rings, stones, labels, reset};
+    const bounds = [
+      ...faces.flatMap(face => face.vertices), ...links.flatMap(link => link.points),
+      ...rings.flatMap(ring => ring.points), ...stones.map(stone => stone.pos), ...labels.map(label => label.pos),
+    ];
+    return {camera, pan, boards, tones, faces, grid, links, rings, stones, labels, bounds, reset};
   }
 
   function drawArt(canvas, scene) {
     const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    const {width, height} = canvas;
-    const displayScale = (canvas.clientWidth || width) / width;
-    const {camera, pan, boards, tones, faces, grid, links, rings, stones, labels} = scene;
-    const view = camera.view(pan, height);
+    const cssWidth = canvas.clientWidth, cssHeight = canvas.clientHeight;
+    if (!ctx || !cssWidth || !cssHeight) return;
+    const ratio = Math.min(2, window.devicePixelRatio || 1);
+    const width = Math.round(cssWidth * ratio), height = Math.round(cssHeight * ratio);
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+    const displayScale = cssWidth / width;
+    const {camera, pan, boards, tones, faces, grid, links, rings, stones, labels, bounds} = scene;
+    const view = camera.view([0, 0], height);
     const vp = M4.multiply(M4.perspective(camera.fov, width / height, .1, 100), view);
-    const project = pos => {
+    const projectRaw = pos => {
       const [x, y, z] = M4.transformPoint(vp, pos);
       return [(x + 1) * width / 2, (1 - y) * height / 2, z, -M4.transformPoint(view, pos)[2]];
+    };
+
+    // Fit the complete scene after changing the camera. Clamp the pan to the
+    // remaining room so a model can't end at the bitmap's invisible edge.
+    let left = Infinity, right = -Infinity, top = Infinity, bottom = -Infinity;
+    for (const pos of bounds) {
+      const [x, y] = projectRaw(pos);
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = Math.max(bottom, y);
+    }
+    const gutter = Math.min(width, height) * .064;
+    const spanX = Math.max(1, right - left), spanY = Math.max(1, bottom - top);
+    const fit = Math.min(1, (width - 2 * gutter) / spanX, (height - 2 * gutter) / spanY);
+    const glyphScale = height * fit / 510;
+    const roomX = Math.max(0, (width - spanX * fit) / 2 - gutter);
+    const roomY = Math.max(0, (height - spanY * fit) / 2 - gutter);
+    const centerX = width / 2 - (left + right) * fit / 2;
+    const centerY = height / 2 - (top + bottom) * fit / 2;
+    const panX = Math.max(-roomX, Math.min(roomX, pan[0]));
+    const panY = Math.max(-roomY, Math.min(roomY, pan[1]));
+    const project = pos => {
+      const [x, y, depth, distance] = projectRaw(pos);
+      return [x * fit + centerX + panX, y * fit + centerY + panY, depth, distance];
     };
     const trace = points => {
       ctx.beginPath();
@@ -26966,7 +27063,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     ctx.lineCap = 'round';
     for (const {center: [x,y,z], half} of boards) {
       const [sx, sy, , distance] = project([x, y - half[1] - .49, z]);
-      const radius = (1100 + 725 * half[0]) / distance;
+      const radius = (1100 + 725 * half[0]) * glyphScale / distance;
       ctx.save();
       ctx.translate(sx, sy);
       ctx.scale(1, .24);
@@ -26990,13 +27087,13 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     const lines = grid.map(({start, end, edge}) => {
       const a = project(start), b = project(end);
       return {depth: (a[2] + b[2]) / 2, draw: () => {
-        stroke([a, b], edge ? tones.frame : tones.grid, edge ? 2.65 : 1.18);
+        stroke([a, b], edge ? tones.frame : tones.grid, (edge ? 2.25 : .9) / displayScale);
       }};
     });
     const pieces = stones.map(({pos, kind, number}) => {
       const [x, y, depth, distance] = project(pos);
-      const projectedRadius = ({dark: 115, light: 115, amber: 270, echo: 255, cloud: 440, candidate: 245, rose: 260, violet: 260})[kind] / distance;
-      const radius = number ? Math.max(projectedRadius, 6.5 / displayScale) : projectedRadius;
+      const projectedRadius = ({dark: 115, light: 115, amber: 270, echo: 255, cloud: 440, candidate: 245, rose: 260, violet: 260})[kind] * glyphScale / distance;
+      const radius = number ? Math.max(projectedRadius, 8 / displayScale) : projectedRadius;
       // The numbered marks annotate the example; keep both ends readable over crossing links.
       return {depth: number ? -Infinity : depth, draw: () => {
         const paint = ctx.createRadialGradient(x - radius * .3, y - radius * .38, 0, x, y, radius);
@@ -27053,7 +27150,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       const [x, y] = project(pos);
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.font = '650 ' + Math.round(Math.max(23, 10 / displayScale)) + 'px system-ui, sans-serif';
+      ctx.font = '650 ' + Math.round(Math.max(23 * glyphScale, 9.5 / displayScale)) + 'px system-ui, sans-serif';
       ctx.lineWidth = 5.5;
       ctx.strokeStyle = '#f5eafd';
       ctx.strokeText(text, x, y);
@@ -27067,8 +27164,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     const draw = () => drawArt(canvas, scene);
     const scaled = (dx, dy) => [dx * canvas.width / canvas.clientWidth, dy * canvas.height / canvas.clientHeight];
     const rotate = (dx, dy) => {
-      scene.camera.yaw -= dx * .48;
-      scene.camera.pitch = Math.max(-78, Math.min(78, scene.camera.pitch + dy * .48));
+      scene.camera.orbit(dx * .48, dy * .48, 78);
     };
     const shift = (dx, dy) => {
       const [x, y] = scaled(dx, dy);
@@ -27152,46 +27248,145 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   }
 
   function resetModeTransition() {
-    const animation = modeAnimation;
-    modeAnimation = null;
+    cancelAnimationFrame(transitionFrame);
+    transitionFrame = 0;
     pending = false;
-    animation?.cancel();
-    screen.style.removeProperty('opacity');
-    screen.classList.remove('high-mode-fading');
+    screen.style.removeProperty('mask-image');
+    screen.style.removeProperty('-webkit-mask-image');
+    screen.classList.remove('high-pixel-transition');
+    transitionLayer?.remove();
+    transitionLayer = null;
     if (screen.open) content.inert = !!frontPanel;
+  }
+
+  function createPixelTransition(width, height) {
+    const size = width < 700 ? 6 : 10;
+    const columns = Math.ceil(width / size), rows = Math.ceil(height / size);
+    const maskSteps = 20, tintSteps = 6;
+    const starts = new Float32Array(columns * rows);
+    const spans = new Float32Array(starts.length);
+    const curves = new Float32Array(starts.length);
+    const tones = new Int8Array(starts.length);
+    const noise = (index, seed) => {
+      let n = Math.imul(index ^ seed, 0x45d9f3b);
+      n = Math.imul(n ^ (n >>> 16), 0x45d9f3b);
+      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
+    };
+    let end = 0;
+    for (let y = 0, i = 0; y < rows; y++) for (let x = 0; x < columns; x++, i++) {
+      const dx = (x + .5) * size / width - .5;
+      const dy = (y + .5) * size / height - .5;
+      const angle = Math.atan2(dy, dx);
+      const radius = Math.hypot(dx, dy) * (1 + .09 * Math.sin(angle * 5) + .06 * Math.cos(angle * 9));
+      const sweep = (radius / .72) ** (width < 700 ? .9 : .72);
+      starts[i] = .025 + sweep * .64 + noise(i, 907) * .20;
+      spans[i] = .19 + noise(i, 1319) * .15;
+      curves[i] = (noise(i, 2749) - .5) * 1.4;
+      tones[i] = noise(i, 2161) > .26 ? 1 : -1;
+      end = Math.max(end, starts[i] + spans[i]);
+    }
+
+    const svg = (tag, attrs, parent) => {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, value);
+      if (parent) parent.append(el);
+      return el;
+    };
+    transitionLayer = svg('svg', {class: 'high-transition-pixels', 'aria-hidden': 'true', 'shape-rendering': 'crispEdges'});
+    const defs = svg('defs', {}, transitionLayer);
+    const mask = svg('mask', {
+      id: 'highTransitionMask', 'mask-type': 'alpha', maskUnits: 'userSpaceOnUse',
+      x: 0, y: 0, width, height,
+    }, defs);
+    const maskPaths = Array.from({length: maskSteps}, (_, i) =>
+      svg('path', {fill: 'white', 'fill-opacity': (i + 1) / maskSteps}, mask));
+    const tintPaths = Array.from({length: tintSteps * 2}, (_, i) =>
+      svg('path', {
+        fill: i < tintSteps ? '#8658ae' : '#fffaff',
+        'fill-opacity': ((i % tintSteps) + 1) / tintSteps * .70,
+      }, transitionLayer));
+    const layers = [...maskPaths, ...tintPaths];
+    screen.append(transitionLayer);
+    const rect = (x, y, count) => 'M' + x * size + ' ' + y * size + 'h' + count * size + 'v' + size + 'h-' + count * size + 'Z';
+
+    return progress => {
+      const paths = layers.map(() => '');
+      if (progress >= 1) {
+        paths[maskSteps - 1] = 'M0 0h' + width + 'v' + height + 'H0Z';
+      } else if (progress > 0) {
+        const time = progress * end;
+        for (let y = 0; y < rows; y++) {
+          let previous = 0, from = 0;
+          for (let x = 0; x < columns; x++) {
+            const i = y * columns + x;
+            const local = Math.max(0, Math.min(1, (time - starts[i]) / spans[i]));
+            // The same tile accelerates and slows down smoothly while its opacity stays monotonic.
+            const p = local + curves[i] * local * (1 - local);
+            const alpha = p * p * (3 - 2 * p);
+            const shade = Math.round(alpha * maskSteps);
+            if (shade !== previous) {
+              if (previous) paths[previous - 1] += rect(from, y, x - from);
+              from = x;
+              previous = shade;
+            }
+            if (shade > 0 && shade < maskSteps) {
+              const tint = Math.round(4 * alpha * (1 - alpha) * tintSteps);
+              if (tint) paths[maskSteps + (tones[i] > 0 ? 0 : tintSteps) + tint - 1] += rect(x, y, 1);
+            }
+          }
+          if (previous) paths[previous - 1] += rect(from, y, columns - from);
+        }
+      }
+      layers.forEach((path, index) => path.setAttribute('d', paths[index]));
+    };
   }
 
   function transitionMode(reverse) {
     if (pending || screen.open !== reverse || !Game.setupOpen) return;
-    if (reduceMotion.matches || typeof screen.animate !== 'function') {
+    const maskImage = 'url("#highTransitionMask")';
+    const maskProperty = CSS.supports('mask-image', maskImage) ? 'mask-image' : '-webkit-mask-image';
+    if (reduceMotion.matches || !CSS.supports(maskProperty, maskImage)) {
       if (reverse) screen.close();
       else openScreen();
       return;
     }
 
-    // The lower-dimensional page stays fully painted below the native dialog.
-    // Only its live upper layer is composited, so neither direction exposes a blank frame.
+    // The live setup below the transparent dialog backdrop is visible through the mask.
+    const width = innerWidth, height = innerHeight;
+    const paint = createPixelTransition(width, height);
+    paint(reverse ? 1 : 0);
     pending = true;
-    screen.classList.add('high-mode-fading');
-    if (!reverse) {
-      screen.style.opacity = '0';
-      openScreen(false, true);
-    }
+    screen.classList.add('high-pixel-transition');
+    screen.style.setProperty(maskProperty, maskImage);
+    if (!reverse) openScreen(false, true);
     content.inert = true;
-    const animation = screen.animate([{opacity: reverse ? 1 : 0}, {opacity: reverse ? 0 : 1}], {
-      duration: reverse ? 220 : 280, easing: 'ease-out', fill: 'both',
-    });
-    modeAnimation = animation;
-    animation.finished.then(() => {
-      if (modeAnimation !== animation) return;
-      if (reverse) screen.close();
-      resetModeTransition();
-      (reverse ? entry : byId('highBack')).focus({preventScroll: true});
-    }, () => {
-      if (modeAnimation === animation) resetModeTransition();
-    });
-  }
 
+    const duration = 286;
+    let elapsed = 0, lastFrame;
+    function frame(now) {
+      if (!pending || !screen.open) return;
+      lastFrame ??= now;
+      const delta = now - lastFrame;
+      const complete = reduceMotion.matches || width !== innerWidth || height !== innerHeight;
+      if (!complete && delta < 12) {
+        transitionFrame = requestAnimationFrame(frame);
+        return;
+      }
+      lastFrame = now;
+      // Bound the visual step so a delayed frame cannot skip most of the dissolve.
+      elapsed += Math.min(delta, 34);
+      const p = Math.min(1, elapsed / duration);
+      if (p === 1 || complete) {
+        if (reverse) screen.close();
+        resetModeTransition();
+        (reverse ? entry : byId('highBack')).focus({preventScroll: true});
+        return;
+      }
+      paint(reverse ? 1 - p : p);
+      transitionFrame = requestAnimationFrame(frame);
+    }
+    transitionFrame = requestAnimationFrame(frame);
+  }
   let swipe, lastSwipe = -Infinity;
   scenes.forEach(({canvas, picker, model}, index) => {
     bindScene(canvas, model);
@@ -27200,16 +27395,6 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     });
   });
   modeButtons.forEach((node, index) => node.addEventListener('click', () => selectDimension(index)));
-  wheel.addEventListener('wheel', event => {
-    if (event.ctrlKey || event.shiftKey) return;
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    if (!delta) return;
-    event.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel < 420) return;
-    lastWheel = now;
-    turnWheel(delta < 0 ? -1 : 1);
-  }, {passive: false});
   wheel.addEventListener('pointerdown', event => {
     if (event.pointerType !== 'touch' || event.target.closest('canvas[tabindex="0"]')) return;
     swipe = {id: event.pointerId, x: event.clientX, y: event.clientY};
@@ -27245,10 +27430,29 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     renderHighRuleFooter(selection);
   });
   const highTiming = byId('highTimingPanel');
+  const highGuide = byId('highGuide');
+  const optionMenus = [byId('highExtras'), byId('highParameters')];
+  function fitOptionsMenu(menu) {
+    if (!menu.open || !screen.open) return;
+    const summary = menu.querySelector('summary').getBoundingClientRect();
+    const popup = menu.lastElementChild;
+    const below = innerHeight - summary.bottom - 12;
+    const above = summary.top - 12;
+    const flip = below < Math.min(280, popup.scrollHeight) && above > below;
+    menu.toggleAttribute('data-open-up', flip);
+    menu.style.setProperty('--high-menu-height', Math.max(70, Math.min(300, flip ? above : below)) + 'px');
+  }
+  optionMenus.forEach(menu => menu.addEventListener('toggle', () => {
+    if (!menu.open) return;
+    for (const other of optionMenus) if (other !== menu) other.open = false;
+    toggleHighTiming(false);
+    fitOptionsMenu(menu);
+  }));
+  screen.addEventListener('scroll', () => optionMenus.forEach(fitOptionsMenu), {passive: true});
   function toggleHighTiming(open) {
+    if (open) optionMenus.forEach(menu => { menu.open = false; });
     highTiming.hidden = !open;
     byId('highTimingBtn').setAttribute('aria-expanded', String(open));
-    if(open)highTiming.scrollIntoView({block:'nearest'});
   }
   byId('highTimingBtn').addEventListener('click', () => toggleHighTiming(highTiming.hidden));
   byId('highTimingClose').addEventListener('click', () => {
@@ -27320,7 +27524,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   });
   screen.addEventListener('pointerdown', event => {
     if (!highTiming.hidden && !highTiming.contains(event.target) && !byId('highTimingBtn').contains(event.target)) toggleHighTiming(false);
-    for (const menu of [langMenu, moreMenu]) {
+    for (const menu of [langMenu, moreMenu, highGuide, ...optionMenus]) {
       if (!menu.contains(event.target)) menu.open = false;
     }
   });
@@ -27346,7 +27550,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       byId('highTimingBtn').focus();
       return;
     }
-    const menu = [langMenu, moreMenu].find(item => item.open);
+    const menu = [langMenu, moreMenu, highGuide, ...optionMenus].find(item => item.open);
     if (event.key === 'Escape' && menu) {
       event.preventDefault();
       menu.open = false;
@@ -27361,9 +27565,11 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     modeButtons[focused].focus();
   });
   screen.addEventListener('close', () => {
+    if (screen.open) return;
     resetModeTransition();
     cancelAnimationFrame(wheelFrame);
-    wheelFrame = 0;
+    clearTimeout(wheelTimer);
+    wheelFrame = wheelTimer = 0;
     delete wheel.dataset.turning;
     match.end();
     Game.closeGridSettings();
@@ -27382,9 +27588,11 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   });
   window.addEventListener('resize', () => {
     if (!screen.open || match.active) return;
-    placeWheel(wheelAngle);
-    drawWheel();
+    optionMenus.forEach(fitOptionsMenu);
   });
+  new ResizeObserver(() => {
+    if (screen.open && !match.active) drawWheel();
+  }).observe(wheel);
 })();
 
 </script>
