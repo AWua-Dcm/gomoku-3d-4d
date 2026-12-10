@@ -26,7 +26,7 @@ just a redirect. The full offline check is `node _verify/check-2d.mjs`.
 
 ![Higher dimensions](_verify/shots/readme/higher-dimensions.png)
 
-2D · Classic, 3D · Cube, and 4D · Time support matches. Choose **Higher dimensions** to explore 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes. You can rotate and pan their 3D boards, read the guides, and try the settings. Matches in those three modes are in development.
+2D · Classic, 3D · Cube, and 4D · Time remain playable. Open **Higher dimensions** for local matches and hands-on tutorials in 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes.
 
 ---
 
@@ -336,6 +336,10 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 ## 📝 Changelog
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
+
+### 2026.12.10
+
+- **v5.2.0 Higher Dimensions Demo** adds local two-player and AI matches, configurable 7–11 cubical boards and mode-specific settings, and a fixed fullscreen match layout.
 
 ### 2026.12.06
 
