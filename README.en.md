@@ -337,9 +337,12 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
-### 2026.12.10
+### 2026.12.11
 
 - **v5.2.1 Fixes** aligns layer views and their click targets with the front of the 3D board, corrects higher-dimensional drag rotation, and fixes preview scaling and pixel transitions.
+
+### 2026.12.10
+
 - **v5.2.0 Higher Dimensions Demo** adds local two-player and AI matches, configurable 7–11 cubical boards and mode-specific settings, and a fixed fullscreen match layout.
 
 ### 2026.12.06
