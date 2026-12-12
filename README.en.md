@@ -1,8 +1,8 @@
-# gomoku-3d-4d
+# Gomokucube
 
 [中文](README.md) | **English**
 
-**Multi-dimensional Gomoku** — Gomokube, one HTML file, double-click to play, zero dependencies.
+**Multidimensional Gomoku in one HTML file.** Double-click to play offline, with no dependencies.
 *多维度五子棋 —— 五子魔方，单文件网页版，双击即玩，零依赖。*
 
 [![Play online](https://img.shields.io/badge/Play_online-awua--dcm.github.io-2f6f4e?style=for-the-badge)](https://awua-dcm.github.io/gomoku-3d-4d/)
@@ -26,7 +26,13 @@ just a redirect. The full offline check is `node _verify/check-2d.mjs`.
 
 ![Higher dimensions](_verify/shots/readme/higher-dimensions.png)
 
-2D · Classic, 3D · Cube, and 4D · Time remain playable. Open **Higher dimensions** for local matches and hands-on tutorials in 5D · Causal Worlds, 6D · Cloud Stones, and 7D · Linked Outcomes.
+2D · Classic, 3D · Cube, and 4D · Time remain playable. Open **Higher dimensions** for 7–11 cubical boards, local two-player games, computer opponents and hands-on tutorials. **New** is the default. **Classic** and **Classic+** retain the original Causal Worlds, Cloud Stones and Linked Outcomes rules.
+
+- **5D · Gate Relay** — Follow the echo into its destination world to send your own. Occupy its point to intercept it, or play elsewhere for a single stone.
+- **6D · Mirror Choice** — Choose another world to project two opposite points on the same layer. Your opponent awards you one of those stones before taking their turn. If neither gate has two distinct free points, only your original stone lands.
+- **7D · Three-World Weave** — Make a single spatial line of five across three worlds in a 2 + 1 + 2 pattern. Any world can hold the middle stone. Click a route slot to visit the corresponding world and layer.
+
+In 5D and 6D, a local five secures one world. Secure two to win. In 7D only a cross-world five wins.
 
 ---
 
@@ -337,6 +343,10 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
+### 2026.12.13
+
+- 🎨 **v5.3.0 UI and design improvements** introduces a continuous scroll through a fixed ink landscape with gradual color transitions. The update refines match setup, the AI difficulty slider, the deep thinking popover, higher-dimensional menus and mobile controls.
+
 ### 2026.12.11
 
 - 🛠️ **v5.2.1 Fixes** aligns layer views and their click targets with the front of the 3D board, corrects higher-dimensional drag rotation, and fixes preview scaling and pixel transitions.
@@ -415,8 +425,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.10.06
 
-- 🧩 **v3.1.6** Visual overhaul plus a new interaction: renamed to **Gomokube** across all six
-  languages, and the start screen restyled — rice-paper ground, bamboo/jade controls, a
+- 🧩 **v3.1.6** The redesigned start screen features a rice-paper ground, bamboo/jade controls, a
   running-script brush title (inlined font subset, 5.5 KB, single-file premise kept) and a vertical
   classical-Chinese watermark; behind it all, a character-particle layer scatters away from the
   cursor and springs back, denser on the right, and stops its rAF entirely once at rest

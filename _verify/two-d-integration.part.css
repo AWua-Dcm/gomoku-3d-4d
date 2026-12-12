@@ -47,7 +47,7 @@
   flex:0 1 auto; max-height:45%; padding:8px 16px; gap:4px;
   border-top:1px solid var(--border); border-left:0;
 }
-#stage.twod:not(.preview) #panel > :not(#statusRow):not(#info):not(#buttons):not(#emojiSlot) { display:none !important; }
+#stage.twod:not(.preview) #panel > :not(#matchHeader):not(#info):not(#buttons):not(#emojiSlot) { display:none !important; }
 #stage.twod:not(.preview) #statusRow { min-height:20px; justify-content:center; }
 #stage.twod:not(.preview) #status { flex:0 1 auto; font-size:16px; }
 #stage.twod:not(.preview) #info { margin:0; text-align:center; font-size:12px; min-height:18px; }

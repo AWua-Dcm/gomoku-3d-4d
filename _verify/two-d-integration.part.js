@@ -1,6 +1,6 @@
 /* 2D integration. All runtime code is embedded into index.html by embed-2d.mjs. */
 const D2_LABELS = {
-  mode: ['二维','2D','二次元','2D','2D','2D'],
+  mode: ['二维·经典','2D · Classic','2D・クラシック','2D · 클래식','2D · Классика','2D · Classique'],
   tutorialPosition: ['教学局面','Training position','練習局面','학습 국면','Учебная позиция','Position d’entraînement'],
   link2: ['双轴联动','Link both axes','二軸連動','두 축 연동','Связать оси','Lier les axes'],
   spinSummary: ['每落 {n} 子可转动一层','Rotate a layer after {n} placements','{n} 手ごとに一層回転','{n}수마다 한 층 회전','Поворот слоя через {n} ходов','Tourner une couche après {n} poses'],
@@ -34,7 +34,7 @@ const D2_LABELS = {
   replay: ['回放棋局','Replay game','棋譜を再生','기보 재생','Повтор партии','Revoir la partie'],
   moves: ['落子 {n} · 交换 {s} · 动作 {a}','Placements {n} · Swaps {s} · Actions {a}','着手 {n} · 交換 {s} · 操作 {a}','착수 {n} · 교환 {s} · 행동 {a}','Камни {n} · Обмены {s} · Действия {a}','Poses {n} · Échanges {s} · Actions {a}'],
   waiting: ['等待对方操作','Waiting for the other player','相手の操作を待っています','상대 차례입니다','Ожидание соперника','Au tour de l’adversaire'],
-  aiTurn: ['电脑思考中…','Computer thinking…','コンピューター思考中…','컴퓨터 생각 중…','Компьютер думает…','L’ordinateur réfléchit…'],
+  aiTurn: ['深度思考中…','Deep in thought…','深く考えています…','깊이 생각 중…','Идёт глубокий расчёт…','Réflexion approfondie…'],
   invalid: ['设置超出允许范围','Settings are outside the allowed range','設定が許容範囲外です','설정 범위를 벗어났습니다','Недопустимые настройки','Réglages hors limites'],
   classicRule: ['横、竖、两斜方向连五。先手必须恰好五连，六连及以上判负；后手五连及以上获胜。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
   swap: ['交换','Swap','交換','교환','Обмен','Échange'],
@@ -75,11 +75,12 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     if (!this.el || !byId('mode2d')) return;
     const v = this.setupVariant2;
     byId('mode2d').textContent = d2Text('mode');
-    byId('mode2d').classList.toggle('sel', this.twoD);
+    this.markChoice(byId('mode2d'), this.twoD);
+    this.markChoice(this.el.mode3d, !this.twoD && !this.fourD);
+    this.markChoice(this.el.mode4d, !this.twoD && this.fourD);
     this.el.setup.classList.toggle('twoDSetup', this.twoD);
     byId('dimsRow2d').classList.toggle('hide', !this.twoD);
     if (this.twoD) {
-      this.el.mode3d.classList.remove('sel'); this.el.mode4d.classList.remove('sel');
       this.el.dimsRow3d.classList.add('hide'); this.el.dimsRow4d.classList.add('hide');
     }
     byId('dim2W').value = v.w; byId('dim2H').value = v.h;
@@ -225,7 +226,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       const px=(x)=>left+x*step,py=(y)=>bottom-y*step;
       if(game.gridAlpha!==0){
         ctx.save();ctx.globalAlpha=game.gridAlpha==null?.4:Math.max(0,Math.min(1,game.gridAlpha));
-        ctx.strokeStyle=game.gridColor||"#566a62";ctx.lineWidth=1;ctx.beginPath();
+        ctx.strokeStyle=game.flatGridColor||"#566a62";ctx.lineWidth=1;ctx.beginPath();
         for(let x=0;x<w;x++){ctx.moveTo(px(x),py(0));ctx.lineTo(px(x),py(h-1));}
         for(let y=0;y<h;y++){ctx.moveTo(px(0),py(y));ctx.lineTo(px(w-1),py(y));}
         ctx.stroke();ctx.restore();
@@ -285,12 +286,12 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.el.stage.classList.toggle('twoDTutorial', active && this.tutActive);
     if (!active) { redraw3DLayers(this); return; }
     if (!this.twoDMounted) {
-      ui().mount(byId('twoDBoardHost'), {onCancelTap:()=>this.cancelPendingTap(),onTap:(...args)=>this.handleTap(...args),onAction:a=>this.twoDAction(a),onNotice:msg=>this.toast(msg,false),lang:LANG,gridColor:this.gridColor,gridAlpha:this.gridAlpha});
+      ui().mount(byId('twoDBoardHost'), {onCancelTap:()=>this.cancelPendingTap(),onTap:(...args)=>this.handleTap(...args),onAction:a=>this.twoDAction(a),onNotice:msg=>this.toast(msg,false),lang:LANG,gridColor:this.flatGridColor,gridAlpha:this.gridAlpha});
       this.twoDMounted = true;
     }
     ui().setLanguage(LANG);
     ui().setSession(this.session);
-    ui().setAppearance({gridColor:this.gridColor,gridAlpha:this.gridAlpha,gridVisible:this.gridVisible,stoneFilter:this.stoneFilter});
+    ui().setAppearance({gridColor:this.flatGridColor,gridAlpha:this.gridAlpha,gridVisible:this.gridVisible,stoneFilter:this.stoneFilter});
     ui().resize();
   };
   Game.twoDAction = function (action) {
@@ -367,7 +368,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.isOnlineGame=false;this.gameTimed=!!this.setupTiming;
     this.recLimitSec=this.gameTimed&&this.setupLimit?this.clampSetupLimitSec(this.setupLimitSec):0;
     this.recId=null;this.recSession=null;this.recordEndReason=0;this.clockReady=true;
-    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiMyColor=this.setupMyColor;
+    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=this.setupMyColor;
     this.onBoardChanged(true);this.armLocalLimitClock();this.updateClockHud(true);this.maybeScheduleAi();
   });
   wrap('adoptSession',function (old,s) {this.twoD=isSession2(s);const r=old.call(this,s);this.syncTwoDScene();return r;});
@@ -403,7 +404,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   });
   // 二维棋盘外观：底部「设置」打开的是同一个格线外观浮窗；setGridColor/Alpha
   // 原来只重画三维。这里补一次二维 setAppearance + render，拖动拉条时实时预览。
-  const refreshGrid2D=function(g){if(!g.setupOpen&&isSession2(g.session)&&g.twoDMounted){ui().setAppearance({gridColor:g.gridColor,gridAlpha:g.gridAlpha,gridVisible:g.gridVisible,stoneFilter:g.stoneFilter});ui().render();}};
+  const refreshGrid2D=function(g){if(!g.setupOpen&&isSession2(g.session)&&g.twoDMounted){ui().setAppearance({gridColor:g.flatGridColor,gridAlpha:g.gridAlpha,gridVisible:g.gridVisible,stoneFilter:g.stoneFilter});ui().render();}};
   wrap('setGridColor',function(old,hex,save){const r=old.call(this,hex,save);refreshGrid2D(this);return r;});
   wrap('setGridAlphaPercent',function(old,pct,save){const r=old.call(this,pct,save);refreshGrid2D(this);return r;});
   wrap('isAiTurn',function(old){const s=this.session;if(isSession2(s))return !!(this.aiMode&&!this.tutActive&&['Playing','Setup'].includes(s.status)&&s.currentPlayer===this.aiColor);return old.call(this);});
@@ -418,7 +419,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('recomputeClockTotals',function(old){old.call(this);if(isSession2(this.session))for(const a of this.session.swaps){if(a.player===BLACK)this.clockBlack+=Math.max(0,a.dt|0);else this.clockWhite+=Math.max(0,a.dt|0);}});
   wrap('tutorialPlan',function(old){return this.twoD?ui().tutorial.plan(this.setupVariant2):old.call(this);});
   wrap('tutorialLevels',function(old){return this.twoD?ui().tutorial.levels().map((l,i)=>({build:()=>ui().tutorial.build(i),goal:s=>ui().tutorial.goal(i,s)})):old.call(this);});
-  wrap('tutorialBuild',function(old,i){if(!this.twoD)return old.call(this,i);this.cancelTutTimer();this.cancelAiTimer();this.aiMode=false;this.tutIndex=i;this.tutPassed=false;this.adoptSession(ui().tutorial.build(i));this.syncTutorialUi();this.refreshTexts();this.syncTwoDScene();});
+  wrap('tutorialBuild',function(old,i){if(!this.twoD)return old.call(this,i);this.cancelTutTimer();this.cancelAiTimer();if(this.el.tutDetails)this.el.tutDetails.open=false;this.aiMode=false;this.tutIndex=i;this.tutPassed=false;this.adoptSession(ui().tutorial.build(i));this.syncTutorialUi();this.refreshTexts();this.syncTwoDScene();});
   wrap('tutorialText',function(old,i,key){if(!this.twoD)return old.call(this,i,key);const l=ui().tutorial.levels()[i];return typeof l[key]==='function'?l[key](LANG):l[key];});
   wrap('syncTutorialUi',function(old){old.call(this);if(this.el&&this.el.stage)this.el.stage.classList.toggle('twoDTutorial',isSession2(this.session)&&this.tutActive&&!this.setupOpen);});
   wrap('buildRecord',function(old){

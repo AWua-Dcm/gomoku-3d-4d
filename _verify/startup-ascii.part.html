@@ -1,6 +1,6 @@
 <!-- STARTUP-ASCII-BEGIN -->
 <div id="bootStatus" role="status" aria-live="polite">
-  <canvas id="bootAscii" aria-label="五子魔方 / Gomokube"></canvas>
+  <canvas id="bootAscii" aria-label="五子魔方 / Gomokucube"></canvas>
   <strong id="bootFallback">五子魔方</strong>
   <div id="bootLabels"><span id="bootLabel" lang="zh-CN">加载中…</span><span id="bootLabelEn" lang="en">Loading…</span></div>
   <footer id="bootFooter">
@@ -35,7 +35,7 @@
     ctx.setTransform(dpr,0,0,dpr,0,0);
     mask.width=Math.round(width); mask.height=Math.round(height);
     const step=Math.max(3.5,Math.min(6,width/190)), row=step*1.35;
-    layers=['五子魔方','Gomokube'].map((text,index)=>{
+    layers=['五子魔方','Gomokucube'].map((text,index)=>{
       ink.clearRect(0,0,width,height);
       const family=index ? latin : brush;
       ink.font='600 100px '+family;

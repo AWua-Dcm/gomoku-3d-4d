@@ -72,6 +72,15 @@ const TwoDUI = (() => {
   function circle(ctx,x,y,r,fill,stroke,width=1){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
   function previewMoves(){const s=state.session,swap=state.swap;if(!s||!swap||swap.lines.length!==2)return[];const[a,b]=swap.lines,out=[],[w,h]=dims();for(let n=0;n<(swap.axis==="row"?w:h);n++){const p=swap.axis==="row"?[n,a]:[a,n],q=swap.axis==="row"?[n,b]:[b,n],pi=p[0]+p[1]*w,qi=q[0]+q[1]*w;if(!!s.hole[pi]!==!!s.hole[qi])out.push(s.hole[pi]?{from:p,to:q,k:qi}:{from:q,to:p,k:pi});}return out;}
   function drawBoard(ctx,r,now){const s=state.session;if(!s)return;const v=variant(),[w,h]=dims(),step=r.step,radius=Math.max(2,Math.min(step*.34,18)),float=!!(v.float&&v.float.on),age=!!(v.age&&v.age.on),holes=!!(v.holes&&v.holes.on);ctx.save();ctx.beginPath();ctx.rect(r.x+1,r.y+1,r.w-2,r.h-2);ctx.clip();ctx.fillStyle="rgba(247,242,230,.52)";ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle="rgba(91,91,69,.16)";ctx.lineWidth=1;ctx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);const first=xy(r,0,0),last=xy(r,w-1,h-1);
+    // 棋盘外沿和网格共用视口坐标，缩放、双盘、长方形棋盘均不改变落点。
+    const margin = Math.min(step * .42, 9);
+    const surface = [first[0]-margin, last[1]-margin, last[0]-first[0]+2*margin, first[1]-last[1]+2*margin];
+    ctx.save();
+    ctx.fillStyle = "#f0e4c9";
+    ctx.fillRect(...surface);
+    ctx.strokeStyle = "#b7a17b";
+    ctx.strokeRect(...surface);
+    ctx.restore();
     if(state.options.gridVisible!==false){ctx.save();ctx.globalAlpha=state.options.gridAlpha==null?.40:Math.max(0,Math.min(1,Number(state.options.gridAlpha)));ctx.strokeStyle=state.options.gridColor||"#566a62";ctx.lineWidth=.8;ctx.beginPath();for(let x=0;x<w;x++){const px=xy(r,x,0)[0];ctx.moveTo(px,first[1]);ctx.lineTo(px,last[1]);}for(let y=0;y<h;y++){const py=xy(r,0,y)[1];ctx.moveTo(first[0],py);ctx.lineTo(last[0],py);}ctx.stroke();ctx.restore();}
     if(state.swap){ctx.save();ctx.fillStyle="rgba(56,117,113,.13)";for(const line of state.swap.lines){if(state.swap.axis==="row"){const p=xy(r,0,line);ctx.fillRect(first[0]-step*.45,p[1]-step*.45,(w-1)*step+step*.9,step*.9);}else{const p=xy(r,line,0);ctx.fillRect(p[0]-step*.45,last[1]-step*.45,step*.9,(h-1)*step+step*.9);}}ctx.restore();}
     if(age&&holes){ctx.save();ctx.setLineDash([2,4]);ctx.strokeStyle="rgba(45,111,112,.17)";ctx.lineWidth=1;for(let k=0;k<s.hole.length;k++)if(s.hole[k]){const[cx,cy]=xy(r,k%w,Math.floor(k/w));for(const d of[1,2])ctx.strokeRect(cx-(d+.35)*step,cy-(d+.35)*step,(2*d+.7)*step,(2*d+.7)*step);}ctx.restore();}

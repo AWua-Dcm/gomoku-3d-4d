@@ -1006,9 +1006,9 @@ try {
     "英文的行标都排得下一行（宽度够，没有折行）",
     en.labelLines.filter((x) => x.lines > 1)
       .map((x) => x.id + " = " + JSON.stringify(x.text) + " 占了 " + x.lines + " 行").join("；"));
-  // v3.1.6 改名：三维五子棋 -> Gomokube。这条断言查的是"切语言真的换了标题"，
+  // v3.1.6 改名：三维五子棋 -> Gomokucube。这条断言查的是"切语言真的换了标题"，
   // 名字本身不是重点，所以跟着新名字走。
-  check(en.titleText === "Gomokube", "起始界面标题是英文", "实际 " + JSON.stringify(en.titleText));
+  check(en.titleText === "Gomokucube", "起始界面标题是英文", "实际 " + JSON.stringify(en.titleText));
 
   // 规则摘要读的是【渲染出来的文字】，和中文那几条同一个套路。
   // 光查"切了语言"是不够的：data-i18n-html 那条通路（走 innerHTML 而不是 textContent）
@@ -1271,7 +1271,7 @@ try {
   })`);
   check(afterReload.lang === "en" && afterReload.domLang === "en" &&
         (" " + afterReload.cls + " ").indexOf(" lang-en ") >= 0 &&
-        afterReload.title === "Gomokube",
+        afterReload.title === "Gomokucube",
     "重载之后界面还是英文（语言选择存在 localStorage 里，不是只活在内存里）",
     JSON.stringify(afterReload));
   check(afterReload.setupOpen === true && afterReload.fourD === false &&
