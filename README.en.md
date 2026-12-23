@@ -343,9 +343,12 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
-### 2026.12.13
+### 2026.12.23
 
 - 🛠️ **v5.3.2 Stable 2D board** The board stays in place when the opening hint fades and the clock appears.
+
+### 2026.12.13
+
 - 🛠️ **v5.3.1 Mobile transitions and board gestures** fixes abrupt transitions between dimensions, mismatched screen edges and a WebKit issue that could hide the board after rotation. Drag the 3D board in the introduction to rotate it in any direction, or swipe outside the board to scroll.
 - 🎨 **v5.3.0 UI and design improvements** introduces a continuous scroll through a fixed ink landscape with gradual color transitions. The update refines match setup, the AI difficulty slider, the deep thinking popover, higher-dimensional menus and mobile controls.
 
