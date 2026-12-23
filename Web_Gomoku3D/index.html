@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.3.1">
+<meta name="application-version" content="5.3.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -2052,6 +2052,10 @@ html.app-loading body { visibility: hidden; }
   line-height:1.4; text-shadow:none; overflow-wrap:anywhere;
 }
 #viewNotes #toast:not(.on) { display:none; }
+/* Keep the grid under the same fingertip as the opening hint fades and the clock starts. */
+#stage.twod:not(.preview) #viewNotes #toast:not(.on) { display:block; visibility:hidden; }
+#stage.twod:not(.preview) #clockHud.reserveClock.off { display:block; visibility:hidden; }
+#stage.twod:not(.preview) #clockHud.reserveLimit #clockLimitRow.off { display:flex; visibility:hidden; }
 #resultRow { flex:0 0 auto; padding-inline:12px; overflow:hidden; }
 #resultRow :is(#bannerUndo, #bannerRestart) { margin-top:4px; }
 #matchNav:empty { display:none; }
@@ -18953,6 +18957,9 @@ const Game = {
     if (!hud) return;
     const show = !!(this.session && !this.setupOpen && !this.tutActive &&
                     this.clockReady && this.gameTimed && this.clockStarted);
+    const reserve = !!(this.twoD && this.session && this.gameTimed && !this.tutActive && !this.setupOpen);
+    hud.classList.toggle("reserveClock", reserve);
+    hud.classList.toggle("reserveLimit", reserve && this.recLimitSec > 0);
     hud.classList.toggle("off", !show);
     if (!show) return;
     const now = Date.now();
