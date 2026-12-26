@@ -58,6 +58,8 @@ A few things you don't see every day:
 
 **Double-click `index.html` (or `Web_Gomoku3D/index.html`)** and it opens in any modern browser.
 
+For offline playback, keep `trailer-720p.mp4` next to `Web_Gomoku3D/index.html`. The trailer loads when you select **Watch trailer**.
+
 No server, no network, nothing to install.
 To confirm nothing is broken: press `F12` → Console and look for red text.
 
@@ -342,6 +344,10 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 ## 📋 Changelog
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
+
+### 2026.12.27
+
+- 🎨 **v5.3.3 Interactive introduction** Scroll through 2D to 7D with a landscape that adapts to the screen. Try Gate Relay, Mirror Choice and Three-World Weave, or play the 720p30 trailer. On phones, 2D places controls beside the board in landscape, and 3D and 4D give the active layer more space in portrait.
 
 ### 2026.12.23
 

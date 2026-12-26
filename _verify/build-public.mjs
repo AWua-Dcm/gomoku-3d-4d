@@ -216,6 +216,13 @@ if (bad.length) {
 
 fs.mkdirSync(OUT, { recursive: true });
 const dest = path.join(OUT, "index.html");
+// The film is fetched on demand so the game can still open as a single file.
+const trailer = "trailer-720p.mp4";
+if (html.includes(trailer)) {
+  const video = path.join(path.dirname(SRC), trailer);
+  const target = path.join(OUT, trailer);
+  if (path.resolve(video) !== path.resolve(target)) fs.copyFileSync(video, target);
+}
 fs.writeFileSync(dest, html, "utf8");
 const label = (KEEP_ONLINE ? "线上版（保留联机" : "公开版") +
               (NO_TIP ? "，无打赏" : "") + (KEEP_ONLINE ? "）" : "");
