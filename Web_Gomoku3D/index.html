@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.3.3">
+<meta name="application-version" content="5.3.4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -960,7 +960,7 @@ html.app-loading body { visibility: hidden; }
     border: 1px solid var(--border); border-radius: 4px;
     box-shadow: 0 1px 6px rgba(90,72,44,.12);
   }
-  /* 打赏键：和规则/记录同一套砖头样式；备案审核构建会整块剥掉。 */
+  /* 打赏键：和规则/记录同一套砖头样式。 */
   #tipBtn {
     font-size: 13px; padding: 7px 13px;
     background: var(--panel-hi); color: var(--text);
@@ -4147,6 +4147,73 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   #introScreen:not(:lang(zh)) .journey-section .story-actions {margin-block:2px;}
   #introScreen:not(:lang(zh)) .journey-section .journey-tabs {margin:0;}
 }
+/* 维度入口与标题同一行，原有玩法讲解仍跟随当前示例。 */
+#introScreen .dimension-heading {
+  display:flex; align-items:center; gap:clamp(10px,1.45vw,20px); min-width:0;
+}
+#introScreen .dimension-link {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  min-height:34px; flex:none; padding:3px 0; color:#8e3826;
+  font-size:clamp(12px,1vw,15px); font-weight:500; line-height:1.45;
+}
+#introScreen .dimension-link svg { width:17px; height:17px; }
+#introScreen .dimension-link span { border-bottom:1px solid #a3413055; }
+#introScreen .dimension-link:hover span { border-color:currentColor; }
+#introScreen .journey-section:not(:lang(zh)) .dimension-heading h2 { font-size:clamp(22px,2.35vw,42px); }
+#introScreen #journeyKnowledge { padding-top:0; overflow:auto; text-align:start; }
+#introScreen .journey-knowledge-header {
+  position:sticky; top:0; z-index:1; background:#fcf8ed; padding-block:10px 6px;
+  border-bottom:1px solid var(--line); color:var(--faint);
+}
+#introScreen #journeyKnowledge h2 { margin:16px 0 12px; text-wrap:pretty; font-size:clamp(22px,4.5vw,30px); }
+#introScreen #journeyKnowledgeBody h3 { margin:16px 0 5px; color:var(--ink); line-height:1.5; }
+#introScreen #journeyKnowledgeBody p { color:#374e46; margin:0 0 10px; line-height:1.78; overflow-wrap:anywhere; }
+#introScreen #journeyKnowledgeBody .journey-knowledge-inline {color:#8e3826; text-underline-offset:3px; line-height:inherit;}
+#introScreen #journeyKnowledgeBody a {color:#315c54;}
+#introScreen #journeyKnowledgeDone:hover {background:#285448; color:#fff;}
+#journeyKnowledge .dimension-model {
+  margin:16px 0; padding:12px 15px 6px; text-align:center;
+  background:#eaf0e5; border-block:1px solid #c8d8c9; border-radius:5px;
+}
+#journeyKnowledge .dimension-model label {font-size:13px;line-height:1.5;display:block;color:#244e46;}
+#journeyKnowledge .dimension-model canvas {
+  display:block; position:static; width:min(100%,330px); height:auto; margin:6px auto;
+}
+#journeyKnowledge .dimension-model output {
+  display:block; font:600 14px/1.45 Georgia, "Microsoft YaHei", system-ui, sans-serif;
+  font-variant-numeric:tabular-nums; white-space:pre-wrap; color:#8e3826;
+}
+#introScreen #dimensionSlider {
+  display:block; width:min(100%,320px); height:32px; margin:2px auto 0; padding:0;
+  appearance:auto; accent-color:#a43523; cursor:pointer; touch-action:pan-y;
+}
+@media (max-width:1120px) {
+  #introScreen .journey-section .dimension-heading h2 {font-size:clamp(26px,3.7vw,40px);}
+  #introScreen .journey-section:not(:lang(zh)) .dimension-heading h2 {font-size:clamp(20px,2.35vw,27px);}
+  #introScreen .dimension-link {font-size:12px;}
+}
+@media (orientation:portrait) and (max-width:1000px), (max-width:620px) and (min-height:481px) {
+  #introScreen .dimension-heading {justify-content:center; gap:12px;}
+  #introScreen .journey-section .dimension-heading h2 {font-size:clamp(24px,7.45vw,44px);}
+  #introScreen .journey-section:not(:lang(zh)) .dimension-heading h2 {font-size:clamp(18px,5vw,32px);}
+  #introScreen .journey-section:not(:lang(zh)) #journeyTempoDesc {font-size:clamp(13px,3.52vw,16px);}
+}
+@media (max-width:370px), (orientation:landscape) and (max-height:560px) {
+  #introScreen .dimension-heading {gap:8px;}
+  #introScreen .dimension-link {font-size:11px; min-height:28px; gap:3px;}
+  #introScreen .dimension-link svg {width:14px;height:14px;}
+  #introScreen .journey-section .dimension-heading h2 {font-size:23px;}
+  #introScreen .journey-section:not(:lang(zh)) .dimension-heading h2 {font-size:18px;}
+  #introScreen #journeyKnowledge {padding-inline:16px;padding-bottom:16px;}
+  #introScreen .journey-knowledge-header {padding-block:4px;}
+  #introScreen #journeyKnowledgeBody p {font-size:13px;}
+  #journeyKnowledge .dimension-model {padding-inline:6px;}
+}
+@media (max-height:720px) and (orientation:portrait) {
+  #introScreen .journey-section:not(:lang(zh)) #journeyTempoDesc {font-size:12px;line-height:1.35;}
+  #introScreen .journey-section .journey-time-label {display:none;}
+  #introScreen .journey-section .journey-phase-state, #introScreen #journey4Reset {min-height:22px;}
+}
 </style>
 <style id="mobile-viewport">
 /* 内容避让刘海和手势条，纸面、转场与高维像素底图仍铺到视口边缘。 */
@@ -4304,7 +4371,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
 
   <section id="intro2D" hidden inert class="journey-section journey-plane" aria-labelledby="journey2Title">
     <div class="study-reading">
-      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav2">2D</span><h2 id="journey2Title"><span data-j="twoTitle1">熟悉的棋盘。</span><br><span data-j="twoTitle2">全新的变数。</span></h2>
+      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav2">2D</span><div class="dimension-heading">
+          <h2 id="journey2Title"><span data-j="twoTitle1">熟悉的棋盘。</span><br><span data-j="twoTitle2">全新的变数。</span></h2>
+          <button type="button" class="dimension-link" data-dimension="2" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
       <p class="journey-lead" data-j="twoLead">黑洞改变落点，地基托起棋子，时间改变局势。二维，也可以步步意外。</p></div>
       <div class="study-text">
         <div class="journey-tabs" role="group" aria-label="二维附加玩法"><button type="button" data-demo2="hole" aria-pressed="true" data-j="hole">黑洞奇点</button><button type="button" data-demo2="float" aria-pressed="false" data-j="float">浮空连珠</button><button type="button" data-demo2="age" aria-pressed="false" data-j="age">刹那昙花</button><button type="button" data-demo2="combo">黑洞＋昙花</button></div>
@@ -4320,7 +4392,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   </section>
   <section id="intro3D" hidden inert class="journey-section journey-space" aria-labelledby="journey3Title">
     <div class="study-reading">
-      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav3">3D</span><h2 id="journey3Title"><span data-j="threeTitle1">看见纵深。</span><br><span data-j="threeTitle2">也看见更多棋路。</span></h2>
+      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav3">3D</span><div class="dimension-heading">
+          <h2 id="journey3Title"><span data-j="threeTitle1">看见纵深。</span><br><span data-j="threeTitle2">也看见更多棋路。</span></h2>
+          <button type="button" class="dimension-link" data-dimension="3" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
       <p class="journey-lead" data-j="threeLead">沿着十三个方向寻找五连。还可以转动一层棋盘，或者把相对的边界接起来。</p></div>
       <div class="study-text">
         <div class="journey-tabs journey-feature-choices" role="group" aria-label="三维玩法"><button type="button" data-demo3="line" aria-pressed="true"><span data-j="spaceLine">十三向连五</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-demo3="spin" aria-pressed="false"><span data-j="spin">魔方旋转</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-demo3="wrap" aria-pressed="false"><span data-j="wrap">空间贯通</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
@@ -4335,7 +4412,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   </section>
   <section id="intro4D" hidden inert class="journey-section journey-time" aria-labelledby="journey4Title">
     <div class="study-reading">
-      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav4">4D</span><h2 id="journey4Title"><span data-j="fourTitle1">棋局的下一维，</span><br><span data-j="fourTitle2">是时间。</span></h2>
+      <div class="study-heading"><span class="scroll-mark" aria-hidden="true" data-j="nav4">4D</span><div class="dimension-heading">
+          <h2 id="journey4Title"><span data-j="fourTitle1">棋局的下一维，</span><br><span data-j="fourTitle2">是时间。</span></h2>
+          <button type="button" class="dimension-link" data-dimension="4" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
       <p class="journey-lead" data-j="fourLead">四维延续立体棋盘，将旋转、贯通与黎明永夜结合。坐标仍是三轴，但棋局会随行动改变。</p></div>
       <div class="study-text">
         <div class="journey-time-copy"><h3 class="intro-a11y" data-j="phaseTitle">同一盘棋，两种时刻。</h3><p class="journey-description" data-j="phaseDesc">棋子保留落下时的相位。异相位的棋子仍然占位，只有当前相位的连线参与结算。</p>
@@ -4353,7 +4435,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   <section id="intro5D" class="journey-section journey-world" aria-labelledby="journey5Title" hidden inert>
     <div class="study-reading">
       <div class="study-heading">
-        <h2 id="journey5Title"></h2>
+        <div class="dimension-heading">
+          <h2 id="journey5Title"></h2>
+          <button type="button" class="dimension-link" data-dimension="5" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
         <p class="journey-lead"></p>
       </div>
       <div class="study-text">
@@ -4379,7 +4466,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   <section id="intro6D" class="journey-section journey-world" aria-labelledby="journey6Title" hidden inert>
     <div class="study-reading">
       <div class="study-heading">
-        <h2 id="journey6Title"></h2>
+        <div class="dimension-heading">
+          <h2 id="journey6Title"></h2>
+          <button type="button" class="dimension-link" data-dimension="6" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
         <p class="journey-lead"></p>
       </div>
       <div class="study-text">
@@ -4405,7 +4497,12 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   <section id="intro7D" class="journey-section journey-world" aria-labelledby="journey7Title" hidden inert>
     <div class="study-reading">
       <div class="study-heading">
-        <h2 id="journey7Title"></h2>
+        <div class="dimension-heading">
+          <h2 id="journey7Title"></h2>
+          <button type="button" class="dimension-link" data-dimension="7" aria-haspopup="dialog" aria-controls="journeyKnowledge">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1Zm0 0v14"/></svg><span></span>
+          </button>
+        </div>
         <p class="journey-lead"></p>
       </div>
       <div class="study-text">
@@ -4521,12 +4618,12 @@ function boardGestureRegion(canvas) {
       grip.style.clipPath=shape;
       grip.style.webkitClipPath=shape;
     },
-    on(type,callback) {
+    on(type,callback,options) {
       canvas.addEventListener(type,event=>{
         if(grip && type==='pointerdown' && event.pointerType!=='mouse')return;
         callback(event);
-      });
-      grip?.addEventListener(type,callback);
+      },options);
+      grip?.addEventListener(type,callback,options);
     }
   };
 }
@@ -4762,7 +4859,7 @@ function boardGestureRegion(canvas) {
   }
   function syncPlay() {
     play.setAttribute('aria-pressed',String(auto));
-    play.querySelector('span').textContent=auto?tr().pause:tr().play;
+    play.querySelector('span').textContent=auto?tr().pause:p>=1?(reduce.matches?tr().flat:tr().again):tr().play;
     $('introPlayIcon').innerHTML=auto?'<path d="M8 5v14M16 5v14"/>':'<path d="m9 5 11 7-11 7Z"/>';
   }
   function syncText() {
@@ -5094,7 +5191,7 @@ function boardGestureRegion(canvas) {
     }
   }
   function open(isRewatch=false) {
-    transition?.kill();exiting=false;rewatch=isRewatch;auto=false;p=0;target=0;lastTime=0;gestureUsed=false;orbitMode=false;yawOffset=0;pitchOffset=0;zoom=1;
+    pendingDimension=null;transition?.kill();exiting=false;rewatch=isRewatch;auto=false;p=0;target=0;lastTime=0;gestureUsed=false;orbitMode=false;yawOffset=0;pitchOffset=0;zoom=1;
     root.style.opacity='';root.style.transform='';root.hidden=false;active=true;
     $('introLoadingBack').hidden=true;clearTimeout(slowTimer);
     document.documentElement.classList.add('intro-active');$('introReopen').hidden=true;
@@ -5205,7 +5302,7 @@ function boardGestureRegion(canvas) {
     syncViewTools();
     $('introPresets').open=false;wake();
   };
-  cv.addEventListener('wheel',e=>{
+  heroGrip.on('wheel',e=>{
     if(!active||e.ctrlKey||e.metaKey)return;
     if(orbitMode&&p>=tiltEnd){e.preventDefault();const factor=e.deltaMode===1?16:e.deltaMode===2?height:1;setZoom(zoom-e.deltaY*factor*.0007);}
   },{passive:false});
@@ -5267,8 +5364,8 @@ function boardGestureRegion(canvas) {
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   const mix=(a,b,t)=>a+(b-a)*t;
-  const ZH={nav0:'入局',nav2:'二维',nav3:'三维',nav4:'四维',scroll:'向下探索玩法',twoTitle1:'一方棋盘，',twoTitle2:'三种变化',twoLead:'黑洞会吞掉棋子，地基能托起上层棋子。开启寿命后，落下的棋子还会随时间消失。',hole:'黑洞奇点',float:'浮空连珠',age:'刹那昙花',localDemo:'局部规则演示',comboTitle:'三种玩法可以叠加',comboDesc:'同时开启黑洞和寿命时，离黑洞越近，棋子老化得越慢。',choose2:'选择二维玩法',threeTitle1:'藏在纵深里的',threeTitle2:'五连',threeLead:'三维棋盘有十三个连五方向。拖动棋盘，看看这五颗棋子分别落在哪一层。',spaceLine:'十三向连五',spin:'魔方旋转',wrap:'空间贯通',orbitHint:'拖动旋转 · 方向键调整',fourTitle1:'棋局也有',fourTitle2:'晨昏',fourLead:'在立体棋盘上，每一手都带着落子时的相位。拖动时间轴，看看黎明和永夜如何交替。',phaseTitle:'这一刻，哪些棋子能成线？',phaseDesc:'只有相位与当前时刻相同的棋子才能连五。另一相位的棋子仍占据原来的位置。',timeDrag:'拖动时间轴，切换相位',dawn:'黎明',night:'永夜',tempoTitle:'改变一手的节奏',normal:'正常',slow:'缓',fast:'催',showMove:'演示一手',phaseNote:'相位切换不会自动判胜。落子或转动棋盘后才会判定胜负。',endTitle1:'下一手，',endTitle2:'由你落子',endLead:'选一个维度，再到开局页设置棋盘和对手。',end2:'黑洞 · 浮空 · 寿命',end3:'空间五连 · 层旋转 · 贯通',end4:'棋局变化 · 黎明永夜',learn2:'什么是黑洞？',learn3:'打开空间讲解',learn4:'这里的“四维”是什么？',knowledge:'知识讲解',back:'上一页',backDemo:'返回演示',reset:'重置演示',close:'关闭知识讲解',phasePrefix:'当前相位 · ',period:'示意周期：8格，非正式默认参数。'};
-  const EN={nav0:'Begin',nav2:'2D',nav3:'3D',nav4:'4D',scroll:'Keep scrolling. There is more to this board.',twoTitle1:'A familiar board.',twoTitle2:'Unexpected possibilities.',twoLead:'Black holes change the terrain. Foundations support stones. Time changes the position. Discover another side of 2D.',hole:'Black holes',float:'Floating stones',age:'Fading stones',localDemo:'Illustrative rule demo',comboTitle:'Combine them. Discover more.',comboDesc:'Combine black holes, foundations and lifetimes. With black holes and lifetimes enabled, stones near a hole age more slowly.',choose2:'Choose 2D',threeTitle1:'See the depth.',threeTitle2:'Find another line.',threeLead:'Find five in thirteen directions. Rotate a layer, or connect opposite boundaries to open new paths.',spaceLine:'Thirteen directions',spin:'Layer rotation',wrap:'Connected edges',orbitHint:'Drag to orbit · Arrow keys to adjust',fourTitle1:'The next dimension',fourTitle2:'is time.',fourLead:'4D combines rotation, connected boundaries and dawn/night phases on a spatial board. There are still three coordinate axes; actions change the game over time.',phaseTitle:'One board. Two phases.',phaseDesc:'Each stone keeps the phase in which it was placed. Other-phase stones still occupy their positions. Only the current phase is eligible for line evaluation.',timeDrag:'Move the timeline to explore phases',dawn:'Dawn',night:'Night',tempoTitle:'A move can change the rhythm.',normal:'Normal',slow:'Delay',fast:'Hasten',showMove:'Demonstrate a move',phaseNote:'A phase change never wins by itself. A placing or rotating action must complete the line. Other-phase stones remain on the board.',endTitle1:'Your next move.',endTitle2:'Your dimension.',endLead:'Choose a dimension, then configure your game in setup.',end2:'Black holes · Foundations · Lifetimes',end3:'Spatial lines · Rotation · Connected edges',end4:'Changing positions · Dawn and night',learn2:'What is a black hole?',learn3:'Explore the spatial concept',learn4:'What does “4D” mean here?',knowledge:'Behind the idea',back:'Back',backDemo:'Back to the demo',reset:'Reset demo',close:'Close explanation',phasePrefix:'Current phase · ',period:'Illustrative cycle: 8 steps, not the game default.'};
+  const ZH={nav0:'入局',nav2:'二维',nav3:'三维',nav4:'四维',scroll:'向下探索玩法',twoTitle1:'一方棋盘，',twoTitle2:'三种变化',twoLead:'黑洞会吞掉棋子，地基能托起上层棋子。开启寿命后，落下的棋子还会随时间消失。',hole:'黑洞奇点',float:'浮空连珠',age:'刹那昙花',localDemo:'局部规则演示',comboTitle:'三种玩法可以叠加',comboDesc:'同时开启黑洞和寿命时，离黑洞越近，棋子老化得越慢。',choose2:'选择二维玩法',threeTitle1:'藏在纵深里的',threeTitle2:'五连',threeLead:'三维棋盘有十三个连五方向。拖动棋盘，看看这五颗棋子分别落在哪一层。',spaceLine:'十三向连五',spin:'魔方旋转',wrap:'空间贯通',orbitHint:'拖动旋转 · 方向键调整',fourTitle1:'棋局也有',fourTitle2:'晨昏',fourLead:'在立体棋盘上，每一手都带着落子时的相位。拖动时间轴，看看黎明和永夜如何交替。',phaseTitle:'这一刻，哪些棋子能成线？',phaseDesc:'只有相位与当前时刻相同的棋子才能连五。另一相位的棋子仍占据原来的位置。',timeDrag:'拖动时间轴，切换相位',dawn:'黎明',night:'永夜',tempoTitle:'改变一手的节奏',normal:'正常',slow:'缓',fast:'催',showMove:'演示一手',phaseNote:'相位切换不会自动判胜。落子或转动棋盘后才会判定胜负。',endTitle1:'下一手，',endTitle2:'由你落子',endLead:'选一个维度，再到开局页设置棋盘和对手。',end2:'黑洞 · 浮空 · 寿命',end3:'空间五连 · 层旋转 · 贯通',end4:'棋局变化 · 黎明永夜',learn2:'什么是黑洞？',learn3:'打开空间讲解',learn4:'相位怎样影响连五？',knowledge:'知识讲解',back:'上一页',backDemo:'返回演示',reset:'重置演示',close:'关闭知识讲解',phasePrefix:'当前相位 · ',period:'示意周期：8格，非正式默认参数。'};
+  const EN={nav0:'Begin',nav2:'2D',nav3:'3D',nav4:'4D',scroll:'Keep scrolling. There is more to this board.',twoTitle1:'A familiar board.',twoTitle2:'Unexpected possibilities.',twoLead:'Holes swallow stones. Foundations hold them up. Older stones fade away.',hole:'Black holes',float:'Floating stones',age:'Fading stones',localDemo:'Illustrative rule demo',comboTitle:'Combine them. Discover more.',comboDesc:'Combine black holes, foundations and lifetimes. With black holes and lifetimes enabled, stones near a hole age more slowly.',choose2:'Choose 2D',threeTitle1:'See the depth.',threeTitle2:'Find another line.',threeLead:'Find five in thirteen directions. Rotate a layer, or connect opposite boundaries to open new paths.',spaceLine:'Thirteen directions',spin:'Layer rotation',wrap:'Connected edges',orbitHint:'Drag to orbit · Arrow keys to adjust',fourTitle1:'The next dimension',fourTitle2:'is time.',fourLead:'4D combines rotation, connected boundaries and dawn/night phases on a spatial board. There are still three coordinate axes; actions change the game over time.',phaseTitle:'One board. Two phases.',phaseDesc:'Stones keep their phase. Only the active phase can make five. Other stones still block the line.',timeDrag:'Move the timeline to explore phases',dawn:'Dawn',night:'Night',tempoTitle:'A move can change the rhythm.',normal:'Normal',slow:'Delay',fast:'Hasten',showMove:'Demonstrate a move',phaseNote:'Complete the line by placing a stone or turning a layer. Watch the red and blue rings as you move the slider.',endTitle1:'Your next move.',endTitle2:'Your dimension.',endLead:'Choose a dimension, then configure your game in setup.',end2:'Black holes · Foundations · Lifetimes',end3:'Spatial lines · Rotation · Connected edges',end4:'Changing positions · Dawn and night',learn2:'What is a black hole?',learn3:'Explore the spatial concept',learn4:'How do phases affect a line?',knowledge:'Behind the idea',back:'Back',backDemo:'Back to the demo',reset:'Reset demo',close:'Close explanation',phasePrefix:'Current phase · ',period:'Illustrative cycle: 8 steps, not the game default.'};
   const localized={
     ja:{nav0:'はじめに',nav2:'二次元',nav3:'三次元',nav4:'四次元',twoTitle1:'なじみの盤面。',twoTitle2:'新たな可能性。',hole:'ブラックホール',float:'浮遊する石',age:'石の寿命',threeTitle1:'奥行きを見て、',threeTitle2:'新しい棋路を探す。',spaceLine:'十三方向の五連',spin:'層の回転',wrap:'境界の接続',fourTitle1:'次の次元は、',fourTitle2:'時間。',dawn:'黎明',night:'永夜',normal:'通常',slow:'遅延',fast:'加速',knowledge:'概念を知る',back:'前のページ',backDemo:'デモに戻る',reset:'リセット',endTitle1:'次の一手は、',endTitle2:'あなたから。'},
     ko:{nav0:'시작',nav2:'2차원',nav3:'3차원',nav4:'4차원',twoTitle1:'익숙한 판.',twoTitle2:'새로운 가능성.',hole:'블랙홀',float:'공중의 돌',age:'돌의 수명',threeTitle1:'깊이를 보고,',threeTitle2:'새로운 길을 찾다.',spaceLine:'13방향 오목',spin:'층 회전',wrap:'경계 연결',fourTitle1:'다음 차원은',fourTitle2:'시간입니다.',dawn:'새벽',night:'밤',normal:'보통',slow:'지연',fast:'촉진',knowledge:'개념 알아보기',back:'이전 페이지',backDemo:'시연으로 돌아가기',reset:'초기화',endTitle1:'다음 한 수는,',endTitle2:'당신의 선택.'},
@@ -5285,7 +5382,7 @@ function boardGestureRegion(canvas) {
       timeDrag:'時間軸をドラッグして位相を切り替える',tempoTitle:'着手で時間の進み方も変わる。',showMove:'一手を試す',
       phaseNote:'位相の切り替えだけでは勝敗は決まりません。五連には着手か回転が必要で、別位相の石も消えません。',
       endLead:'次元を選んで設定画面で対局を準備しましょう。',end2:'ブラックホール · 浮遊 · 寿命',end3:'空間の五連 · 層の回転 · 境界の接続',end4:'変わる局面 · 黎明と永夜',
-      learn2:'ブラックホールとは？',learn3:'空間の解説を読む',learn4:'このゲームの「四次元」とは？',close:'解説を閉じる',phasePrefix:'現在の位相 · ',period:'デモの周期は8目盛りです。対局の初期値とは異なります。'
+      learn2:'ブラックホールとは？',learn3:'空間の解説を読む',learn4:'位相と五連の関係は？',close:'解説を閉じる',phasePrefix:'現在の位相 · ',period:'デモの周期は8目盛りです。対局の初期値とは異なります。'
     },
     ko:{
       scroll:'아래로 스크롤해 더 보기',twoLead:'블랙홀이 놓을 자리를 바꾸고, 받침돌이 윗돌을 받치며, 시간은 판세를 바꿉니다. 평면에도 새로운 수가 숨어 있습니다.',
@@ -5296,29 +5393,29 @@ function boardGestureRegion(canvas) {
       timeDrag:'시간축을 드래그해 위상 전환',tempoTitle:'한 수로 시간의 속도도 바꿀 수 있습니다.',showMove:'한 수 시연',
       phaseNote:'위상만 바뀌어서는 승리가 결정되지 않습니다. 오목을 만들려면 착수나 회전이 필요하며 다른 위상의 돌도 사라지지 않습니다.',
       endLead:'차원을 고르고 설정 화면에서 대국을 준비하세요.',end2:'블랙홀 · 공중의 돌 · 수명',end3:'입체 오목 · 층 회전 · 경계 연결',end4:'바뀌는 판세 · 새벽과 밤',
-      learn2:'블랙홀이란?',learn3:'입체 규칙 알아보기',learn4:'이 게임에서 4차원이란?',close:'설명 닫기',phasePrefix:'현재 위상 · ',period:'시연 주기는 8칸입니다. 실제 대국의 기본값과 다릅니다.'
+      learn2:'블랙홀이란?',learn3:'입체 규칙 알아보기',learn4:'위상과 오목의 관계는?',close:'설명 닫기',phasePrefix:'현재 위상 · ',period:'시연 주기는 8칸입니다. 실제 대국의 기본값과 다릅니다.'
     },
     ru:{
-      scroll:'Прокрутите вниз, чтобы продолжить',twoLead:'Чёрные дыры меняют точки хода, основания держат камни, а время меняет позицию. Даже на плоскости есть место неожиданным ходам.',
+      scroll:'Прокрутите вниз, чтобы продолжить',twoLead:'Дыры поглощают камни. Основания их держат. Время их стирает.',
       localDemo:'Демонстрация правила',comboTitle:'Сочетайте правила и открывайте новые возможности.',comboDesc:'Чёрные дыры, основания и срок жизни можно сочетать. Рядом с чёрной дырой камни стареют медленнее.',
-      choose2:'Играть в 2D',threeLead:'Ищите пять в ряд по тринадцати направлениям. Можно также повернуть слой доски или соединить противоположные грани.',
+      choose2:'Играть в 2D',threeLead:'Ищите пять в ряд в 13 направлениях. Поверните слой или соедините грани.',
       orbitHint:'Перетащите для поворота · Настройте стрелками',fourLead:'К объёмной доске добавляются повороты, связанные грани, рассвет и ночь. Координат по-прежнему три, но действия меняют позицию.',
-      phaseTitle:'Одна доска, две фазы.',phaseDesc:'Камень сохраняет фазу, в которой его поставили. Камни другой фазы занимают точки, однако при подсчёте учитываются только линии текущей фазы.',
+      phaseTitle:'Одна доска, две фазы.',phaseDesc:'Линию образуют камни текущей фазы. Остальные по-прежнему занимают свои места.',
       timeDrag:'Перетащите ползунок времени, чтобы сменить фазу',tempoTitle:'Ход может изменить темп времени.',showMove:'Показать ход',
       phaseNote:'Смена фазы сама не даёт победы. Линию нужно завершить постановкой камня или поворотом слоя. Камни другой фазы остаются на месте.',
       endLead:'Выберите измерение и настройте партию.',end2:'Чёрные дыры · Парящие камни · Срок жизни',end3:'Пять в пространстве · Вращение слоя · Связанные грани',end4:'Меняющаяся позиция · Рассвет и ночь',
-      learn2:'Что такое чёрная дыра?',learn3:'Как устроена объёмная доска?',learn4:'Что здесь означает «4D»?',close:'Закрыть объяснение',phasePrefix:'Текущая фаза · ',period:'Цикл в примере: 8 делений. В самой игре значение по умолчанию другое.'
+      learn2:'Что такое чёрная дыра?',learn3:'Как устроена объёмная доска?',learn4:'Как фаза влияет на линию?',close:'Закрыть объяснение',phasePrefix:'Текущая фаза · ',period:'Цикл в примере: 8 делений. В самой игре значение по умолчанию другое.'
     },
     fr:{
-      scroll:'Défilez vers le bas pour continuer',twoLead:'Les trous noirs changent les cases jouables, les fondations soutiennent les pierres et le temps transforme la position. Même en 2D, chaque coup peut surprendre.',
+      scroll:'Défilez vers le bas pour continuer',twoLead:'Les trous avalent les pierres. Les socles les portent. Le temps les efface.',
       localDemo:'Démonstration de la règle',comboTitle:'Combinez les règles pour ouvrir de nouvelles possibilités.',comboDesc:'Les trous noirs, les fondations et la durée de vie se combinent librement. Les pierres vieillissent plus lentement près des trous noirs.',
-      choose2:'Jouer en 2D',threeLead:'Cherchez cinq pierres alignées dans treize directions. Vous pouvez aussi tourner une couche ou relier les bords opposés.',
+      choose2:'Jouer en 2D',threeLead:'Visez cinq pierres sur 13 axes. Tournez un plan ou reliez deux faces.',
       orbitHint:'Glissez pour tourner · Ajustez avec les flèches',fourLead:'Le plateau 3D associe rotation, bords reliés et phases d’aube et de nuit. Il conserve trois axes, mais chaque action peut modifier la position.',
-      phaseTitle:'Un même plateau, deux phases.',phaseDesc:'Une pierre garde la phase de sa pose. Les pierres de l’autre phase occupent leur case, tandis que seuls les alignements de la phase active comptent.',
+      phaseTitle:'Un même plateau, deux phases.',phaseDesc:'Seules les pierres de la phase active forment une ligne. Les autres occupent toujours leur place.',
       timeDrag:'Faites glisser le curseur pour changer de phase',tempoTitle:'Un coup peut modifier le rythme du temps.',showMove:'Montrer un coup',
       phaseNote:'Changer de phase ne suffit pas à gagner. Il faut terminer l’alignement par une pose ou une rotation. Les pierres de l’autre phase restent en place.',
       endLead:'Choisissez une dimension, puis réglez votre partie.',end2:'Trous noirs · Pierres flottantes · Durée de vie',end3:'Cinq en 3D · Rotation de couche · Bords reliés',end4:'Position changeante · Aube et nuit',
-      learn2:'Qu’est-ce qu’un trou noir ?',learn3:'Comprendre le plateau 3D',learn4:'Que signifie « 4D » ici ?',close:'Fermer l’explication',phasePrefix:'Phase active · ',period:'Le cycle de cette démo compte 8 crans. Le réglage par défaut en jeu est différent.'
+      learn2:'Qu’est-ce qu’un trou noir ?',learn3:'Comprendre le plateau 3D',learn4:'Quel rôle joue la phase ?',close:'Fermer l’explication',phasePrefix:'Phase active · ',period:'Le cycle de cette démo compte 8 crans. Le réglage par défaut en jeu est différent.'
     }
   };
   let lang='zh', words=ZH, live=false, raf=0, resizeFrame=0;
@@ -5381,7 +5478,7 @@ function boardGestureRegion(canvas) {
       life:['剩余寿命','手；灰期仍占位。','留下空交点','灰子仍占位','寿命环随行动减少'],
       combo:['黑洞＋昙花','同样推进四手：内圈减少1，外圈减少2，远处减少4。','内圈','外圈','远处'],
       demo:['层转动为规则示意；正式对局还需满足冷却与合法性检查。','局部规则演示，不计入正式对局。','重置时间与视角'],
-      tempo:['正常落子，时间前进一格。','时间暂不前进，向下一相位借一格。完整周期总长不变。','此例先借过一格：催让时间前进两格，并归还借用。'],
+      tempo:['正常落子，时间前进一格。','时间停一手，向下一相位借一格。','时间前进两格，归还借来的一格。'],
       learn:['什么是黑洞？','什么是地基与排斥？','为什么棋子会变灰？','黑洞附近为什么老化更慢？'],
       aria:['二维玩法互动示意，点击体验','三维玩法示意，拖动改变视角','时间和相位演示']
     },
@@ -5392,7 +5489,7 @@ function boardGestureRegion(canvas) {
       life:['Remaining lifetime','moves. Gray stones still occupy their point.','An empty point remains','Gray still occupies the point','The lifetime ring counts down'],
       combo:['Hole + lifetime','After four moves: inner −1, outer −2, distant −4.','Inner','Outer','Distant'],
       demo:['Illustrative rotation. Real games also enforce cooldown and legality checks.','An illustrative position, separate from your game.','Reset time and view'],
-      tempo:['A normal move advances time by one step.','Delay leaves time in place and borrows one step from the next phase. The total cycle stays constant.','This example starts with one borrowed step: hasten advances time by two steps and returns the loan.'],
+      tempo:['A normal move advances time by one step.','Hold the clock and borrow one step from the next phase.','Advance two steps and return the borrowed one.'],
       learn:['What is a black hole?','How do foundations work?','Why do stones turn gray?','Why do nearby stones age more slowly?'],
       aria:['Interactive 2D rules demo. Click to try.','Interactive 3D rules demo. Drag to change the view.','Time and phase demo']
     },
@@ -5452,7 +5549,7 @@ function boardGestureRegion(canvas) {
       life:['Осталось','ходов. Серый камень занимает точку.','Осталась пустая точка','Серый камень занимает точку','Срок жизни уменьшается с каждым ходом'],
       combo:['Дыра и срок жизни','Через четыре хода: внутри −1, снаружи −2, вдали −4.','Внутри','Снаружи','Вдали'],
       demo:['Поворот показан схематично. В партии учитываются пауза и допустимость хода.','Это пример, отдельный от настоящей партии.','Сбросить время и ракурс'],
-      tempo:['Обычный ход продвигает время на одно деление.','Задержка оставляет время на месте и заимствует деление у следующей фазы. Цикл остаётся прежним.','При уже заимствованном делении ускорение продвигает время на два деления и возвращает долг.'],
+      tempo:['Обычный ход продвигает время на одно деление.','Часы стоят. Одно деление взято у следующей фазы.','Время идёт на два деления вперёд, возвращая долг.'],
       learn:['Что такое чёрная дыра?','Как работают основания и отталкивание?','Почему камни сереют?','Почему камни рядом с дырой стареют медленнее?'],
       aria:['Демонстрация 2D. Нажмите, чтобы попробовать.','Демонстрация 3D. Перетащите, чтобы изменить ракурс.','Демонстрация времени и фаз']
     },
@@ -5472,7 +5569,7 @@ function boardGestureRegion(canvas) {
       life:['Durée restante','coups. La pierre grise occupe sa place.','Une intersection vide reste','Le gris occupe toujours la place','La durée de vie diminue à chaque action'],
       combo:['Trou noir et durée de vie','Après quatre coups : intérieur −1, extérieur −2, zone éloignée −4.','Intérieur','Extérieur','Au loin'],
       demo:['Rotation illustrative. En partie, le délai et la légalité du coup sont vérifiés.','Cet exemple est indépendant de votre partie.','Réinitialiser le temps et la vue'],
-      tempo:['Un coup normal avance le temps d’un cran.','Retarder n’avance pas le temps et emprunte un cran à la phase suivante. La durée du cycle ne change pas.','Un cran a déjà été emprunté : accélérer avance deux crans et rend le cran emprunté.'],
+      tempo:['Un coup normal avance le temps d’un cran.','Le temps s’arrête et emprunte un cran à la phase suivante.','Avancez de deux crans et rendez le cran emprunté.'],
       learn:['Qu’est-ce qu’un trou noir ?','Comment fonctionnent fondations et répulsion ?','Pourquoi les pierres deviennent-elles grises ?','Pourquoi vieillissent-elles plus lentement près d’un trou noir ?'],
       aria:['Démo 2D. Touchez pour essayer.','Démo 3D. Glissez pour changer de vue.','Démo du temps et des phases']
     }
@@ -5506,8 +5603,8 @@ function boardGestureRegion(canvas) {
     const countdown=Math.max(0,Math.round(20*(1-clamp(s2.motion-1))));
     const status={
       hole:demo.holes[s2.step?0:1],
-      float:`${demo.float[0]}: ${demo.float[s2.step===2?1:2]} · ${demo.float[3]} ${countdown}`,
-      age:`${demo.life[0]}: ${Math.round(mix(8,0,s2.motion))} ${demo.life[1]}`,
+      float:s2.motion>=2?demo.float[4]:demo.float[0]+' · '+demo.float[2]+(s2.motion>0?' · '+demo.float[3]+' '+countdown:''),
+      age:s2.motion>=1?demo.life[2]:demo.life[0]+' · '+Math.ceil(mix(8,0,s2.motion))+' · '+demo.life[s2.motion>=5/8?3:4],
       combo:demo.combo[1]
     };
     $('journey2Status').textContent=status[s2.mode];
@@ -5520,7 +5617,7 @@ function boardGestureRegion(canvas) {
     $('journeyTimeRange').value=String(Math.round(s4.time));
     $('journeyTimeRange').setAttribute('aria-valuetext',(phase?words.night:words.dawn)+' · '+Math.round(s4.time)+'%');
     $('journeyTempoDesc').textContent=demo.tempo[['normal','slow','fast'].indexOf(s4.tempo)];
-    $('journey4Action').querySelector('span').textContent=s4.done?storyCopy[lang].actions[8]:storyCopy[lang].actions[7];
+    $('journey4Action').querySelector('span').textContent=s4.done?(reduced.matches?words.reset:storyCopy[lang].actions[8]):storyCopy[lang].actions[7];
     $('journey4Status').textContent=words.period;
     for(const b of root.querySelectorAll('[data-demo2]'))b.setAttribute('aria-pressed',String(b.dataset.demo2===s2.mode));
     for(const b of root.querySelectorAll('[data-demo3]'))b.setAttribute('aria-pressed',String(b.dataset.demo3===s3.mode));
@@ -5630,8 +5727,11 @@ function boardGestureRegion(canvas) {
     const corners=[];for(const x of [0,14])for(const y of [0,14])for(const z of [0,14])corners.push(raw([x,y,z]));
     const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
     const x0=Math.min(...xs),y0=Math.min(...ys),x1=Math.max(...xs),y1=Math.max(...ys);
-    const scale=Math.max(.5,Math.min((w-38)/(x1-x0),(h-Math.min(86,h*.25))/(y1-y0)))*.97;
-    const place=r=>[w/2+(r[0]-(x0+x1)/2)*scale,h/2+(r[1]-(y0+y1)/2)*scale-4,r[2],r[3]];
+    // Reserve space for the phase caption and reset button, including two-line translations.
+    const phaseBar=grip===grip4?Math.max($('journey4Reset').offsetHeight,$('journeyPhaseName').parentElement.offsetHeight)+3:0;
+    const room=phaseBar?h-phaseBar-6:h-Math.min(86,h*.25);
+    const scale=Math.max(.5,Math.min((w-38)/(x1-x0),room/(y1-y0)))*.97;
+    const place=r=>[w/2+(r[0]-(x0+x1)/2)*scale,h/2+(r[1]-(y0+y1)/2)*scale+(phaseBar?(phaseBar-6)/2:-4),r[2],r[3]];
     grip.update(corners.map(place));
     return {scale,P:p=>place(raw(p))};
   }
@@ -5702,8 +5802,15 @@ function boardGestureRegion(canvas) {
   for(const button of root.querySelectorAll('[data-tempo]'))button.onclick=()=>{gsap.killTweensOf(s4);Object.assign(s4,{tempo:button.dataset.tempo,time:25,phaseLength:button.dataset.tempo==='fast'?5:4,done:false});updateState();invalidate(s4);};
   $('journey4Action').onclick=()=>{
     gsap.killTweensOf(s4);
-    if(s4.done){Object.assign(s4,{time:25,phaseLength:s4.tempo==='fast'?5:4,done:false});invalidate(s4);}
-    else{s4.done=true;if(s4.tempo==='slow')animate(s4,{phaseLength:5},.7);else if(s4.tempo==='fast')animate(s4,{time:50,phaseLength:4},.8);else animate(s4,{time:37.5},.8);}updateState();
+    // Each example starts from the same position, even after inspecting another phase.
+    const reset=s4.done&&reduced.matches;
+    Object.assign(s4,{time:25,phaseLength:s4.tempo==='fast'?5:4,done:!reset});
+    if(!reset){
+      if(s4.tempo==='slow')animate(s4,{phaseLength:5},.7);
+      else if(s4.tempo==='fast')animate(s4,{time:50,phaseLength:4},.8);
+      else animate(s4,{time:37.5},.8);
+    }
+    updateState();invalidate(s4);
   };
   const knowledge=$('journeyKnowledge');
   const pinnedControl=$('journeyPinnedTimeControl'),timeRange=$('journeyTimeRange');
@@ -5944,6 +6051,258 @@ function boardGestureRegion(canvas) {
       'load-path':['Fondations et charges : comment le poids atteint le sol','Le bâtiment transmet ses charges au sol par les fondations. Les pieux et les dalles les répartissent et limitent les tassements irréguliers.','Les huit premiers coups posent les fondations. Seules les pierres supérieures colorées comptent. À la fin du compte à rebours, la pierre supérieure tombe et remplace la fondation détruite.']
     }
   };
+  // Each lesson has an independent diagram and a second page reached through the underlined term.
+  // [title, explanation, slider label, connection to the board, follow-up question, answer]
+  const dimensionLessons={
+    zh:{
+      question:'什么是{d}？',concept:'维数怎么看',board:'回到棋盘',more:'再想一步',reading:'延伸阅读',
+      cards:[
+        ['二维 · 平面上的一个点',
+         '只说“第 3 列”，你能找到整列。再说“第 2 行”，就只剩一个交点。平面上，横坐标 x 和纵坐标 y 可以独立变化，这就是[[dim2|两个自由度]]。',
+         '固定 y = 2，左右移动 x',
+         '在平面棋盘上，每一步都向右一格、向上一格，走出的就是斜线。横、竖和两条斜线给出四种连五方向。',
+         '斜线同时改变两个数，为什么只有一维？',
+         '在直线 y = x 上，选定 x，y 也就确定了。把点写成 (t, t)，一个参数 t 就能走完整条线。图中固定 y = 2 得到的横线同样只有一维。'],
+        ['三维 · 从一层到整座立方体',
+         '在 (x, y) 后加上独立的高度 z，就能定位空间中的点。固定 z 得到一个平面。让 x、y、z 一起增加，就能沿[[dim3|体对角线]]穿过不同的层。',
+         '沿体对角线切换棋层 z',
+         '依次看 (0, 0, 0) 到 (4, 4, 4) 的五个整点。每层只有一子，合起来却是一条空间五连。',
+         '为什么有十三个连五方向？',
+         '相邻格点之间，每个坐标可以减 1、不变或加 1。三轴共有 3³ = 27 种组合。去掉原地不动，剩下 26 种。正反方向共用一条直线，所以有 13 类，其中 3 类沿轴、6 类沿面对角线、4 类沿体对角线。'],
+        ['四维 · 把球切成三维',
+         '把坐标写成 (x, y, z, w)，让 w 也能独立变化。四维单位实心球满足 x² + y² + z² + w² ≤ 1。固定 w，留下的是一个[[dim4|三维切片]]。',
+         '移动切面 w，观察半径 r',
+         '棋局用回合推进黎明和永夜。这里的 w 是几何坐标，可以像 x 一样单独改变。拖动它，看看切片如何从一点长成球，再缩回一点。',
+         '切片和投影有什么区别？',
+         '切片只保留指定 w 的点，半径 r = √(1 − w²)。当 w = 0.6，r = 0.8。沿 w 轴正交投影则把所有切片叠起来，得到半径为 1 的三维实心球。'],
+        ['五维 · 六种结果，五个选择',
+         '设一枚骰子六面朝上的概率为 p₁ 到 p₆，总和恰好是 100%。选好前五项，第六项由余量确定。这些概率分布组成一个[[dim5|五维单纯形]]。',
+         '固定中间四项各为 10%，调整第一项',
+         '在界门接力里，选择目标界会决定回响的去向。这里数维度时，关键在于有多少个数可以独立改变。六个结果只需要五个独立的数来描述。',
+         '滑块只有一个，其余四维在哪里？',
+         '完整模型允许前五项在非负且总和不超过 100% 的范围内变化。图中又固定了四项，剩下 p₁ + p₆ = 60%。沿这条线移动，就能看到五维空间中的一维切片。'],
+        ['六维 · 同一位置，两种去向',
+         '在三维空间中，一个不受约束的经典质点有三个位置分量 (x, y, z)，还有三个动量分量 (p₁, p₂, p₃)。这六个数一起确定[[dim6|相空间]]中的一个点。',
+         '固定位置，改变水平动量 p₁',
+         '镜影抉择让你比较两个可能的落点。这里让位置完全相同，只改变动量。箭头反向时，质点接下来的运动方向也跟着改变。',
+         '六维相空间里，什么在移动？',
+         '例如两颗质量相同的自由小球，先后经过同一地点，一颗向左，一颗向右。它们的 x、y、z 可以相同，但水平动量符号相反，因此在相空间中对应两个不同的点。'],
+        ['七维 · 给状态加上时刻',
+         '在三个位置和三个动量分量之外，再记录时刻 t，就得到七个坐标 (x, y, z, p₁, p₂, p₃, t)。在这种[[dim7|扩展相空间]]中，可以区别相同状态出现的不同时间。',
+         '沿圆周走完一个周期 T，比较起点和终点',
+         '三界织线要把不同世界的棋子按坐标叠合。图中则给匀速圆周运动加上时间标签。走完一圈，位置和动量都回到起点，时钟多走了一个周期。',
+         '这条轨迹本身有几维？',
+         '固定一条运动轨迹之后，给出时间就能找到轨迹上的点，所以它是一条一维曲线。七维指容纳所有可能状态和时刻的空间。图中只画出运动平面，箭头表示切向动量。']
+      ]},
+    en:{
+      question:'What is {d}?',concept:'Counting dimensions',board:'At the board',more:'A closer look',reading:'Further reading',
+      cards:[
+        ['2D · A point on a plane',
+         'Column 3 gives you a whole line. Add row 2 and you have one point. The two coordinates x and y can vary independently. That gives a plane [[dim2|two degrees of freedom]].',
+         'Keep y = 2 and move x',
+         'A step to the right and a step up, repeated together, trace a diagonal. Rows, columns and the two diagonals give four ways to make five.',
+         'Why is a diagonal one-dimensional?',
+         'On the line y = x, choosing x also fixes y. A single parameter t traces the entire line as (t, t). The horizontal line y = 2 in the diagram also has one free parameter.'],
+        ['3D · A stack of planes',
+         'Add an independent height z to (x, y). Fix z and you get a plane. Increase all three coordinates together and you trace a [[dim3|body diagonal]] through a cube.',
+         'Move through the layers along the diagonal',
+         'Follow the five lattice points from (0, 0, 0) to (4, 4, 4). Each layer holds just one stone. Together they make five in a row.',
+         'Why are there thirteen directions?',
+         'For a neighboring point, each coordinate changes by −1, 0 or 1. Of the 27 combinations, one stays put. Pair the 26 steps with their opposites to get 13 directions. Three follow axes, six follow face diagonals and four follow body diagonals.'],
+        ['4D · Slicing a ball',
+         'Give w the same freedom as x, y and z. The solid unit ball in four dimensions satisfies x² + y² + z² + w² ≤ 1. Fix w to reveal a [[dim4|three-dimensional slice]].',
+         'Move the slice w and watch its radius r',
+         'The game uses turns to move between dawn and night. Here w is a geometric coordinate. As it changes, the slice grows from a point into a ball and shrinks to a point again.',
+         'How does a slice differ from a projection?',
+         'A slice keeps just one value of w. Its radius is r = √(1 − w²), so w = 0.6 gives r = 0.8. An orthogonal projection along w overlays all the slices and fills a 3D ball of radius 1.'],
+        ['5D · Six outcomes, five choices',
+         'The probabilities p₁ through p₆ for a die add up to 100%. Choose the first five and the remainder fixes the sixth. The set of possible distributions forms a [[dim5|five-dimensional simplex]].',
+         'Keep the middle four at 10% each and change p₁',
+         'In Gate Relay you choose a destination for an echo. In the dice example, count the numbers you can vary independently. Five such numbers describe all six chances.',
+         'Why does the diagram have just one slider?',
+         'In the full model the first five probabilities can vary as long as each is nonnegative and their sum is at most 100%. Here we fix four more numbers, leaving the line p₁ + p₆ = 60%. That is a one-dimensional slice.'],
+        ['6D · Same place, different futures',
+         'An unconstrained classical particle in three dimensions has a position (x, y, z) and a momentum (p₁, p₂, p₃). Together the six numbers locate one point in [[dim6|phase space]].',
+         'Hold position fixed and change momentum p₁',
+         'Mirror Choice offers two possible locations. Here the location stays fixed. Reverse the arrow and a free particle heads in the opposite direction.',
+         'What separates two points in phase space?',
+         'Imagine two free balls of equal mass passing the same spot at different times, one going left and one right. They share the same three position coordinates. Their horizontal momenta have opposite signs, so their phase-space points differ.'],
+        ['7D · A timestamp for every state',
+         'Add time t to three position and three momentum coordinates. The seven numbers (x, y, z, p₁, p₂, p₃, t) locate an event in this [[dim7|extended phase space]].',
+         'Follow one period T and compare the endpoints',
+         'World Weave overlays positions from three worlds. Here we add a clock to uniform circular motion. After one turn, the particle returns to the same position and momentum at a later time.',
+         'How many dimensions does the path have?',
+         'On one chosen trajectory, time alone identifies a point. The result is a one-dimensional curve in a seven-dimensional space of possible states and times. The picture shows the plane of motion. The arrow shows tangential momentum.']
+      ]},
+    ja:{
+      question:'{d}とは？',concept:'次元の数え方',board:'盤上では',more:'もう一歩',reading:'参考資料',
+      cards:[
+        ['二次元 · 平面上の点','列だけでは一列のどこかまでしか分かりません。行も指定すれば交点が一つに決まります。平面では x と y が独立に動くので、[[dim2|自由度は二つ]]です。','y = 2 のまま x を動かす','右に一つ、上に一つを繰り返すと斜めの線になります。縦、横、斜め二方向で五連を探せます。','斜線はなぜ一次元？','直線 y = x では x を決めれば y も決まります。(t, t) のように一つの数で線全体を表せます。'],
+        ['三次元 · 平面を重ねる','(x, y) に独立な高さ z を加えます。z を固定すると平面が現れ、三つの値を同じだけ増やすと立方体の[[dim3|空間対角線]]をたどれます。','対角線に沿って層 z を変える','(0, 0, 0) から (4, 4, 4) までの五点は、層ごとに一つずつでも空間では一直線です。','なぜ十三方向？','各軸で −1、0、1 の三通りです。3³ 通りから動かない場合を除き、反対向きを組にすると 26 ÷ 2 = 13 です。'],
+        ['四次元 · 球を切る','独立な座標 w を加えます。四次元の単位球 x² + y² + z² + w² ≤ 1 で w を固定すると、[[dim4|三次元の断面]]が得られます。','w を動かして半径 r を見る','ゲームでは手番が夜明けと夜を進めます。図の w は幾何学的な座標で、断面は一点から球に広がり、また一点に戻ります。','断面と投影の違いは？','断面の半径は r = √(1 − w²) で、w = 0.6 なら r = 0.8 です。w 軸方向に正射影すると全断面が重なり、半径 1 の球になります。'],
+        ['五次元 · 六つの確率','さいころの各目の確率の和は 100% です。五つを選ぶと残りも決まります。すべての分布は[[dim5|五次元の単体]]をなします。','中央の四つを各 10% に固定して p₁ を動かす','門で行き先を選ぶときと同じように、何を自由に選べるか考えましょう。六つの確率は五つの値で記述できます。','スライダーが一つなのは？','最初の五つは非負で和が 100% 以下なら自由です。さらに四つを固定した図は p₁ + p₆ = 60% という一次元の断面です。'],
+        ['六次元 · 同じ場所から別の方向へ','拘束のない古典的な質点の位置 (x, y, z) と運動量 (p₁, p₂, p₃) は、合わせて[[dim6|位相空間]]の一点を決めます。','位置を固定して運動量 p₁ を変える','鏡像では二つの位置を比べます。図では位置を保ったまま、矢印で自由粒子の運動方向を変えます。','同じ場所でも異なる状態？','同じ場所を違う時刻に通る二つの球を考えます。片方が左へ、他方が右へ進めば、位置が同じでも運動量の符号が異なります。'],
+        ['七次元 · 時刻を加える','位置と運動量の六成分に時刻 t を加えた七つの座標で、[[dim7|拡張位相空間]]の点を表せます。','一周期 T の始点と終点を比べる','三界の座標を重ねる代わりに、ここでは等速円運動に時計を添えます。一周すると位置と運動量は元に戻り、時刻は一周期進みます。','軌跡は何次元？','一つの軌道では時刻だけで点が定まるので一次元です。七次元は状態と時刻の全体を表します。矢印は接線方向の運動量です。']
+      ]},
+    ko:{
+      question:'{d}이란?',concept:'차원 세기',board:'바둑판에서',more:'한 걸음 더',reading:'더 읽기',
+      cards:[
+        ['2차원 · 평면 위의 점','열만 정하면 한 줄이 남습니다. 행까지 정하면 교점 하나가 정해집니다. x와 y가 독립적으로 변하므로 평면은 [[dim2|자유도가 둘]]입니다.','y = 2로 고정하고 x를 움직여 보세요','오른쪽과 위로 한 칸씩 함께 움직이면 대각선이 됩니다. 가로, 세로와 대각선 두 방향으로 오목을 만들 수 있습니다.','대각선은 왜 1차원일까요?','직선 y = x 위에서는 x에 따라 y가 정해집니다. (t, t)처럼 변수 하나로 선 전체를 나타낼 수 있습니다.'],
+        ['3차원 · 평면을 쌓으면','(x, y)에 독립적인 높이 z를 더합니다. z를 고정하면 평면이 됩니다. 세 값을 같은 양만큼 늘리면 정육면체의 [[dim3|공간 대각선]]을 따라갑니다.','대각선을 따라 층 z를 바꿔 보세요','(0, 0, 0)부터 (4, 4, 4)까지 다섯 점은 층마다 하나씩 있지만 공간에서는 한 줄을 이룹니다.','왜 열세 방향일까요?','축마다 −1, 0, 1 중 하나를 고릅니다. 27가지 중 제자리인 경우를 빼고 반대 방향끼리 묶으면 26 ÷ 2 = 13입니다.'],
+        ['4차원 · 공의 단면','독립 좌표 w를 추가합니다. 4차원 단위 공 x² + y² + z² + w² ≤ 1에서 w를 고정하면 [[dim4|3차원 단면]]이 나타납니다.','w를 움직이며 반지름 r을 보세요','게임에서는 수를 두며 새벽과 밤이 바뀝니다. 여기서 w는 기하학적 좌표입니다. 단면은 한 점에서 공으로 커졌다가 다시 점이 됩니다.','단면과 투영은 어떻게 다를까요?','단면의 반지름은 r = √(1 − w²)입니다. w = 0.6이면 r = 0.8입니다. w축을 따라 정사영하면 모든 단면이 겹쳐 반지름 1인 공이 됩니다.'],
+        ['5차원 · 여섯 가지 확률','주사위 각 면이 나올 확률의 합은 100%입니다. 다섯 값을 정하면 마지막 값이 정해집니다. 이 분포들은 [[dim5|5차원 단체]]를 이룹니다.','가운데 네 값을 각각 10%로 고정하고 p₁을 바꿔 보세요','관문의 목적지를 고르듯이 무엇을 자유롭게 고를 수 있을지 생각해 보세요. 확률 여섯 개는 독립적인 값 다섯 개로 나타낼 수 있습니다.','조절 막대는 왜 하나일까요?','앞의 다섯 값은 각각 0 이상이고 합이 100% 이하면 됩니다. 그중 네 값을 고정하면 p₁ + p₆ = 60%인 1차원 단면이 남습니다.'],
+        ['6차원 · 같은 자리, 다른 방향','제약 없는 고전 입자의 위치 (x, y, z)와 운동량 (p₁, p₂, p₃)을 합친 여섯 값이 [[dim6|위상 공간]]의 한 점을 정합니다.','위치를 고정하고 운동량 p₁를 바꿔 보세요','거울상에서는 두 위치를 비교합니다. 여기서는 위치를 고정합니다. 화살표를 뒤집으면 자유 입자의 진행 방향이 바뀝니다.','같은 장소에서 상태가 다를 수 있을까요?','같은 지점을 서로 다른 시각에 지나는 두 공이 하나는 왼쪽, 다른 하나는 오른쪽으로 향합니다. 위치는 같아도 수평 운동량의 부호가 다릅니다.'],
+        ['7차원 · 시각을 기록하면','위치와 운동량의 여섯 성분에 시각 t를 더하면 일곱 좌표로 [[dim7|확장 위상 공간]]의 한 점을 나타낼 수 있습니다.','한 주기 T의 시작과 끝을 비교해 보세요','게임에서는 세 세계의 좌표를 겹칩니다. 여기서는 등속 원운동에 시계를 더합니다. 한 바퀴 돌면 위치와 운동량은 같아지고 시간은 한 주기 흐릅니다.','궤적은 몇 차원일까요?','한 궤적에서는 시각 하나로 점이 정해지므로 1차원입니다. 가능한 상태와 시각 전체의 공간은 7차원입니다. 화살표는 접선 방향의 운동량입니다.']
+      ]},
+    fr:{
+      question:'La {d} ?',concept:'Compter les dimensions',board:'Sur le plateau',more:'Pour aller plus loin',reading:'À lire',
+      cards:[
+        ['2D · Un point du plan','Une colonne désigne toute une ligne. Ajoutez le numéro de la rangée pour trouver un point. Les coordonnées x et y varient indépendamment, ce qui donne [[dim2|deux degrés de liberté]].','Gardez y = 2 et déplacez x','Avancez à la fois d’un pas vers la droite et d’un pas vers le haut. Vous tracez une diagonale. Avec les lignes et les colonnes, les deux diagonales donnent quatre directions.','Pourquoi une diagonale a-t-elle une seule dimension ?','Sur la droite y = x, choisir x fixe aussi y. Un seul nombre t permet de décrire tous les points (t, t).'],
+        ['3D · Des plans superposés','Ajoutez une hauteur indépendante z au couple (x, y). Fixer z donne un plan. Faites croître les trois valeurs du même pas pour suivre une [[dim3|grande diagonale]] du cube.','Suivez la diagonale en changeant de couche z','De (0, 0, 0) à (4, 4, 4), chaque couche porte une seule des cinq pierres. Ensemble, elles forment une ligne droite.','Pourquoi treize directions ?','Chaque coordonnée change de −1, 0 ou 1. Sur les 27 possibilités, une vous laisse sur place. En regroupant les 26 autres par sens opposés, on trouve 13 directions.'],
+        ['4D · Couper une boule','Ajoutez une coordonnée indépendante w. Dans la boule unité x² + y² + z² + w² ≤ 1, fixer w donne une [[dim4|section en trois dimensions]].','Déplacez la coupe w et observez le rayon r','Dans le jeu, les tours font alterner aube et nuit. Ici, w est une coordonnée géométrique. La section grandit à partir d’un point puis redevient un point.','Section ou projection ?','La section a pour rayon r = √(1 − w²). Pour w = 0,6, on obtient r = 0,8. La projection orthogonale suivant w superpose toutes les sections et remplit une boule de rayon 1.'],
+        ['5D · Six issues, cinq choix','Les probabilités des six faces d’un dé totalisent 100 %. Choisir les cinq premières fixe la dernière. Toutes ces distributions forment un [[dim5|simplexe de dimension cinq]].','Fixez les quatre valeurs centrales à 10 % et ajustez p₁','Le portail vous laisse choisir une destination. Pour le dé, demandez-vous combien de nombres vous pouvez choisir librement. Cinq suffisent pour décrire les six probabilités.','Pourquoi un seul curseur ?','Les cinq premières valeurs peuvent varier tant qu’elles sont positives ou nulles et que leur somme ne dépasse pas 100 %. En fixer quatre laisse le segment p₁ + p₆ = 60 %, une coupe à une dimension.'],
+        ['6D · Même lieu, autre direction','Pour une particule classique sans contrainte, la position (x, y, z) et la quantité de mouvement (p₁, p₂, p₃) donnent les six coordonnées d’un point de l’[[dim6|espace des phases]].','Gardez la position fixe et modifiez p₁','Le miroir propose deux positions. Ici, la position reste fixe. Inversez la flèche pour changer le sens du mouvement d’une particule libre.','Deux états au même endroit ?','Deux billes passent au même point à des instants différents. L’une va à gauche et l’autre à droite. Leurs positions coïncident, mais leurs quantités de mouvement horizontales sont de signes opposés.'],
+        ['7D · Dater un état','Aux six coordonnées de position et de quantité de mouvement, ajoutez le temps t. Ces sept valeurs situent un point dans cet [[dim7|espace des phases étendu]].','Comparez les deux extrémités d’une période T','Le jeu superpose trois mondes. Ici, une horloge accompagne un mouvement circulaire uniforme. Après un tour, la position et la quantité de mouvement sont identiques, une période plus tard.','Quelle est la dimension du trajet ?','Sur une trajectoire donnée, le temps seul repère chaque point. Cette courbe de dimension un se trouve dans un espace de dimension sept. La flèche indique la quantité de mouvement tangente au cercle.']
+      ]},
+    ru:{
+      question:'Что такое {d}?',concept:'Как считать измерения',board:'На доске',more:'Подробнее',reading:'Читать дальше',
+      cards:[
+        ['2D · Точка на плоскости','Номер столбца задаёт целую линию. Добавьте номер строки, и останется одна точка. Координаты x и y можно менять независимо. Это [[dim2|две степени свободы]].','Оставьте y = 2 и меняйте x','Если каждый раз делать шаг вправо и вверх, получится диагональ. Две диагонали, горизонталь и вертикаль дают четыре направления.','Почему у диагонали одно измерение?','На прямой y = x выбор x определяет и y. Одного параметра t достаточно, чтобы описать все точки (t, t).'],
+        ['3D · Слой за слоем','Добавим к (x, y) независимую высоту z. При постоянном z получим плоскость. Равномерно увеличивая все три координаты, пройдём по [[dim3|диагонали куба]].','Меняйте слой z вдоль диагонали','От (0, 0, 0) до (4, 4, 4) в каждом слое лежит один камень. Все пять образуют прямую.','Откуда тринадцать направлений?','Каждая координата меняется на −1, 0 или 1. Из 27 вариантов один оставляет нас на месте. Объединим противоположные шаги в пары и получим 26 ÷ 2 = 13.'],
+        ['4D · Сечения шара','Добавим независимую координату w. Зафиксируем её в единичном шаре x² + y² + z² + w² ≤ 1 и получим [[dim4|трёхмерное сечение]].','Меняйте w и следите за радиусом r','В игре ходы сменяют рассвет и ночь. Здесь w — геометрическая координата. Сечение растёт из точки в шар и снова сжимается в точку.','Чем сечение отличается от проекции?','Радиус сечения r = √(1 − w²). При w = 0,6 он равен 0,8. Ортогональная проекция вдоль w совмещает все сечения и даёт шар радиуса 1.'],
+        ['5D · Шесть исходов, пять чисел','Сумма вероятностей шести граней игральной кости равна 100 %. Задайте первые пять, и остаток определит шестую. Все распределения образуют [[dim5|пятимерный симплекс]].','Оставьте в центре четыре значения по 10 % и меняйте p₁','У врат вы выбираете мир для эха. В примере с костью посчитайте, сколько чисел можно выбирать независимо. Пяти хватит для описания шести вероятностей.','Почему ползунок один?','Первые пять чисел неотрицательны, а их сумма не больше 100 %. На рисунке четыре из них фиксированы. Остаётся отрезок p₁ + p₆ = 60 %, одномерное сечение.'],
+        ['6D · Одна точка, разные пути','У классической частицы без связей есть три координаты положения (x, y, z) и три компоненты импульса (p₁, p₂, p₃). Вместе они задают точку [[dim6|фазового пространства]].','Меняйте импульс p₁ при заданном положении','Зеркало предлагает две позиции. Здесь положение одно. Разверните стрелку, и свободная частица будет двигаться в обратную сторону.','Как различить два состояния в одной точке?','Два шарика в разное время проходят одну точку. Один движется влево, другой вправо. Положения совпадают, но горизонтальные импульсы имеют разные знаки.'],
+        ['7D · Когда это было?','Добавим время t к шести координатам положения и импульса. Семь чисел задают точку в таком [[dim7|расширенном фазовом пространстве]].','Сравните начало и конец периода T','В игре совмещаются три мира. Здесь часы следят за равномерным движением по окружности. Через один оборот положение и импульс те же, но прошёл целый период.','Сколько измерений у траектории?','На выбранной траектории время однозначно задаёт точку. Получается одномерная кривая в семимерном пространстве состояний и времени. Стрелка показывает импульс по касательной.']
+      ]}
+  };
+  function dimensionEntry(n, deep=false) {
+    const copy=dimensionLessons[lang], card=copy.cards[n-2];
+    if (!deep) return {title:card[0],dimension:n,sections:[[copy.concept,card[1]],[copy.board,card[3]]]};
+    const entry={title:card[4],sections:[[copy.more,card[5]]]};
+    const source={
+      4:['UC Davis','https://www.math.ucdavis.edu/~strohmer/courses/270/Chapter2.pdf#page=6'],
+      6:['Carnegie Mellon','https://quantum.phys.cmu.edu/CQT/chaps/cqt02.pdf#page=1'],
+      7:['Rutgers','https://www.physics.rutgers.edu/~shapiro/507/book7.pdf#page=26']
+    }[n];
+    if(source)entry.reading={href:source[1],label:copy.reading+' · '+source[0]};
+    return entry;
+  }
+  // Only the slider and diagram belong to this record. No game or chapter state is changed.
+  function dimensionModel(body,record) {
+    const n=record.entry.dimension;
+    const [min,max,initial]=[[0,6,3],[0,4,2],[-100,100,60],[0,60,35],[-5,5,3],[0,100,0]][n-2];
+    const figure=document.createElement('figure');
+    figure.className='dimension-model';
+    const caption=document.createElement('label'), slider=document.createElement('input');
+    const plot=document.createElement('canvas'), values=document.createElement('output');
+    caption.textContent=dimensionLessons[lang].cards[n-2][2];
+    caption.htmlFor=slider.id='dimensionSlider';
+    slider.type='range';slider.min=min;slider.max=max;slider.step=1;slider.value=record.value??initial;
+    values.setAttribute('for',slider.id);
+    plot.width=864;plot.height=348;plot.setAttribute('aria-hidden','true');
+    figure.append(caption,plot,values,slider);body.appendChild(figure);
+    const c=plot.getContext('2d'),ink='#244e46',red='#ab3925',muted='#66847c',gold='#be8a4e';
+    c.scale(3,3);
+    function line(a,b,tone=muted,weight=1) {
+      c.beginPath();c.moveTo(...a);c.lineTo(...b);c.strokeStyle=tone;c.lineWidth=weight;c.stroke();
+    }
+    function point(x,y,r,fill,edge) {
+      c.beginPath();c.arc(x,y,r,0,2*Math.PI);
+      if(fill){c.fillStyle=fill;c.fill();}
+      if(edge){c.strokeStyle=edge;c.lineWidth=1;c.stroke();}
+    }
+    function label(text,x,y,color=ink) {
+      c.font='12px Georgia, serif';c.fillStyle=color;c.textAlign='center';c.textBaseline='middle';c.fillText(text,x,y);
+    }
+    function arrow(x,y,dx,dy) {
+      if(!dx&&!dy)return;
+      c.save();c.translate(x,y);c.rotate(Math.atan2(dy,dx));
+      const len=Math.hypot(dx,dy);
+      line([0,0],[len,0],red,2);
+      line([len-7,-4],[len,0],red,2);line([len-7,4],[len,0],red,2);c.restore();
+    }
+    const decimal=new Intl.NumberFormat(lang,{maximumFractionDigits:3});
+    const fmt=x=>decimal.format(Math.abs(x)<1e-8?0:x);
+    function draw() {
+      const v=record.value=Number(slider.value);
+      c.clearRect(0,0,288,116);
+      let text='';
+      if(n===2){
+        const X=i=>54+i*30,Y=j=>94-j*20;
+        for(let i=0;i<=6;i++){
+          line([X(i),Y(0)],[X(i),Y(4)],i===0?ink:'#b4c7bb');
+          label(i,X(i),106,i===v?red:ink);
+        }
+        for(let j=0;j<=4;j++){
+          line([X(0),Y(j)],[X(6),Y(j)],j===2?red:j===0?ink:'#b4c7bb');
+          label(j,40,Y(j),j===2?red:ink);
+        }
+        label('x',249,94);label('y',54,6);
+        c.setLineDash([3,3]);line([X(v),Y(2)],[X(v),Y(0)],red);c.setLineDash([]);
+        point(X(v),Y(2),5.5,red,'#fff');
+        text='(x, y) = ('+v+', 2)';
+      }else if(n===3){
+        const P=(x,y,z)=>[134+21*x-16*y,100-5*x-5*y-13*z];
+        for(const x of [0,4])for(const y of [0,4])line(P(x,y,0),P(x,y,4),muted);
+        for(let z=0;z<=4;z++){
+          const edge=z===v?red:'#a2b7ac';
+          if(z===v){
+            c.beginPath();for(const [x,y] of [[0,0],[4,0],[4,4],[0,4]])c.lineTo(...P(x,y,z));
+            c.closePath();c.fillStyle='#d8ad7466';c.fill();
+          }
+          for(const i of (z===v?[0,1,2,3,4]:[0,4])){
+            line(P(i,0,z),P(i,4,z),edge,.7);line(P(0,i,z),P(4,i,z),edge,.7);
+          }
+        }
+        line(P(0,0,0),P(4,4,4),ink,1.6);
+        for(let i=0;i<=4;i++)point(...P(i,i,i),i===v?5.6:3.8,i===v?red:ink,'#fff');
+        label('z = '+v,41,80-13*v,red);
+        text='(x, y, z) = ('+[v,v,v].join(', ')+')';
+      }else if(n===4){
+        const w=v/100,r=Math.sqrt(Math.max(0,1-w*w)),R=50*r;
+        c.setLineDash([3,3]);point(144,58,50,null,muted);c.setLineDash([]);
+        if(R>0){
+          const g=c.createRadialGradient(144-.38*R,58-.45*R,0,144,58,R);
+          g.addColorStop(0,'#f3f6dc');g.addColorStop(.7,'#89b4a5');g.addColorStop(1,'#3c7066');
+          point(144,58,R,g,ink);
+          c.beginPath();c.ellipse(144,58,R,R*.26,0,0,Math.PI*2);
+          c.strokeStyle='#fbf9ebcd';c.lineWidth=1;c.stroke();
+          line([144,58],[144+R,58],red,1.6);label('r',145+R/2,46,red);
+        }
+        point(144,58,2.6,red);
+        text='w = '+fmt(w)+'     r '+(Math.abs(r*1000-Math.round(r*1000))<1e-8?'=':'≈')+' '+fmt(r);
+      }else if(n===5){
+        const parts=[v,10,10,10,10,60-v];
+        line([15,93],[273,93]);
+        parts.forEach((p,i)=>{
+          const x=39+42*i,color=i===0?red:i===5?ink:muted;
+          c.fillStyle=color;c.fillRect(x-12,93-p*1.23,24,p*1.23);
+          label(p+'%',x,83-p*1.23,color);label('p'+'₁₂₃₄₅₆'[i],x,104);
+        });
+        text='p₁ + p₆ = '+v+'% + '+(60-v)+'% = 60%';
+      }else if(n===6){
+        line([24,58],[264,58]);label('x',276,58);
+        for(let i=-5;i<=5;i++){
+          const x=144+i*22;
+          line([x,54],[x,62]);label(i,x,76);
+        }
+        arrow(144,58,v*22,0);point(144,58,5,ink,'white');
+        label('p₁ = '+v,144+v*11,32,red);
+        text='q = (0, 0, 0)     p = ('+v+', 0, 0)';
+      }else{
+        // Uniform circular motion. Unit radius and unit momentum magnitude.
+        const a=2*Math.PI*v/100,x=Math.cos(a),y=Math.sin(a),cx=144+40*x,cy=58-40*y;
+        point(144,58,40,null,muted);
+        if(v){c.beginPath();c.arc(144,58,40,0,-a,true);c.strokeStyle=gold;c.lineWidth=2;c.stroke();}
+        line([144,58],[cx,cy]);point(144,58,2,ink);
+        arrow(cx,cy,-31*y,-31*x);point(cx,cy,4.8,ink,'white');
+        label('t = 0',221,59);label('T/2',70,59);
+        text='t = '+(v===100?'T':v===0?'0':fmt(v/100)+' T')+'     q = ('+fmt(x)+', '+fmt(y)+', 0)\np = ('+fmt(-y)+', '+fmt(x)+', 0)';
+      }
+      slider.setAttribute('aria-valuetext',text);values.textContent=text;
+    }
+    slider.addEventListener('input',draw);draw();
+  }
   const knowledgeStack=[];
   let knowledgeTrigger=null;
   const backButton=$('journeyKnowledgeBack');
@@ -5969,6 +6328,7 @@ function boardGestureRegion(canvas) {
     for(const [heading,text] of entry.sections){
       const h=document.createElement('h3');h.textContent=heading;body.appendChild(h);
       const p=document.createElement('p');linked=renderRich(p,text)||linked;body.appendChild(p);
+      if(entry.dimension && heading===entry.sections[0][0])dimensionModel(body,record);
     }
     if(entry.reading){
       const a=document.createElement('a');a.href=entry.reading.href;a.target='_blank';a.rel='noopener noreferrer';a.textContent=entry.reading.label;body.appendChild(a);
@@ -5980,7 +6340,7 @@ function boardGestureRegion(canvas) {
   }
   function openDeep(key){
     if(knowledgeStack.some(record=>record.key===key))return;
-    let entry=DEEP[lang]?.[key];
+    let entry=/^dim[2-7]$/.test(key)?dimensionEntry(Number(key.slice(3)),true):DEEP[lang]?.[key];
     const translated=deepCopy[lang]?.[key];
     if(translated){
       const [title,concept,rule,comparison]=translated, copy=knowledgeCopy[lang];
@@ -6036,7 +6396,14 @@ function boardGestureRegion(canvas) {
     const entry=knowledgeEntry(key);
     if(kind==='two')entry.sections.push([words.comboTitle,words.comboDesc]);
     if(kind==='four')entry.sections.push([words.phaseTitle,words.phaseNote]);
-    knowledgeTrigger=document.activeElement;
+    showKnowledge(key,entry,root.querySelector('[data-knowledge="'+kind+'"]'));
+  }
+  for(const button of root.querySelectorAll('.dimension-link')){
+    const n=Number(button.dataset.dimension);
+    button.onclick=()=>showKnowledge('dimension-'+n,dimensionEntry(n),button);
+  }
+  function showKnowledge(key,entry,trigger){
+    knowledgeTrigger=trigger;
     knowledgeStack.length=0;knowledgeStack.push({key,entry,scroll:0});
     renderEntry(knowledgeStack[0]);
     knowledge.showModal();
@@ -6234,7 +6601,7 @@ function boardGestureRegion(canvas) {
     word('h3').textContent=data[3+choice*2];
     word('.journey-description').textContent=data[4+choice*2];
     word('.journey-rule-note').textContent=n===7?copy.weave:copy.goal;
-    const prompt=done?copy.actions[8]:n===7?copy.align:copy.actions[7];
+    const prompt=done?(reduced.matches?words.reset:copy.actions[8]):n===7?copy.align:copy.actions[7];
     word('.journey-action span').textContent=prompt;
     word('canvas').setAttribute('aria-label',copy.names[n-2]+' · '+prompt);
     const status=done?data[7+choice]:n===7?'2 ＋ 1 ＋ 2':data[1+choice];
@@ -6243,11 +6610,10 @@ function boardGestureRegion(canvas) {
   }
   function showWorld(scene){
     gsap.killTweensOf(scene);
-    scene.done=!scene.done;
-    updateWorld(scene);
-    const target=scene.done?1:0;
-    if(reduced.matches){scene.motion=target;invalidate(scene);return;}
-    gsap.to(scene,{motion:target,duration:scene.done?1.25:.4,ease:'power2.inOut',onUpdate:()=>invalidate(scene)});
+    scene.done=!reduced.matches||!scene.done;
+    scene.motion=reduced.matches&&scene.done?1:0;
+    updateWorld(scene);invalidate(scene);
+    if(!reduced.matches)gsap.to(scene,{motion:1,duration:1.25,ease:'power2.inOut',onUpdate:()=>invalidate(scene)});
   }
   for(const scene of worldScenes){
     const section=scene.section;
@@ -6372,9 +6738,13 @@ function boardGestureRegion(canvas) {
     stone(c,source[0],source[1],radius,true);marker(source,radius+2.5,'#af3928');
     if(!p)return;
     const stop=dimension===5&&choice===1;
-    if(stop&&p>.23)stone(c,destination[0],destination[1],radius,false,ease((p-.23)/.31));
-    const [x,y]=arc(targets[dimension===6?choice:0],p);
-    const strength=stop?1-ease((p-.6)/.36):1;
+    // White replies before the gate resolves. Occupying the echo's target intercepts it.
+    if(dimension===5){
+      const reply=stop?destination:project(1,1,1);
+      stone(c,...reply,radius,false,ease((p-.04)/.28));
+    }
+    const [x,y]=arc(targets[dimension===6?choice:0],dimension===5?clamp((p-.32)/.68):p);
+    const strength=stop?1-ease((p-.76)/.22):1;
     stone(c,x,y,radius,true,strength);
     marker([x,y],radius+2.4,'#b43b26',strength);
   }
@@ -6407,6 +6777,7 @@ function boardGestureRegion(canvas) {
     for(let i=1;i<filmIndex;i++){
       const section=sections[i],title=section.querySelector('h2');
       title.textContent=copy.names[i-1];
+      section.querySelector('.dimension-link span').textContent=dimensionLessons[lang].question.replace('{d}',copy.nav[i]);
       section.querySelector('[data-pick-dim] span').textContent=copy.actions[0].replace('{d}',copy.nav[i]);
     }
     const labels={
@@ -6420,7 +6791,11 @@ function boardGestureRegion(canvas) {
       root.querySelectorAll('button[data-demo2], button[data-demo3] > span').forEach((node,i)=>node.textContent=labels[i]);
     }
     for(const scene of worldScenes)updateWorld(scene);
-    if(lang!=='zh')$('intro4D').querySelector('.journey-lead').textContent=words.phaseDesc;
+    // Keep the phase rule on compact displays where the second paragraph is hidden.
+    if(lang!=='zh'){
+      $('intro4D').querySelector('.journey-lead').textContent=words.phaseDesc;
+      $('intro4D').querySelector('[data-j="phaseDesc"]').textContent=words.phaseNote;
+    }
     syncNavigation();
   }
   function stopFilm(){
@@ -6597,6 +6972,11 @@ function boardGestureRegion(canvas) {
   }
   function start(){
     stop();
+    // Reopening after closing half-way through an animation starts with complete examples.
+    Object.assign(s2,{mode:'hole',step:0,motion:0,hover:null});
+    Object.assign(s3,{mode:'line',motion:0,angle:0,yaw:0,pitch:0,manualCamera:false,drag:null});
+    Object.assign(s4,{time:25,phaseLength:4,tempo:'normal',done:false,yaw:0,pitch:0});
+    for(const scene of worldScenes)Object.assign(scene,{choice:0,done:false,motion:0});
     live=true;current=-1;wheelTime=0;wheelAmount=0;
     stepSize=root.clientHeight;
     root.scrollTop=0;
@@ -6620,6 +7000,7 @@ function boardGestureRegion(canvas) {
     if(!live)return;
     reveal?.progress(1).kill();travel?.progress(1).kill();
     landscape.move(current);
+    updateState();for(const scene of worldScenes)updateWorld(scene);
     for(const scene of scenes)for(const tween of gsap.getTweensOf(scene))tween.progress(1).kill();
   });
   window.GomokuJourney={get active(){return live;},get scene(){return current;}};
@@ -20328,7 +20709,7 @@ const Game = {
     }
     // 和规则浮层互斥；**不关记录面板** —— 从记录里打开时，取消后还能回到列表。
     this.closeRules();
-    if (this.closeTip) this.closeTip();   // 备案审核构建里没有这个方法
+    if (this.closeTip) this.closeTip();
     this.el.exportPanel.classList.remove("off");
     this.setHover(null);
     if (this.el.exportName && this.el.exportName.focus) {

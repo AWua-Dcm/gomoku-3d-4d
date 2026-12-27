@@ -1,345 +1,54 @@
-# Gomokucube
+# Gomokucube · 五子魔方
 
-[中文](README.md) | **English**
+[中文](README.md) · **English**　|　**v5.3.4** · 2026.12.28
 
-**Multidimensional Gomoku in one HTML file.** Double-click to play offline, with no dependencies.
-*多维度五子棋 —— 五子魔方，单文件网页版，双击即玩，零依赖。*
+[Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
-[![Play online](https://img.shields.io/badge/Play_online-awua--dcm.github.io-2f6f4e?style=for-the-badge)](https://awua-dcm.github.io/gomoku-3d-4d/)
-[![Form](https://img.shields.io/badge/form-single_file_%C2%B7_zero_deps-8a6d3b?style=flat-square)](Web_Gomoku3D/index.html)
-[![Assertions](https://img.shields.io/badge/assertions-260k%2B_passing-2f6f4e?style=flat-square)](_verify/run-all.sh)
-[![License](https://img.shields.io/badge/license-MIT-4c8bf5?style=flat-square)](LICENSE)
+Twenty-five black stones and twenty-five white stones share a 15 × 15 board. Press **Auto demo** and watch six of them rise. White blocks one end of a diagonal. Black completes five at the other end on move 53. Switch to **Top view** and you’ll see the same fifty points you started with.
 
-This repository is the **public offline open-source build**: local play only; it does not include
-the online client, server or protocol tests. The online service is deployed separately. The
-online demo (GitHub Pages) publishes the very same `Web_Gomoku3D/index.html` — there is no build
-step, so the deployed file and the one you double-click are identical; the root `index.html` is
-just a redirect. The full offline check is `node _verify/check-2d.mjs`.
+**Gomokucube** takes five in a row from a flat board into a cube, then brings time and parallel worlds into play. Share a screen with a friend, challenge the computer, or meet an opponent online.
 
-![Multidimensional Entry introduction](_verify/shots/readme/game-introduction.png)
+## Six ways to play
 
-![Knowledge panels with a second-level explanation](_verify/shots/readme/knowledge-panel.png)
+| Dimension | Your move |
+| --- | --- |
+| **2D · Classic** | Make five across, down or diagonally. Move a black hole to clear a point, build a foundation for a second layer, or finish a line before your stones turn gray. |
+| **3D · Cube** | Pick a layer and place a stone. Rotate the view to check all 13 directions. A single diagonal can pass through five layers. |
+| **4D · Time** | Stones keep the phase they were placed in. Only the current phase, dawn or night, counts toward five. Delay to borrow a step, hasten to return it, or rotate a layer to change the position. |
+| **5D · Gate Relay** | Choose a gate to send an echo into another world. Your opponent can intercept it by taking the marked point. Make five to claim a world. Claim two worlds to win. |
+| **6D · Mirror Choice** | Offer two points in another world, one at the same coordinates and one reflected through the center of that layer. Your opponent picks one for you before taking their turn. Win two worlds to win the match. |
+| **7D · Three-World Weave** | Line up the three grids. Take two stones from one world, one from another and two from the third to make a straight line of five in your color. Any world can supply the middle stone. |
 
-![Second-level knowledge panel](_verify/shots/readme/knowledge-detail.png)
+## Play your first game
 
-![Setup screen](_verify/shots/readme/setup-screen.png)
+1. **Start in 2D.** Select **Play 2D**, choose a 15 × 15 board and an opponent, then press **Start game**. In 2D through 4D, the first player wins with exactly five. The second wins with five or more.
+2. **Look across layers.** In 3D, drag the cube to find a line, then play on the layer grid. Open **Higher dimensions** for guided games with gates, mirrors and three-world lines.
+3. **Replay the turning point.** After a 2D game, open **History**, expand the move list and select **Replay game**. Step through the moves, export the game as an image or save a victory poster.
 
-![Higher dimensions](_verify/shots/readme/higher-dimensions.png)
+## Explore the dimensions
 
-2D · Classic, 3D · Cube, and 4D · Time remain playable. Open **Higher dimensions** for 7–11 cubical boards, local two-player games, computer opponents and hands-on tutorials. **New** is the default. **Classic** and **Classic+** retain the original Causal Worlds, Cloud Stones and Linked Outcomes rules.
+Open **What is 2D?** beside the first board’s title or follow the same link in any chapter up to 7D. In 4D, move the slice to `w = 0.6` and watch the radius change to `0.8`. In 7D, take a particle around a full circle and compare the timestamps at the start and finish.
 
-- **5D · Gate Relay** — Follow the echo into its destination world to send your own. Occupy its point to intercept it, or play elsewhere for a single stone.
-- **6D · Mirror Choice** — Choose another world to project two opposite points on the same layer. Your opponent awards you one of those stones before taking their turn. If neither gate has two distinct free points, only your original stone lands.
-- **7D · Three-World Weave** — Make a single spatial line of five across three worlds in a 2 + 1 + 2 pattern. Any world can hold the middle stone. Click a route slot to visit the corresponding world and layer.
+Underlined terms open a second explanation. Go back and the slider will be right where you left it.
 
-In 5D and 6D, a local five secures one world. Secure two to win. In 7D only a cross-world five wins.
+## Offline play and rules
 
----
+[Download the offline edition](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.4.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
-## 🎯 What this is
+Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
-Gomoku (five-in-a-row) on an **I×J flat board** or on an **I×J×K 3D board**. The 3D/4D board has
-**13 directions** (3 axes + 6 face diagonals + 4 body diagonals) — far more than the four on a
-flat board. Blocking the front is not enough: a line can cut diagonally, run straight up through
-the layers, or thread several layers at once.
+[Offline source code](https://github.com/AWua-Dcm/gomoku-3d-4d) · [MIT license](LICENSE)
 
-A few things you don't see every day:
+## Support the game
 
-| | |
-|---|---|
-| **2D mode** | An **I×J** flat board, 10–30 per side; classic rules plus black holes / floating foundations / aging — eight modes in any combination |
-| **3D mode** | An **I×J×K** board with each axis from 8–30, equal or different (say `8 × 12 × 30`); 13 directions make diagonal, vertical and cross-layer lines all possible |
-| **4D mode** | Adds Rubik rotation / space wrapping / day-night to the 3D board; the board must be a cube, and rotating a layer changes every position — a threat set up two moves ago can be rotated right out from under you |
-| **The first player is restricted** | 2D, 3D and 4D all require the first player to make **exactly five in a row**; six or more is an **overline loss**. The second player wins with five or more. On a 3D board the first player's advantage would otherwise be overwhelming — see the [full rules](Web_Gomoku3D/RULES_SPEC.en.md) |
-
----
-
-## 🕹️ How to play
-
-**Double-click `index.html` (or `Web_Gomoku3D/index.html`)** and it opens in any modern browser.
-
-For offline playback, keep `trailer-720p.mp4` next to `Web_Gomoku3D/index.html`. The trailer loads when you select **Watch trailer**.
-
-No server, no network, nothing to install.
-To confirm nothing is broken: press `F12` → Console and look for red text.
-
-### 2D
-
-Pick **2D** on the setup screen, choose the board size, then **Start game**; classic defaults to 15×15.
-
-![2D: black-hole singularity](_verify/shots/readme/tutorial-black-hole.png)
-![2D: floating connect](_verify/shots/readme/tutorial-floating.png)
-![2D: fleeting bloom](_verify/shots/readme/tutorial-aging.png)
-
-- **Board**: a flat rectangle from 10–30 per side; stones sit on intersections; the first player must make **exactly five in a row** (six or more loses).
-- **Placing**: click an intersection; the arrow keys move the cursor, `Enter` places a stone, `0` restores the zoom.
-- **Modes**: the three extra mechanics are stacked checkboxes and can be combined freely; ticking one only toggles it — the centred **2D settings** button opens the parameter panel.
-- **Tutorial**: with any extra mechanic on, the tutorial offers seven levels covering the three mechanics and four combinations.
-- **View**: two boards side by side in landscape, stacked in portrait; scroll or pinch to zoom, drag to pan, double-tap to reset.
-- **Records**: after the game, open **History**, expand the move list and press **Replay**; export a long image or victory poster.
-
-### 3D · Cube
-
-Pick **3D · Cube** on the setup screen and set each axis; each accepts `8 – 30`, equal or different.
-
-![3D: I×J×K board](_verify/shots/readme/three-dimensional-board.png)
-![3D: space wrapping](_verify/shots/readme/three-dimensional-wrapping.png)
-
-- **Board**: a 3D board with 13 directions (3 axes + 6 face diagonals + 4 body diagonals); tick **Rubik rotation** / **Space wrapping** to add mechanics.
-- **Placing**: click to place on the current layer; the right-hand panel steps through layers and places on an empty cell.
-- **View**: left-drag to rotate (left/right turns forever; all the way up/down gives a true top/bottom view at 89.5°, and the board follows your finger), right-drag or `Shift` + left-drag to pan, scroll / trackpad pinch to zoom (scroll down = zoom out, up = zoom in).
-- **Aids**: hovering draws the x / y / z lines in red; the top-left **Grid lines** button hides the static lattice while keeping the current-layer frame, hover lines and gold winning line.
-- **Keyboard**: `Z` / `R` / `G` undo / restart / toggle the view mode, `H` hides the grid, `Q` `E` or `[` `]` change the layer.
-- **Touch**: pinch to zoom, two-finger drag to pan, double-tap to reset.
-- **End of game**: the banner can be dragged (it cannot leave the left-hand view) and closed with **Close Esc** or Esc; after closing you must press **Undo** to continue the same game.
-
-### 4D · Time
-
-Pick **4D · Time**; the board must be a cube, and Rubik rotation, space wrapping and day/night are all on.
-
-![4D: rotation preview](_verify/shots/readme/four-dimensional-rotation.png)
-![4D: space wrapping](_verify/shots/readme/four-dimensional-wrapping.png)
-![4D: day and night](_verify/shots/readme/four-dimensional-phases.png)
-
-- **Board**: a cubic board using the same 13 directions and first-player rule as 3D.
-- **Rotating**: press **Rotate** to preview, then confirm; no placing during the preview. `T` rotates, `Y` restores this rotation.
-- **Placing**: the same as 3D — click the current layer, or use the right-hand panel to step through layers and click an empty cell.
-- **View**: the same as 3D (left-drag rotate, right-drag pan, scroll to zoom).
-- **Tutorial**: the setup screen offers three levels covering rotation, wrapping and day/night.
-- **Keyboard**: `T` / `Y` rotate / restore; the rest match 3D.
-- **Records**: the move list records every rotation, and replay restores them step by step.
-
-### Common controls
-
-- **Language**: the top-right language button opens the six languages (中文 / English / 日本語 / 한국어 / Русский / Français); Chinese is the default.
-- **Rules**: **Full rules** in the top-right opens the complete rule text in the current language.
-- **Records**: **History** on the setup screen keeps the last 50 games; it is hidden during play.
-- **Shortcuts**: the bottom bar keeps Undo / Restart / Swap first player / Settings / Exit; keyboard shortcuts can be changed under **Custom keybindings**.
-- **Touch**: while zoomed in, a single tap places after a ~300ms double-tap window; at 1× with no panning there is no delay.
-
----
-
-## 🧪 Running the tests
-
-```bash
-node _verify/check-2d.mjs
-```
-
-`bash _verify/run-all.sh` is the same entry point. **All you need is node** — no Unity,
-no .NET, no npm packages. The script runs 22 steps: rebuild the 2D source parts, check the
-six rule languages, build the kernel and the public build, then run every 3D / 4D / 2D offline
-suite, real-browser checks, mobile-viewport checks, keybinding checks and five 2D fault
-injections. Logs and the summary land in `_verify/results/`.
-
-Main steps:
-
-| Command | What it covers |
-|---|---|
-| `node Web_Gomoku3D/tests/rules.test.mjs` | 3D rule baseline (replays frozen vectors) + dawn/dusk phase clock |
-| `node Web_Gomoku3D/tests/rotation.test.mjs` | 4D rotation consistency |
-| `node Web_Gomoku3D/tests/dims.test.mjs` | Rectangular boards + size constraints |
-| `node Web_Gomoku3D/tests/ai.test.mjs` | 3D / 4D computer opponent (five tiers, rotation timing, compute ceiling) |
-| `node Web_Gomoku3D/tests/dom-smoke.test.mjs` | DOM stub (six languages, game records, gesture and reset edges) |
-| `node Web_Gomoku3D/tests/two-d-rules.test.mjs` | 2D rules, eight combinations, 400-game fixed-seed property test |
-| `node Web_Gomoku3D/tests/two-d-ai.test.mjs` | 2D AI forced wins and blocks, eight-combination self-play, compute budget and VCF |
-| `node Web_Gomoku3D/tests/two-d-tutorial.test.mjs` | Seven tutorial solutions, undo and unique key swaps |
-| `node _verify/browser-check.mjs` | Real browser: GLSL, layout geometry, console errors, six-language sweep |
-| `node _verify/two-d-browser.mjs` | 2D in a real browser: placement, swaps, aging, record replay |
-| `node _verify/two-d-settings-browser.mjs` | 2D settings, stacked layout, cross-mode title and watermark positions |
-| `node _verify/mobile-audit-browser.mjs` | Mobile viewport: start buttons, horizontal overflow, touch cancel and right-click |
-| `node _verify/keybindings-browser.mjs` | Custom keybinding draft, confirm and back flow |
-| `node _verify/two-d-tutorial-browser.mjs` | Seven tutorial levels, six languages and portrait |
-| `node _verify/inject-2d.mjs` | Fault injection: proves the 2D checks can fail (5 cases) |
-| `node _verify/kb-links.mjs` | Knowledge-base link check |
-
-Browser checks need Chrome or Edge. `browser-check.mjs` skips when no browser is found;
-the 2D browser checks fail outright, because 2D placement, swaps and aging have to be
-verified in a real page. They also write screenshots to `_verify/shots/`.
-
-`inject-2d.mjs` temporarily breaks the 2D source and restores it in a `finally` block;
-`inject-rulenote.py` / `inject-i18n.py` still cover the rule summary and the language
-switch. They run `browser-check` against a scratch directory, so the baseline PNGs in
-`_verify/shots/` are never overwritten: screenshots are taken *before* the failures are
-reported, so writing to the default directory would put captures of a deliberately broken
-page into version control — after which `git status` can no longer tell "the image went
-stale" from "the UI really changed".
-
-### 🔒 About the "frozen vectors"
-
-`tests/vectors.json` and `tests/rotation-vectors.json` were **exported from a C# kernel
-that has since been deleted**. The export script and the C# source are both gone. That means:
-
-> **Those two files can never be regenerated.**
-
-`_verify/check-public.mjs` pins them by md5. Editing them to make a test go green
-**is not fixing a bug, it is tampering with evidence**. What they mean today is
-"this implementation agrees move-for-move with the C# one as of 2026-09" — a **frozen
-historical baseline**, not a comparison against something still alive.
-See [`_verify/check-public.mjs`](_verify/check-public.mjs) for the full story.
-
----
-
-## 📁 Repository layout
-
-```
-.
-├── README.md                   ← the Chinese README (this file is README.en.md)
-├── index.html                  ← redirects to Web_Gomoku3D/index.html
-├── Web_Gomoku3D/
-│   ├── index.html              ← all the code. 2D/3D/4D rendering + rule kernel + UI, one file, no dependencies
-│   ├── README.md               ← engineering notes: architecture, evidence boundaries, known limits (Chinese only — much deeper than this file)
-│   ├── RULES_SPEC.md           ← full rules, for players (Chinese; section 13 covers 2D)
-│   ├── RULES_SPEC.en.md        ← the rules in English / Japanese / Korean / Russian / French:
-│   ├── RULES_SPEC.ja.md        ←   picking a language shows that language's copy
-│   ├── RULES_SPEC.ko.md
-│   ├── RULES_SPEC.ru.md
-│   ├── RULES_SPEC.fr.md
-│   ├── ONLINE.md               ← networking placeholder (the open-source build has no online code)
-│   └── tests/                  ← 3D/4D/2D offline tests + the two frozen vector files
-├── _verify/
-│   ├── check-2d.mjs            ← one command runs every offline check (run-all.sh is the same entry)
-│   ├── embed-2d.mjs            ← re-embeds the 2D source parts into index.html
-│   ├── embed-rules.mjs         ← generator that embeds all six RULES_SPEC files into index.html
-│   ├── browser-check.mjs       ← headless Chrome/Edge: GLSL, console, layout geometry, screenshots
-│   ├── two-d-browser.mjs       ← 2D real-browser check
-│   ├── two-d-settings-browser.mjs ← 2D settings and stacked-layout check
-│   ├── two-d-tutorial-browser.mjs ← seven tutorial levels check
-│   ├── mobile-audit-browser.mjs ← mobile viewport and touch check
-│   ├── inject-2d.mjs           ← injection check: proves the 2D assertions can fail
-│   ├── two-d-*.part.*          ← 2D source parts (re-embed with embed-2d.mjs)
-│   └── shots/                  ← screenshots written by the browser checks
-├── RELEASE_NOTES_v4.1.1.md     ← v4.1.1 release summary (Chinese)
-├── 知识库/                     ← engineering knowledge base (open the repo root in Obsidian)
-├── 打开流程.md                  ← setup walkthrough + acceptance checklist (Chinese only)
-└── LICENSE
-```
-
-### 🧩 A deliberate design choice: one file
-
-The section of `index.html` between `/* GOMOKU-CORE-BEGIN */` and `/* GOMOKU-CORE-END */`
-is a **pure rule kernel** — it touches no DOM, no WebGL, no browser API. So the same source
-runs in three places:
-
-1. The browser (normal play)
-2. Node (`tests/rules.test.mjs` extracts it with `new Function` and replays the vectors)
-3. The private online server (as the referee)
-
-**One implementation**, so there is no way for "the web build changed but the server didn't"
-to happen.
-
-The 2D part is additionally kept as source parts in `_verify/two-d-core.part.js`,
-`two-d-ui.part.js` and friends; after editing them, run `node _verify/embed-2d.mjs` to embed
-them back into the same `index.html`. The runtime artefact is still one file.
-
----
-
-## 🌐 Six languages
-
-The language button in the top-right corner opens a list of six:
-**中文 / English / 日本語 / 한국어 / Русский / Français**. Each entry is written in its own
-language (an endonym — no letter codes, no flags), and the current one is highlighted.
-It **starts in Chinese** — it does not read `navigator.language`. That is switching, not guessing.
-The choice is remembered in `localStorage`.
-
-The full rule text exists in all six (`RULES_SPEC.md` / `.en` / `.ja` / `.ko` / `.ru` / `.fr`)
-and follows the language you pick. The 2D UI, 2D settings and section 13 of the rules are
-translated into all six as well.
-
-Four things worth knowing:
-
-- **The Chinese text stays in the HTML; the other languages live in string tables.** Switching
-  back to Chinese writes the original HTML text back, so there is exactly one copy of the
-  Chinese — the languages can't quietly drift apart
-- **The rule kernel carries six languages too.** The kernel was already building Chinese
-  sentences (`黑`/`白`, status descriptions), and there was no way around translating it: it has
-  to be extractable verbatim by the private server build and three test files, so it cannot reference an
-  outside string table — it keeps its own (`CORE_TEXT`). Called without `lang`, the output is
-  byte-for-byte what it always was; the private networking protocol is therefore still Chinese
-- **Plurals are chosen per language.** Chinese, Japanese and Korean have none; English and
-  French have two forms (French counts 0 as singular); Russian has three (1 / 2–4 / 5+, with
-  11–19 falling into the third). The rule lives in exactly one place — inside the kernel,
-  because the UI needs it too and the kernel cannot call into the UI
-- **Leftover Chinese in a translated UI is guarded by assertions.** `browser-check` sweeps the
-  rendered tree screen by screen: any CJK character in the Russian or French UI, any Chinese
-  character run that is **not part of that language's own translations** in the Japanese or
-  Korean UI, and any leaked key name — all of those fail the check
-
-> On translation quality: every string and all six rule documents were checked
-> string-by-string for placeholders, HTML tags and structure — but **"does it read naturally"
-> is not something an assertion can prove**. Where the six disagree, the Chinese is the source
-> of truth.
-
-### 📚 Which documents are English?
-
-The player-facing material is bilingual: this README, the full rules (`RULES_SPEC.en.md`),
-and the whole interface. The **deep engineering documentation is Chinese only** —
-`Web_Gomoku3D/README.md` (architecture, evidence boundaries, the reasoning behind each design
-decision), `打开流程.md`, and `ONLINE.md`. That is a real gap for English-speaking contributors,
-and it is stated here rather than papered over.
-
----
-
-## ☕ Tip the author
-
-The game is free forever — **no membership, no paywalled features** (the membership entry has been removed). If it gave you a good time, you can leave a voluntary tip; everything works without it. The Tip button sits top-right.
-
-You can also support on Afdian: [afdian.com/a/awuadcm666](https://afdian.com/a/awuadcm666)
+If you enjoyed a game of Gomokucube, you can support the author on [Afdian](https://afdian.com/a/awuadcm666) or scan either code below. Thank you for playing.
 
 <table>
   <tr>
-    <td align="center">Alipay<br><img src="assets/donate-alipay.jpg" width="240" alt="Alipay donation QR"></td>
-    <td align="center">WeChat<br><img src="assets/donate-wechat.jpg" width="240" alt="WeChat donation QR"></td>
+    <td align="center">Alipay<br><img src="assets/donate-alipay.jpg" width="184" alt="Alipay donation QR code"></td>
+    <td align="center">WeChat Pay<br><img src="assets/donate-wechat.jpg" width="184" alt="WeChat Pay donation QR code"></td>
   </tr>
 </table>
-
-> Tips are voluntary and unlock nothing. Minors should ask a guardian first.
-
----
-
-## ⚠️ Known limitations
-
-- **The computer opponent is not an engine.** Five tiers (Low / Mid / High / Extra high / Ultra) differ
-  in how far they look, whether they run a **kill search** (forced-win search: runs of fours, and runs
-  of open threes), and how they decide whether to rotate in 4D. Threat counting uses a sliding window,
-  so **it does recognise gapped shapes and double threats**; but it has no opening book, no joseki and
-  no quiescence search — good enough as a sparring partner; for a serious game, use a dedicated engine.
-- **2D combination strength is not accepted at tournament level.** Forced wins, forced blocks,
-  legal moves and the compute budget are verified; how strong the black-hole / floating / aging
-  combinations are in practice is still a matter of playtesting.
-- **No saved games.** There is a "Game records" list, now storing a summary plus the full move
-  list (coordinates / colour / time per move, rotations in 4D and hole placements / swaps in 2D);
-  you can expand it and export a long image or a victory poster. **It still cannot bring a game
-  back**: closing the page mid-game ends it.
-- The 3D grid lines have **no sense of depth**: looking through the cube stacks n parallel
-  grid lines at exactly the same screen position, and since they are alpha-blended the inside
-  reads as a gray mesh. This is inherent to drawing coincident primitives — adjusting alpha only
-  makes it uniformly fainter. Real depth needs `depthMask = true` in `draw3D`, at the cost of
-  barely being able to see inside when looking straight down an axis
-- On very full boards (more than 4000 stones) the **thumbnail degrades into an occupancy bar**
-- Coordinate picking on rectangular boards falls back to "ray × current layer plane", so
-  looking exactly edge-on at the current layer makes depth ambiguous
-- **In a narrow window with a long game name, the title slides under the two fixed keys**
-  (language / full rules) in the top-right corner: at 900×700 every one of the six languages has
-  the end of its title covered (measured: English loses "ube", French five characters). The title
-  is only capped by viewport width (`min(81px, 7.8vw)`) and does not step aside for those two
-  keys — shrinking it until they no longer overlap would take it down to about 40px at 900 wide,
-  which is a typographic trade-off rather than a plain bug fix. No overlap from 1600×900 up.
-  (The two title problems fixed in v3.1.7 were horizontal overflow and the Japanese title
-  wrapping onto two lines.)
-- **The 4D summary box clips its last line in en / fr / ru**: the box has a fixed height of
-  84px (88px in English) while those three 4D paragraphs wrap to 6–7 lines at 640px wide
-  (measured 123px — two lines more than Chinese). An inner scrollbar appears; scrolling reveals
-  the rest. Letting the box grow to fit breaks the pinned invariant "switching 3D↔4D must not move
-  the buttons by a single pixel" (measured: it moved them 4–34px), so it stays as is — fixing it
-  properly means cutting copy or paying for the height elsewhere, which is a layout decision.
-- **Mobile validation uses desktop Chromium viewports and simulated touch events.** It has not
-  been verified on a physical iPhone Safari, an in-app WeChat browser or a weak network; real
-  feel still needs a phone.
-
-A more complete list (including which claims are verified and which are merely my belief)
-is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
-
----
 
 ## 📋 Changelog
 
@@ -536,9 +245,3 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 - 🧩 **v1.1.0** Added the hover lines that mark a cell
 - 🛠️ **v1.0.1** Various fixes
 - 🚀 **v1.0.0** First working 3D gomoku prototype
-
----
-
-## 📄 License
-
-[MIT](LICENSE)

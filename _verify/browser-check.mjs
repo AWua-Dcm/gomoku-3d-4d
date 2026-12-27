@@ -332,6 +332,10 @@ try {
     else if (msg.method) events.push(msg);
   };
   await send("Page.enable"); await send("Runtime.enable"); await send("Log.enable");
+  // These checks and screenshots exercise setup and gameplay, including reloads.
+  await send("Page.addScriptToEvaluateOnNewDocument", {
+    source: "localStorage.setItem('gomokube.intro.skip.v1', '1')",
+  });
   await send("Page.navigate", { url: PAGE });
   await sleep(2600);
 

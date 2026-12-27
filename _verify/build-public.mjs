@@ -177,6 +177,8 @@ const NO_MEMBER_CHECKS = [
 
 const outLines = html.split("\n");
 const bad = [];
+if (/beian\.miit\.gov\.cn|ICP备|id="(?:bootIcp|beianFooter)"|class="intro-icp"/.test(html))
+  bad.push("单机版含站点备案信息");
 for (const [name, re] of NO_MEMBER_CHECKS) {
   for (let i = 0; i < outLines.length; i++) {
     if (re.test(outLines[i])) bad.push(name + " @ " + (i + 1) + ": " + outLines[i].trim().slice(0, 140));
