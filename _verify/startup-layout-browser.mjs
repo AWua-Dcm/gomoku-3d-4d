@@ -59,6 +59,7 @@ try {
   await send('Emulation.setCPUThrottlingRate',{rate:4});
   await send('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});
   await send('Page.addScriptToEvaluateOnNewDocument',{source: `(()=>{
+    localStorage.setItem('gomokube.intro.skip.v1','1');
     const clear=CanvasRenderingContext2D.prototype.clearRect,fill=CanvasRenderingContext2D.prototype.fillText;
     CanvasRenderingContext2D.prototype.clearRect=function(...a){if(this.canvas.id==='bootAscii')window.__bootCalls=[];return clear.apply(this,a);};
     CanvasRenderingContext2D.prototype.fillText=function(text,x,y,...a){if(this.canvas.id==='bootAscii')(window.__bootCalls||=[]).push([x,y,text]);return fill.call(this,text,x,y,...a);};
@@ -72,10 +73,19 @@ try {
   check(await ev('document.getElementById("bootLabelEn").textContent === "Loading…" && document.getElementById("bootLabelEn").getBoundingClientRect().top > document.getElementById("bootLabel").getBoundingClientRect().bottom'),'Chinese loading label above English');
   for(const width of [320,393,1600]) {
     await send('Emulation.setDeviceMetricsOverride',{width,height:852,deviceScaleFactor:1,mobile:width<700});await sleep(100);
-    const footer=await ev(`(()=>{const rect=id=>{const r=document.getElementById(id).getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom};};const links=[...document.querySelectorAll('#bootLinks a')];return {icp:rect('bootIcp'),links:rect('bootLinks'),hrefs:links.map(a=>a.href),tops:links.map(a=>a.getBoundingClientRect().top),icpHref:document.querySelector('#bootIcp a').href,icpText:document.getElementById('bootIcp').textContent,scroll:document.documentElement.scrollWidth};})()`);
-    check(footer.icpText.includes('苏ICP备2026082082号-1') && footer.icpHref==='https://beian.miit.gov.cn/','existing ICP visible in loader');
+    const footer=await ev(`(() => {
+      const links = [...document.querySelectorAll('#bootLinks a')];
+      const bounds = document.getElementById('bootLinks').getBoundingClientRect();
+      return {
+        notices: document.querySelectorAll('#bootIcp, #beianFooter, .intro-icp, a[href*="beian.miit.gov.cn"]').length,
+        hrefs: links.map(link=>link.href),
+        tops: links.map(link=>link.getBoundingClientRect().top),
+        left: bounds.left, right: bounds.right, scroll: document.documentElement.scrollWidth
+      };
+    })()`);
+    check(footer.notices===0,'offline screens omit site notices');
     check(footer.hrefs.join('|')==='https://www.gomokucube.com/|https://github.com/AWua-Dcm/gomoku-3d-4d' && footer.tops[0]<footer.tops[1],'domain above GitHub link');
-    check(footer.icp.left>=0 && footer.links.right<=width && footer.icp.right<footer.links.left && footer.scroll<=width,width+': bottom links fit without overlap');
+    check(footer.left>=0 && footer.right<=width && footer.scroll<=width,width+': bottom links fit without overlap');
   }
   await send('Emulation.setDeviceMetricsOverride',{width:393,height:852,deviceScaleFactor:1,mobile:true});await sleep(100);
   const resting=await ev('document.getElementById("bootAscii").toDataURL()');await sleep(500);

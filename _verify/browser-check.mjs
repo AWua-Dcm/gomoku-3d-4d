@@ -274,9 +274,6 @@ const SWEEP_EXPR = `(() => {
   //     显式写进名单，等于把"这是故意的"钉在代码里。
   const allow = new Set([document.getElementById("langBtn"), document.querySelector(".seal"),
                          document.getElementById("inscription")]);
-  //   #beianFooter 是 ICP 备案号的法定展示（必须原样写「苏ICP备…号」）：它不能翻译，
-  //   也不该在英文界面里消失 —— 和法律文本一样，六种语言下都是中文。
-  const allowRoot = document.getElementById("beianFooter");
   const visible = (el) => {
     if (el.getClientRects().length === 0) return false;
     if (getComputedStyle(el).visibility === "hidden") return false;
@@ -286,7 +283,7 @@ const SWEEP_EXPR = `(() => {
   };
   const out = [];
   for (const el of document.querySelectorAll("*")) {
-    if (allow.has(el) || (allowRoot && allowRoot.contains(el))) continue;
+    if (allow.has(el)) continue;
     if (!document.body.contains(el)) continue;      // <title>/<style> 里的中文不算界面文案
     const tag = el.tagName.toLowerCase();
     if (tag === "script" || tag === "style") continue;  // #rulesSrc 那份中文正文还在页面上，只是没被选
@@ -2412,8 +2409,6 @@ try {
     const allow = new Set([document.getElementById("langBtn"), document.querySelector(".seal"),
                            document.getElementById("langList"),
                            document.getElementById("inscription")]);
-    // #beianFooter 是法定备案号，和 #inscription 一样六种语言下都是中文原文。
-    const allowRoot = document.getElementById("beianFooter");
     const visible = (el) => {
       if (el.getClientRects().length === 0) return false;
       if (getComputedStyle(el).visibility === "hidden") return false;
@@ -2423,7 +2418,7 @@ try {
     };
     const out = [];
     for (const el of document.querySelectorAll("*")) {
-      if (allow.has(el) || (allowRoot && allowRoot.contains(el))) continue;
+      if (allow.has(el)) continue;
       if (!document.body.contains(el)) continue;
       const tag = el.tagName.toLowerCase();
       if (tag === "script" || tag === "style") continue;
@@ -2444,8 +2439,6 @@ try {
   const sweepWith = (judge, extraAllow) => `(() => {
     const allow = new Set([document.getElementById("langBtn"), document.querySelector(".seal"),
                            document.getElementById("inscription")]);
-    // 法定备案号页脚同样豁免（六种语言下都是中文原文）。
-    const allowRoot = document.getElementById("beianFooter");
     ${extraAllow || ""}
     const visible = (el) => {
       if (el.getClientRects().length === 0) return false;
@@ -2456,7 +2449,7 @@ try {
     };
     const out = [];
     for (const el of document.querySelectorAll("*")) {
-      if (allow.has(el) || (allowRoot && allowRoot.contains(el))) continue;
+      if (allow.has(el)) continue;
       if (!document.body.contains(el)) continue;
       const tag = el.tagName.toLowerCase();
       if (tag === "script" || tag === "style") continue;

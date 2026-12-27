@@ -27,8 +27,7 @@ html.app-loading body { visibility: hidden; }
 #bootLabels { display: grid; gap: 4px; text-align: center; pointer-events: none; user-select: none; }
 #bootLabelEn { font-size: 13px; letter-spacing: .08em; }
 #bootFooter { position: absolute; left: max(14px, env(safe-area-inset-left)); right: max(14px, env(safe-area-inset-right)); bottom: max(10px, env(safe-area-inset-bottom)); display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; font: 11px/1.6 system-ui, sans-serif; color: #827769; }
-#bootIcp { min-width: 0; max-width: 42%; overflow-wrap: anywhere; }
-#bootLinks { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; max-width: 54%; text-align: right; overflow-wrap: anywhere; }
+#bootLinks { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; min-width: 0; max-width: 100%; margin-inline-start: auto; text-align: right; overflow-wrap: anywhere; }
 #bootFooter a { color: inherit; text-decoration: none; }
 #bootFooter a:hover, #bootFooter a:focus-visible { color: #493f34; text-decoration: underline; }
 </style>
@@ -526,26 +525,6 @@ html.app-loading body { visibility: hidden; }
     justify-content: safe center;
   }
   #setup.off { display: none; }
-  /* 【备案号：法定必须挂在首页底部】
-     【为什么放在 #setup 之外】起始界面的高度预算极紧（法语 1280×800 只剩 2px 余量，
-     见知识库「起始界面高度预算极紧」），页脚一旦进 #setup 的纵向 flex 就会挤掉
-     「开始游戏」。这里用 position: fixed 完全脱离布局，不占一个像素。
-     【为什么钉左下角而不是居中】法语下「开始游戏」贴着视口底边居中，页脚居中会压住它；
-     左下角在六种语言的实测里都是空的。
-     【为什么 pointer-events 只开在链接上】页脚压在任何按钮上面都不能挡点击。 */
-  #beianFooter {
-    position: fixed; left: 12px; bottom: 5px; z-index: 30;
-    font-size: 11px; line-height: 1.5; letter-spacing: .02em;
-    color: var(--dim); opacity: .78;
-    pointer-events: none; user-select: none;
-  }
-  #beianFooter a {
-    color: inherit; text-decoration: none; pointer-events: auto;
-    border-bottom: 1px dotted rgba(109, 99, 83, .45);
-  }
-  #beianFooter a:hover { color: var(--text); }
-  /* 对局界面底部有五颗固定键，页脚只属于首页 */
-  #setup.off ~ #beianFooter { display: none; }
   /* 【每一行都不许被压扁 —— 手机版"按钮叠在一起"的根因就是这条缺失】
      #setup 是定高的纵向 flex 容器，子项默认 `flex-shrink: 1`。内容一旦高过视口
      （手机上必然如此：实测 393×852，中文内容 716px / 法语 866 / 俄语 959，
@@ -3054,7 +3033,6 @@ html.high-appearance, html.high-appearance body { background-color: var(--high-p
   color: #655b4c; text-wrap: balance;
 }
 #previewTag::first-line { color: var(--ink-dark); font-weight: 600; }
-#beianFooter { left: 0; width: 42%; text-align: center; }
 #setup {
   top: 58px; padding: 10px clamp(16px,3vw,60px) 20px;
   --setup-gap: clamp(7px, calc(2.5dvh - 11px), 15px);
@@ -3245,10 +3223,9 @@ html.high-appearance, html.high-appearance body { background-color: var(--high-p
   #stage.preview #spatialView { width: 45%; }
   #stage.preview #previewTag { inset: 50% 4% auto 45%; transform: translateY(-50%); }
   #setup {
-    top: var(--demo-height); bottom: calc(24px + env(safe-area-inset-bottom,0px));
+    top: var(--demo-height); bottom: env(safe-area-inset-bottom,0px);
     border-top: 1px solid var(--paper-line);
   }
-  #beianFooter { width: 100%; bottom: calc(3px + env(safe-area-inset-bottom,0px)); }
   #inscription { font-size: calc(var(--demo-height) / 7); opacity: .045; }
 }
 @media (max-width: 1000px) and (orientation: landscape), (max-width: 560px) {
@@ -3901,8 +3878,6 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   display:inline-flex;align-items:center;gap:9px;cursor:pointer;min-height:36px;justify-self:start;line-height:1.4;
 }
 #introSkip {width:15px;height:15px;flex:none; accent-color:var(--rouge);cursor:pointer;margin:0;}
-#introScreen .intro-icp {color:inherit;text-decoration:none;justify-self:end; font-size:12px;}
-#introScreen .intro-icp:hover {text-decoration:underline; text-underline-offset:3px;}
 #introScreen .story-paging {display:flex;align-items:center;justify-content:center;gap:14px;}
 #introScreen .story-paging button {
   display:flex;align-items:center;justify-content:center;height:44px;gap:8px;min-width:44px;
@@ -3996,12 +3971,11 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   #introScreen #journeyPinnedTimeControl { font-size:11px;padding-bottom:2px; }
   #introScreen .journey-time-run .journey-scene {grid-area:1/1;}
   #introScreen .journey-phase-state, #introScreen #journey4Reset {font-size:11px;min-height:26px;}
-  #introScreen .intro-footer {grid-template-columns:1fr auto;gap:3px 12px;grid-template-rows:auto auto;align-content:center;font-size:11px;letter-spacing:0;}
-  #introScreen .story-paging {grid-area:1/2/3/3;gap:4px;}
+  #introScreen .intro-footer {grid-template-columns:minmax(0,1fr) auto;gap:3px 12px;align-content:center;font-size:11px;letter-spacing:0;}
+  #introScreen .story-paging {grid-area:1/2;gap:4px;}
   #introScreen .story-paging button {font-size:12px;gap:4px;min-width:30px;}
   #introScreen .intro-skip {grid-area:1/1;min-height:22px;gap:6px;}
   #introSkip {width:13px;height:13px;}
-  #introScreen .intro-icp {grid-area:2/1; justify-self:start; font-size:10px;}
 }
 /* 片尾的播放区按影片原始画幅取景。 */
 #introScreen #introFilm { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:clamp(12px,2dvh,25px); }
@@ -4053,7 +4027,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   #introScreen .story-actions {margin-top:8px;}
   #introScreen .story-actions button {font-size:12px;}
   #introScreen .journey-scene-status,#introScreen .journey-canvas-hint {font-size:11px; bottom:1%;}
-  #introScreen .intro-skip, #introScreen .intro-icp {font-size:10px;}
+  #introScreen .intro-skip {font-size:10px;}
   #introScreen :is(#journeyPinnedTimeControl,.journey-phase-state,#journey4Reset) {font-size:10px;}
 }
 @media (max-height:560px) and (orientation:landscape) {
@@ -4076,7 +4050,6 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   #introScreen .intro-view-tools {bottom:44px;}
   #introScreen .intro-view-tools :is(button,summary) {height:30px;min-width:30px;font-size:11px;}
   #introScreen .intro-footer {font-size:11px;gap:8px;}
-  #introScreen .intro-icp {font-size:10px;}
   #introScreen .story-paging button {font-size:12px;height:34px;}
   #introScreen .journey-section {--title-slot:42px;--lead-slot:62px;--reading-height:min(100%,356px);}
   #introScreen .study-reading {padding-block:8px;overflow:auto;scrollbar-width:thin;grid-template-rows:auto minmax(min-content,1fr);}
@@ -4197,7 +4170,6 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
     left:calc(var(--edge-left) + (100% - var(--edge-left) - var(--edge-right)) * .42);
     right:var(--edge-right);
   }
-  #beianFooter {bottom:calc(var(--edge-bottom) + 5px);left:var(--edge-left);}
   #stage.preview #topRight,body > #topRight {
     top:calc(var(--edge-top) + 14px);
     margin-right:var(--edge-right);
@@ -4227,8 +4199,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
 }
 @media (orientation:portrait) and (pointer:coarse), (orientation:portrait) and (hover:none) {
   #setup {top:calc(var(--edge-top) + var(--demo-height));left:var(--edge-left);
-    bottom:calc(24px + var(--edge-bottom));border-top:0;}
-  #beianFooter {left:0;bottom:calc(3px + var(--edge-bottom));}
+    bottom:var(--edge-bottom);border-top:0;}
 }
 @media (orientation:landscape) and (max-height:540px) and (pointer:coarse) {
   #setup {top:calc(var(--edge-top) + 52px);}
@@ -4298,7 +4269,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
       <h1 id="introTitle">五子魔方</h1>
       <div class="intro-chapter-copy" aria-live="polite" aria-atomic="true">
         <h2 id="introChapterTitle">一面棋盘，<br>纵横成线。</h2>
-        <p id="introChapterText">从熟悉的五子棋出发，<br>让下一步，走进空间。</p>
+        <p id="introChapterText">15 × 15 的棋盘上，黑白各二十五子。</p>
       </div>
       <div class="intro-lead-actions"><button id="introPlay" class="intro-text-button intro-play" type="button" aria-pressed="false">
         <svg viewBox="0 0 24 24" aria-hidden="true" id="introPlayIcon"><path d="m9 5 11 7-11 7Z"/></svg><span data-intro="play">自动演示</span>
@@ -4315,7 +4286,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
         <span class="intro-tool-divider" aria-hidden="true"></span>
         <button id="introZoomOut" type="button" aria-label="缩小棋盘" title="缩小棋盘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
         <button id="introZoomIn" type="button" aria-label="放大棋盘" title="放大棋盘"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
-        <details class="intro-preset" id="introPresets"><summary aria-label="选择棋盘视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8ZM3 8l9 5 9-5M12 13v9"/></svg></summary><div class="intro-preset-menu"><button type="button" data-intro-view="front">正面</button><button type="button" data-intro-view="angle">斜向</button><button type="button" data-intro-view="side">侧面</button></div></details>
+        <details class="intro-preset" id="introPresets"><summary aria-label="选择棋盘视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5v9l-9 5-9-5V8ZM3 8l9 5 9-5M12 13v9"/></svg></summary><div class="intro-preset-menu"><button type="button" data-intro-view="front">俯视</button><button type="button" data-intro-view="angle">斜向</button><button type="button" data-intro-view="side">侧面</button></div></details>
         <button id="introResetView" type="button" aria-label="重置视角" title="重置视角"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
       </div>
     </div>
@@ -4476,7 +4447,6 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16m-7-7 7 7 7-7"/></svg>
         </button>
       </div>
-      <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer" class="intro-icp">苏ICP备2026082082号-1</a>
     </footer>
     <div id="storyAnnouncement" class="intro-a11y" aria-live="polite"></div>
   </div>
@@ -4566,7 +4536,7 @@ function boardGestureRegion(canvas) {
     zh:{
       nav:['入局','二维','三维','四维','五维','六维','七维','影片'],
       actions:['进入{d}','观看宣传片','五子魔方 · 破局','打开影片','上一幕','向下探索','回到开头','演示一手','重新演示'],
-      hero:['从平面到七维','转动棋盘，看看一条五连如何穿过五层。'],
+      hero:['从平面到七维','15 × 15 × 15，白封一端，黑从另一端成五。'],
       names:['一方棋盘','空间五连','黎明永夜','界门接力','镜影抉择','三界织线'],
       goal:'同一界内五连得一界，先赢两界获胜。',
       worlds:[
@@ -4578,7 +4548,7 @@ function boardGestureRegion(canvas) {
     en:{
       nav:['Start','2D','3D','4D','5D','6D','7D','Film'],
       actions:['Play {d}','Watch trailer','Gomokucube · Breakthrough','Open video','Previous scene','Scroll to explore','Back to start','Show move','Replay'],
-      hero:['From a plane to seven dimensions','Turn the board and follow a single line of five stones through five layers.'],
+      hero:['From a plane to seven dimensions','White blocks one end. Black wins at the other.'],
       names:['The flat board','Five in space','Dawn and night','Gate relay','Mirror choice','Three-world weave'],
       goal:'Five in one world claims it. Win two worlds to win the match.',
       worlds:[
@@ -4590,7 +4560,7 @@ function boardGestureRegion(canvas) {
     ja:{
       nav:['はじめ','二次元','三次元','四次元','五次元','六次元','七次元','映像'],
       actions:['{d}で遊ぶ','予告編を見る','ゴモキューブ · 突破','映像を開く','前の場面','下へスクロール','最初に戻る','一手を見る','もう一度'],
-      hero:['平面から七次元へ','盤を回し、五つの層を貫く一列の石を探しましょう。'],
+      hero:['平面から七次元へ','白が一端を防ぎ、黒が反対側で五連を完成させます。'],
       names:['平面の盤','空間の五連','黎明と永夜','界門リレー','鏡像の選択','三界を織る'],
       goal:'一界で五連を作るとその界を獲得。二界先取で勝利。',weave:'同色の石を三界で 2＋1＋2 とつなげば勝利。',align:'三界を重ねる',worldsLabel:['第一界','第二界','第三界'],
       worlds:[
@@ -4602,7 +4572,7 @@ function boardGestureRegion(canvas) {
     ko:{
       nav:['시작','2차원','3차원','4차원','5차원','6차원','7차원','영상'],
       actions:['{d} 시작','예고편 보기','오목큐브 · 돌파','영상 열기','이전 장면','스크롤로 탐색','처음으로','한 수 보기','다시 보기'],
-      hero:['평면에서 7차원까지','보드를 돌려 다섯 층을 관통하는 돌 다섯 개의 직선을 찾아보세요.'],
+      hero:['평면에서 7차원까지','백이 한쪽을 막자 흑은 반대편에서 오목을 완성합니다.'],
       names:['평면 바둑판','공간 오목','새벽과 밤','관문 릴레이','거울상 선택','세 세계 잇기'],
       goal:'한 세계에서 오목을 완성하면 그 세계를 얻습니다. 두 세계를 먼저 얻으면 승리합니다.',weave:'세 세계에 같은 색으로 2＋1＋2를 이으면 승리합니다.',align:'세계 겹치기',worldsLabel:['첫 번째','두 번째','세 번째'],
       worlds:[
@@ -4614,7 +4584,7 @@ function boardGestureRegion(canvas) {
     fr:{
       nav:['Début','2D','3D','4D','5D','6D','7D','Film'],
       actions:['Jouer en {d}','Voir le film','Gomokucube · La percée','Ouvrir la vidéo','Scène précédente','Faire défiler','Retour au début','Voir le coup','Rejouer'],
-      hero:['Du plan à la septième dimension','Faites tourner le plateau et suivez cinq pierres alignées sur cinq niveaux.'],
+      hero:['Du plan à la septième dimension','Blanc ferme une extrémité. Noir gagne à l’autre.'],
       names:['Le plateau','Cinq en 3D','Aube et nuit','Relais de portes','Choix du miroir','Trois mondes'],
       goal:'Alignez cinq pierres pour gagner un monde. Deux mondes donnent la victoire.',weave:'Alignez cinq pierres de même couleur selon le motif 2 + 1 + 2.',align:'Superposer',worldsLabel:['Monde I','Monde II','Monde III'],
       worlds:[
@@ -4626,7 +4596,7 @@ function boardGestureRegion(canvas) {
     ru:{
       nav:['Старт','2D','3D','4D','5D','6D','7D','Кино'],
       actions:['Играть в {d}','Смотреть ролик','Гомокуб · Прорыв','Открыть видео','Назад','Листайте вниз','К началу','Показать ход','Повторить'],
-      hero:['От плоскости до семи измерений','Поверните доску и найдите линию из пяти камней на пяти уровнях.'],
+      hero:['От плоскости до семи измерений','Белые закрывают один край. Чёрные выигрывают на другом.'],
       names:['Плоская доска','Пять в ряд','Рассвет и ночь','Эстафета врат','Две проекции','Три мира'],
       goal:'Пять в ряд приносят один мир. Захватите два мира для победы.',weave:'Для победы соедините пять своих камней по схеме 2 + 1 + 2.',align:'Совместить',worldsLabel:['Мир I','Мир II','Мир III'],
       worlds:[
@@ -4648,26 +4618,90 @@ function boardGestureRegion(canvas) {
   const range = $('introRange'), play = $('introPlay');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k,v) { try { localStorage.setItem(k,v); } catch (_) {} } };
+  /* INTRO-POSITION-BEGIN */
   const clamp = x => Math.max(0, Math.min(1,x));
   const smooth = (a,b,x) => { const t=clamp((x-a)/(b-a)); return t*t*(3-2*t); };
   const mix = (a,b,t) => a+(b-a)*t;
-  const B = [[7,7],[8,8],[6,8],[5,9],[9,7],[6,7],[8,6],[7,6],[5,7],[6,6],[9,3],[10,6],[8,10],[7,10],[5,11],[3,11],[4,8],[3,7],[10,8],[11,7],[11,5],[10,4],[6,4],[4,5],[9,11]];
-  const W = [[8,7],[7,8],[7,9],[6,9],[8,9],[9,8],[9,6],[6,5],[5,6],[4,7],[11,6],[9,4],[8,11],[6,10],[2,10],[4,9],[3,8],[3,6],[10,9],[11,8],[12,6],[11,4],[7,3],[5,4],[10,11]];
-  const win = Array.from({length:5},(_,i)=>[5+i,7+i,i]);
-  const pieces = B.concat(W).map(([x,y],i)=>({p:[x,y,0],black:i<B.length,crowd:true}));
-  const spread=[
-    [[2,7,0],[10,12,0],[10,7,1],[4,9,2],[7,5,3],[5,11,4]],
-    [[7,6,0],[4,11,0],[7,10,1],[5,8,1],[8,6,2],[9,11,2],[5,9,3],[10,10,3],[7,7,4],[10,8,4]]
+  const boardSize = 15;
+  const middle = (boardSize - 1) / 2;
+  const baseLevel = 4;
+  const tiltEnd = .333;
+  const liftStart = .395;
+  const liftEnd = .667;
+  const finishEnd = .913;
+  const stops = [0, tiltEnd, liftEnd, 1];
+  const defaultYaw = .46;
+  const defaultPitch = .56;
+
+  // 经典二维中盘。指定前四手后，双方用最高难度 AI 续弈到第 50 手，再按屏幕方向镜像。
+  // 每行十手，黑先交替。双方都刚好有两个可做四的交点。
+  const openingMoves = [
+    [7,7], [8,6], [9,7], [6,6], [7,6], [8,7], [7,8], [7,5], [7,9], [7,10],
+    [8,8], [10,6], [6,10], [5,11], [8,4], [10,8], [6,8], [5,8], [10,7], [6,9],
+    [8,11], [3,6], [4,7], [5,7], [5,6], [5,9], [5,10], [3,9], [4,8], [4,9],
+    [2,9], [6,5], [3,8], [1,10], [6,7], [8,9], [4,5], [3,4], [4,6], [4,4],
+    [8,5], [7,4], [9,4], [10,3], [6,4], [9,6], [5,5], [11,6], [12,6], [3,7]
   ];
-  spread.forEach((group,i)=>group.forEach(p=>pieces.push({p,black:i===0,crowd:false})));
-  const isWin = point => win.some(q=>q.every((v,i)=>v===point[i]));
+
+  // 同一排的六颗子先后升起。每一对是 [横坐标, 目标层]，高度从 0 起算。
+  const lifts = [[5,13], [9,6], [8,12], [6,9], [10,11], [7,8]];
+  const flatStones = openingMoves.map(([x,y], index) => {
+    const order = y === middle ? lifts.findIndex(([file]) => file === x) : -1;
+    const level = order < 0 ? baseLevel : lifts[order][1];
+    return {x, y, column:y*boardSize+x, black:index%2===0, level, order};
+  });
+
+  // 51 黑做活四，52 白封右端，53 黑在左端成五。补子始终在原棋子下方。
+  // 补子也从原棋盘起升。九次上浮分别走 1 至 9 格，每种距离恰好一次。
+  const finishMoves = [[8,7], [10,5], [5,10]];
+  const additions = finishMoves.map(([x,level], order) => {
+    const original = flatStones.find(stone => stone.x === x && stone.y === middle);
+    return {x, y:middle, column:original.column, black:order%2===0, level, order};
+  });
+  const stones = flatStones.concat(additions);
+  // 这条空间斜线从最后一手 (5,7,10) 延伸至 (9,7,6)。
+  const onWinLine = stone => stone.black && stone.y === middle && stone.x + stone.level === 15;
+  const winningLine = stones.filter(onWinLine)
+    .sort((a,b) => a.x - b.x);
+
+  // 同列中新补的子可以异色。沿 z 轴从上方看，只能看到最高处的那颗。
+  function topProjection(visible) {
+    const columns = new Map();
+    for (const stone of visible) {
+      const previous = columns.get(stone.column);
+      if (!previous || stone.z > previous.z) columns.set(stone.column, stone);
+    }
+    return Array.from(columns.values());
+  }
+
+  function openingPosition(progress) {
+    const turn = smooth(.045, tiltEnd, progress);
+    const expand = smooth(tiltEnd, liftStart, progress);
+    const lifted = clamp((progress - liftStart) / (liftEnd - liftStart)) * lifts.length;
+    const ending = clamp((progress - liftEnd) / (finishEnd - liftEnd)) * additions.length;
+    const visible = [];
+    for (let i=0; i<stones.length; i++) {
+      const stone = stones[i];
+      const extra = i >= flatStones.length;
+      const step = (extra ? ending : lifted) - stone.order;
+      if (extra && step <= 0) break;
+      const portion = stone.order < 0 ? 0 : smooth(0, extra ? .66 : .9, step);
+      visible.push({
+        ...stone, z:baseLevel*expand + (stone.level-baseLevel)*portion,
+        rising:portion > 0 && portion < 1,
+        opacity:extra ? smooth(0,.12,step) : 1
+      });
+    }
+    return {turn, expand, visible, ending, highlight:smooth(finishEnd, .99, progress)};
+  }
+  /* INTRO-POSITION-END */
   const text = {
-    zh: {enter:'进入游戏',back:'返回初始界面',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次直接进入初始界面',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['从熟悉的五子棋出发，<br>让下一步，走进空间。','棋子有了厚度，<br>棋盘有了远近。','棋路越过平面，<br>每一层，都有新的可能。','让纷繁渐淡，<br>看见穿越空间的一线。']},
-    en: {enter:'Enter game',back:'Back to setup',play:'Auto demo',pause:'Pause demo',again:'Replay demo',skip:'Skip introduction next time',flat:'Plane',turn:'Perspective',unfold:'Unfold',line:'Connect',demo:'Illustrative position',progress:'Unfold progress',gesture:'Scroll to unfold',touch:'Swipe up to unfold',reverse:'Reverse to fold back',reopen:'Introduction',loading:'Preparing the board…',slow:'This is taking longer. You can wait or retry.',retry:'Reload',failure:'The game could not start. Please reload.',stages:['15 × 15 · A familiar board','15 × 15 · A new perspective','15 layers · Into space','Five in a line · Across layers'],titles:['A familiar board.<br>A different horizon.','A new angle.<br>A sense of depth.','Layer by layer.<br>Space unfolds.','Five in a line.<br>Beyond the plane.'],desc:['Begin with a game you know.<br>Take your next move into space.','The stones gain volume.<br>The board reveals its depth.','Look beyond a single plane.<br>Find possibilities in every layer.','Let the rest fall quiet.<br>Follow one line through space.']},
-    ja: {enter:'ゲームへ',back:'設定に戻る',play:'自動デモ',pause:'一時停止',again:'もう一度',skip:'次回は紹介をスキップ',flat:'平面',turn:'視点',unfold:'展開',line:'連結',demo:'ルールのデモ',progress:'展開の進度',gesture:'スクロールして展開',touch:'上にスワイプして展開',reverse:'逆方向で元に戻す',reopen:'ゲーム紹介',loading:'対局を準備中…',slow:'時間がかかっています。待機または再試行できます。',retry:'再読み込み',failure:'起動できませんでした。再読み込みしてください。',stages:['十五路 · 平面','十五路 · 奥行き','十五層 · 空間','五つの石 · 一直線'],titles:['一枚の盤面。<br>広がる棋路。','視点を変えて、<br>奥行きを知る。','層を重ねて、<br>空間へ。','五つをつなぐ。<br>平面の先へ。'],desc:['なじみの五目並べから、<br>次の一手を空間へ。','石に厚みが生まれ、<br>盤面に奥行きが現れる。','一つの面を越えて、<br>各層の可能性を探す。','他の石が薄れ、<br>空間を貫く一線が見える。']},
-    ko: {enter:'게임 입장',back:'설정으로',play:'자동 시연',pause:'시연 일시 정지',again:'다시 보기',skip:'다음에는 소개 건너뛰기',flat:'평면',turn:'시점',unfold:'펼치기',line:'연결',demo:'규칙 시연',progress:'펼치기 진행',gesture:'스크롤하여 펼치기',touch:'위로 밀어 펼치기',reverse:'반대 방향으로 되돌리기',reopen:'게임 소개',loading:'대국 준비 중…',slow:'시간이 더 필요합니다. 기다리거나 다시 시도하세요.',retry:'새로고침',failure:'시작할 수 없습니다. 새로고침하세요.',stages:['15 × 15 · 평면','15 × 15 · 깊이','15개 층 · 공간','다섯 돌 · 하나의 선'],titles:['하나의 평면,<br>새로운 수읽기.','시점을 바꾸면,<br>깊이가 보입니다.','층층이 펼쳐지는<br>입체의 대국.','다섯 돌의 연결,<br>평면 너머로.'],desc:['익숙한 오목에서 시작해,<br>다음 수를 공간으로.','돌에는 부피가,<br>판에는 깊이가 생깁니다.','한 면을 넘어,<br>각 층의 가능성을 찾으세요.','다른 돌이 희미해지고,<br>공간을 가르는 선이 보입니다.']},
-    fr: {enter:'Entrer dans le jeu',back:'Retour aux réglages',play:'Démo automatique',pause:'Mettre en pause',again:'Revoir la démo',skip:'Ignorer cette introduction à la prochaine visite',flat:'Plan',turn:'Perspective',unfold:'Déployer',line:'Relier',demo:'Position illustrative',progress:'Progression',gesture:'Défilez pour déployer',touch:'Glissez vers le haut',reverse:'Inversez pour replier',reopen:'Introduction',loading:'Préparation du plateau…',slow:'La préparation prend du temps. Patientez ou réessayez.',retry:'Recharger',failure:'Le jeu ne peut pas démarrer. Rechargez la page.',stages:['15 × 15 · Un plateau familier','15 × 15 · La profondeur','15 couches · Dans l’espace','Cinq pierres · Une ligne'],titles:['Un plateau familier.<br>Un nouvel horizon.','Changez d’angle.<br>Découvrez la profondeur.','Couche après couche,<br>l’espace se déploie.','Cinq pierres alignées.<br>Au-delà du plan.'],desc:['Partez du jeu que vous connaissez.<br>Jouez votre prochain coup dans l’espace.','Les pierres prennent du volume.<br>Le plateau révèle sa profondeur.','Regardez au-delà d’un seul plan.<br>Chaque couche ouvre des possibilités.','Les autres pierres s’effacent.<br>Une ligne traverse l’espace.']},
-    ru: {enter:'Войти в игру',back:'К настройкам',play:'Автопоказ',pause:'Пауза',again:'Повторить',skip:'Пропускать вступление при следующем входе',flat:'Плоскость',turn:'Ракурс',unfold:'Объём',line:'Линия',demo:'Демонстрация',progress:'Ход раскрытия',gesture:'Прокрутите для раскрытия',touch:'Проведите вверх',reverse:'Обратный жест свернёт доску',reopen:'Об игре',loading:'Подготовка доски…',slow:'Подготовка затянулась. Можно подождать или повторить.',retry:'Перезагрузить',failure:'Не удалось запустить игру. Перезагрузите страницу.',stages:['15 × 15 · Знакомая доска','15 × 15 · Глубина','15 слоёв · Пространство','Пять камней · Одна линия'],titles:['Знакомая доска.<br>Новый горизонт.','Новый ракурс.<br>Новая глубина.','Слой за слоем<br>раскрывается объём.','Пять камней в ряд.<br>За пределами плоскости.'],desc:['Начните со знакомой игры.<br>Сделайте следующий ход в пространстве.','Камни обретают объём.<br>Доска показывает глубину.','Посмотрите за пределы плоскости.<br>В каждом слое есть возможности.','Остальные камни бледнеют.<br>Линия проходит сквозь пространство.']}
+    zh: {enter:'进入游戏',back:'返回初始界面',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次直接进入初始界面',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['15 × 15 的棋盘上，黑白各二十五子。','黑白相持的交点，换个角度看会怎样？','六颗棋子逐一升起，露出下方的落点。']},
+    en: {enter:'Enter game',back:'Back to setup',play:'Auto demo',pause:'Pause demo',again:'Replay demo',skip:'Skip introduction next time',flat:'Plane',turn:'Perspective',unfold:'Unfold',line:'Connect',demo:'Illustrative position',progress:'Unfold progress',gesture:'Scroll to unfold',touch:'Swipe up to unfold',reverse:'Reverse to fold back',reopen:'Introduction',loading:'Preparing the board…',slow:'This is taking longer. You can wait or retry.',retry:'Reload',failure:'The game could not start. Please reload.',stages:['15 × 15 · A familiar board','15 × 15 · A new perspective','15 layers · Into space','Five in a line · Across layers'],titles:['A familiar board.<br>A different horizon.','A new angle.<br>A sense of depth.','Layer by layer.<br>Space unfolds.','Five in a line.<br>Beyond the plane.'],desc:['A 15 × 15 board with 25 stones on each side.','Tilt the board. Each stone keeps its point.','Six stones rise in turn, revealing space below.']},
+    ja: {enter:'ゲームへ',back:'設定に戻る',play:'自動デモ',pause:'一時停止',again:'もう一度',skip:'次回は紹介をスキップ',flat:'平面',turn:'視点',unfold:'展開',line:'連結',demo:'ルールのデモ',progress:'展開の進度',gesture:'スクロールして展開',touch:'上にスワイプして展開',reverse:'逆方向で元に戻す',reopen:'ゲーム紹介',loading:'対局を準備中…',slow:'時間がかかっています。待機または再試行できます。',retry:'再読み込み',failure:'起動できませんでした。再読み込みしてください。',stages:['十五路 · 平面','十五路 · 奥行き','十五層 · 空間','五つの石 · 一直線'],titles:['一枚の盤面。<br>広がる棋路。','視点を変えて、<br>奥行きを知る。','層を重ねて、<br>空間へ。','五つをつなぐ。<br>平面の先へ。'],desc:['15 × 15 の盤に、黒と白が二十五石ずつ。','盤を傾けても石の位置は変わりません。','六つの石が順に浮き、その下に空間が生まれます。']},
+    ko: {enter:'게임 입장',back:'설정으로',play:'자동 시연',pause:'시연 일시 정지',again:'다시 보기',skip:'다음에는 소개 건너뛰기',flat:'평면',turn:'시점',unfold:'펼치기',line:'연결',demo:'규칙 시연',progress:'펼치기 진행',gesture:'스크롤하여 펼치기',touch:'위로 밀어 펼치기',reverse:'반대 방향으로 되돌리기',reopen:'게임 소개',loading:'대국 준비 중…',slow:'시간이 더 필요합니다. 기다리거나 다시 시도하세요.',retry:'새로고침',failure:'시작할 수 없습니다. 새로고침하세요.',stages:['15 × 15 · 평면','15 × 15 · 깊이','15개 층 · 공간','다섯 돌 · 하나의 선'],titles:['하나의 평면,<br>새로운 수읽기.','시점을 바꾸면,<br>깊이가 보입니다.','층층이 펼쳐지는<br>입체의 대국.','다섯 돌의 연결,<br>평면 너머로.'],desc:['15 × 15 바둑판에 흑돌과 백돌이 25개씩 놓였습니다.','판을 기울여도 돌은 원래 교점에 있습니다.','여섯 돌이 차례로 떠오르며 아래에 공간이 생깁니다.']},
+    fr: {enter:'Entrer dans le jeu',back:'Retour aux réglages',play:'Démo automatique',pause:'Mettre en pause',again:'Revoir la démo',skip:'Ignorer cette introduction à la prochaine visite',flat:'Plan',turn:'Perspective',unfold:'Déployer',line:'Relier',demo:'Position illustrative',progress:'Progression',gesture:'Défilez pour déployer',touch:'Glissez vers le haut',reverse:'Inversez pour replier',reopen:'Introduction',loading:'Préparation du plateau…',slow:'La préparation prend du temps. Patientez ou réessayez.',retry:'Recharger',failure:'Le jeu ne peut pas démarrer. Rechargez la page.',stages:['15 × 15 · Un plateau familier','15 × 15 · La profondeur','15 couches · Dans l’espace','Cinq pierres · Une ligne'],titles:['Un plateau familier.<br>Un nouvel horizon.','Changez d’angle.<br>Découvrez la profondeur.','Couche après couche,<br>l’espace se déploie.','Cinq pierres alignées.<br>Au-delà du plan.'],desc:['Sur ce plateau de 15 × 15, chacun a posé 25 pierres.','Le plateau s’incline, les pierres restent en place.','Six pierres se soulèvent à tour de rôle.']},
+    ru: {enter:'Войти в игру',back:'К настройкам',play:'Автопоказ',pause:'Пауза',again:'Повторить',skip:'Пропускать вступление при следующем входе',flat:'Плоскость',turn:'Ракурс',unfold:'Объём',line:'Линия',demo:'Демонстрация',progress:'Ход раскрытия',gesture:'Прокрутите для раскрытия',touch:'Проведите вверх',reverse:'Обратный жест свернёт доску',reopen:'Об игре',loading:'Подготовка доски…',slow:'Подготовка затянулась. Можно подождать или повторить.',retry:'Перезагрузить',failure:'Не удалось запустить игру. Перезагрузите страницу.',stages:['15 × 15 · Знакомая доска','15 × 15 · Глубина','15 слоёв · Пространство','Пять камней · Одна линия'],titles:['Знакомая доска.<br>Новый горизонт.','Новый ракурс.<br>Новая глубина.','Слой за слоем<br>раскрывается объём.','Пять камней в ряд.<br>За пределами плоскости.'],desc:['На поле 15 × 15 по 25 чёрных и белых камней.','Доска наклоняется. Камни остаются на месте.','Шесть камней по очереди открывают точки под собой.']}
   };
   const languageNames = {
     zh:['中文','五子魔方','切换语言','重新查看介绍','返回介绍','介绍章节','介绍操作','从平面展开为空间','棋盘视角','演示阶段','二维附加玩法','三维玩法','时间节奏'],
@@ -4686,19 +4720,20 @@ function boardGestureRegion(canvas) {
   let orbitMode=false, yawOffset=0, pitchOffset=0, zoom=1;
   let pendingDimension=null;
   const views={
-    zh:{orbit:'自由观察',reset:'重置视角',in:'放大棋盘',out:'缩小棋盘',front:'正面',angle:'斜向',side:'侧面',hint:'拖动旋转 · 滚轮缩放',drag:'拖动旋转 · 滚轮展开'},
-    en:{orbit:'Explore',reset:'Reset view',in:'Zoom in',out:'Zoom out',front:'Front',angle:'Angled',side:'Side',hint:'Drag to orbit · Scroll to zoom',drag:'Drag to orbit · Scroll to unfold'},
-    ja:{orbit:'自由に見る',reset:'視点を戻す',in:'拡大',out:'縮小',front:'正面',angle:'斜め',side:'側面',hint:'ドラッグで回転 · スクロールで拡大縮小',drag:'ドラッグで回転 · スクロールで展開'},
-    ko:{orbit:'자유 관찰',reset:'시점 초기화',in:'확대',out:'축소',front:'정면',angle:'비스듬히',side:'측면',hint:'드래그로 회전 · 스크롤로 확대',drag:'드래그로 회전 · 스크롤로 펼치기'},
-    fr:{orbit:'Explorer',reset:'Réinitialiser la vue',in:'Agrandir',out:'Réduire',front:'Face',angle:'Oblique',side:'Côté',hint:'Glissez pour tourner · Défilez pour zoomer',drag:'Glissez pour tourner · Défilez pour déployer'},
-    ru:{orbit:'Осмотр',reset:'Сбросить ракурс',in:'Приблизить',out:'Отдалить',front:'Спереди',angle:'Под углом',side:'Сбоку',hint:'Перетаскивание: поворот · Прокрутка: масштаб',drag:'Перетаскивание: поворот · Прокрутка: раскрытие'}
+    zh:{orbit:'自由观察',reset:'重置视角',in:'放大棋盘',out:'缩小棋盘',front:'俯视',angle:'斜向',side:'侧面',hint:'拖动旋转 · 滚轮缩放',drag:'拖动旋转 · 滚轮展开'},
+    en:{orbit:'Explore',reset:'Reset view',in:'Zoom in',out:'Zoom out',front:'Top view',angle:'Angled',side:'Side',hint:'Drag to orbit · Scroll to zoom',drag:'Drag to orbit · Scroll to unfold'},
+    ja:{orbit:'自由に見る',reset:'視点を戻す',in:'拡大',out:'縮小',front:'真上',angle:'斜め',side:'側面',hint:'ドラッグで回転 · スクロールで拡大縮小',drag:'ドラッグで回転 · スクロールで展開'},
+    ko:{orbit:'자유 관찰',reset:'시점 초기화',in:'확대',out:'축소',front:'위에서',angle:'비스듬히',side:'측면',hint:'드래그로 회전 · 스크롤로 확대',drag:'드래그로 회전 · 스크롤로 펼치기'},
+    fr:{orbit:'Explorer',reset:'Réinitialiser la vue',in:'Agrandir',out:'Réduire',front:'Dessus',angle:'Oblique',side:'Côté',hint:'Glissez pour tourner · Défilez pour zoomer',drag:'Glissez pour tourner · Défilez pour déployer'},
+    ru:{orbit:'Осмотр',reset:'Сбросить ракурс',in:'Приблизить',out:'Отдалить',front:'Сверху',angle:'Под углом',side:'Сбоку',hint:'Перетаскивание: поворот · Прокрутка: масштаб',drag:'Перетаскивание: поворот · Прокрутка: раскрытие'}
   };
   const inertBefore = new Map();
   const tr=()=>text[lang]||text.zh;
   const vt=()=>views[lang]||views.zh;
   function syncViewTools(){
-    const visible=p>.42;
+    const visible=p>=tiltEnd;
     $('introViewTools').hidden=!visible;
+    if(!visible)$('introPresets').open=false;
     $('introStage').classList.toggle('has-tools',visible);
     cv.classList.toggle('orbit-enabled',visible);
     cv.classList.toggle('orbit-mode',visible&&orbitMode);
@@ -4709,13 +4744,15 @@ function boardGestureRegion(canvas) {
     for(const [id,key] of [['introZoomIn','in'],['introZoomOut','out'],['introResetView','reset']]){
       $(id).title=vt()[key];$(id).setAttribute('aria-label',vt()[key]);
     }
-    $('introPresets').querySelector('summary').setAttribute('aria-label',vt().orbit);
+    const picker=$('introPresets').querySelector('summary');
+    picker.setAttribute('aria-label',vt().front+' / '+vt().angle+' / '+vt().side);
+    picker.title=picker.getAttribute('aria-label');
     for(const b of root.querySelectorAll('[data-intro-view]'))b.textContent=vt()[b.dataset.introView];
     $('introGestureText').textContent=visible?(orbitMode?vt().hint:vt().drag)
       :gestureUsed&&p>.02?tr().reverse:('ontouchstart' in window?tr().touch:tr().gesture);
   }
-  function resetView(){yawOffset=0;pitchOffset=0;zoom=1;pointer=null;cv.classList.remove('is-dragging');wake();}
-  function setZoom(value){auto=false;zoom=Math.max(.65,Math.min(1.55,value));syncPlay();wake();}
+  function resetView(){yawOffset=0;pitchOffset=0;zoom=1;pointer=null;cv.classList.remove('is-dragging');syncViewTools();wake();}
+  function setZoom(value){pauseDemo();zoom=Math.max(.65,Math.min(1.55,value));syncViewTools();wake();}
   function setInert(value) {
     for (const el of document.body.children) {
       if (el===root || el.id==='bootStatus' || /^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
@@ -4749,7 +4786,7 @@ function boardGestureRegion(canvas) {
     $('introReopen').textContent=t.reopen;
     $('introLoadingBack').textContent=loadingBack;
     $('introProgressLabel').textContent=t.progress;
-    $('introCanvas').setAttribute('aria-label',t.gesture+' · 15 × 15 × 15');
+    cv.setAttribute('aria-describedby','introChapterText');
     range.setAttribute('aria-label',t.progress);
     chapter=-1; syncProgress(); syncPlay();syncViewTools();root.dispatchEvent(new Event('introlanguage'));
   }
@@ -4760,9 +4797,9 @@ function boardGestureRegion(canvas) {
     resize();
   }
   function syncProgress() {
-    const n=p<.18?0:p<.42?1:p<.78?2:3;
+    const n=p<.085 ? 0 : p<=tiltEnd ? 1 : p<=liftEnd ? 2 : 3;
     const percent=Math.round(p*100);
-    syncViewTools();
+    if(n!==chapter || $('introViewTools').hidden!== (p<tiltEnd))syncViewTools();
     range.value=String(Math.round(p*1000));
     range.style.setProperty('--reveal',percent+'%');
     $('introPercent').value=percent+'%';
@@ -4778,7 +4815,9 @@ function boardGestureRegion(canvas) {
         $('introChapterTitle').innerHTML=wrapCopy(tr().titles[n]);
         $('introChapterText').innerHTML=wrapCopy(tr().desc[n]);
       }
-      $('introBoardLabel').textContent=tr().stages[n];
+      const label=tr().stages[n]+' · '+(n<2 ? '15 × 15' : '15 × 15 × 15');
+      $('introBoardLabel').textContent=label;
+      cv.setAttribute('aria-label',label);
       $('introChapterCount').textContent='0'+(n+1)+' / 04';
       for (const button of root.querySelectorAll('[data-intro-step]')) {
         if (Number(button.dataset.introStep)===n) button.setAttribute('aria-current','step');
@@ -4795,154 +4834,253 @@ function boardGestureRegion(canvas) {
     draw();
   }
   function draw() {
-    if (!ctx || width<1 || height<1) return;
-    ctx.clearRect(0,0,width,height);
-    const turn = smooth(.06,.45,p);
-    const expand = smooth(.35,.79,p);
-    const focus = smooth(.77,.99,p);
-    const orbit = smooth(.3,.52,p);
-    const angle = -.62*turn + yawOffset*orbit;
-    const elevation = Math.max(-.15,Math.min(1.65, mix(Math.PI/2,.47,turn)+pitchOffset*orbit));
-    const ca=Math.cos(angle), sa=Math.sin(angle), ce=Math.cos(elevation), se=Math.sin(elevation);
-    const half=mix(7,4,expand), centerY=mix(7,9,expand), gap=expand*1.94;
-    const mobile=matchMedia('(orientation:portrait) and (max-width:1000px), (max-width:620px) and (min-height:481px)').matches;
-    const tools=mobile?50:height<400?95:126;
-    const artHeight=Math.max(90,height-tools);
-    const raw=([x,y,z])=>{
-      x-=7; y-=centerY;
-      const along=sa*x+ca*y, rise=(z-2)*gap;
-      const depth=along*ce+rise*se, k=65/(65-depth);
-      return [(ca*x-sa*y)*k,(along*se-rise*ce)*k,depth,k];
-    };
-    const corners=[];
-    for(const dx of [-1,1]) for(const dy of [-1,1])for(const z of [0,4])
-      corners.push(raw([7+dx*(half+.6),centerY+dy*(half+.6),z]));
-    const xs=corners.map(v=>v[0]),ys=corners.map(v=>v[1]);
-    const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys);
-    const scale=Math.min(width*.914/(right-left),artHeight*.89/(bottom-top))*mix(1,zoom,orbit);
-    const cx=(width-(right+left)*scale)/2, cy=(artHeight-(bottom+top)*scale)/2+Math.min(10,artHeight*.026);
-    const screen=v=>[cx+v[0]*scale,cy+v[1]*scale,v[2],v[3]];
-    const project=point=>screen(raw(point));
-    heroGrip.update(p>.42?corners.map(screen):null);
-    const path=points=>{
+    if (!ctx || width < 1 || height < 1) return;
+    const {turn, expand, visible, ending, highlight} = openingPosition(p);
+    const elevation = Math.max(0, Math.min(Math.PI/2,
+      mix(Math.PI/2, defaultPitch + pitchOffset, turn)));
+    const topView = elevation === Math.PI/2;
+    const cosPitch = topView ? 0 : Math.cos(elevation);
+    const sinPitch = Math.sin(elevation);
+    const angle = (defaultYaw + yawOffset) * turn * smooth(0, .24, cosPitch);
+    const cosYaw = Math.cos(angle), sinYaw = Math.sin(angle);
+    const last = boardSize - 1;
+    const mobile = matchMedia('(orientation:portrait) and (max-width:1000px), (max-width:620px) and (min-height:481px)').matches;
+    const tools = mobile ? 50 : height < 400 ? 95 : 126;
+    const artHeight = Math.max(90, height - tools);
+    const centerX = width/2, centerY = artHeight/2 + Math.min(9,artHeight*.022);
+    const span = last * (Math.abs(cosYaw) + Math.abs(sinYaw));
+    const rise = last * expand;
+    const scale = Math.min(width*.94/(span+1.5),artHeight*.92/(span*sinPitch+rise*cosPitch+1.5))
+      * mix(1,zoom,turn);
+    const depthInk = expand * smooth(0,.3,cosPitch);
+
+    // 正交投影。俯视时深度对屏幕坐标和格距的贡献都严格为零。
+    function project(x,y,z){
+      x -= middle;
+      y -= middle;
+      z -= rise/2;
+      const along = x*sinYaw + y*cosYaw;
+      return [
+        centerX + (x*cosYaw - y*sinYaw)*scale,
+        centerY + (along*sinPitch - z*cosPitch)*scale,
+        along*cosPitch + z*sinPitch
+      ];
+    }
+    function quad(level, margin=0){
+      const lo=-margin, hi=last+margin;
+      return [project(lo,lo,level),project(hi,lo,level),project(hi,hi,level),project(lo,hi,level)];
+    }
+    function outline(points){
       ctx.beginPath();
-      points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));
-    };
-    function line(a,b,ink,weight=1){
-      path([project(a),project(b)]);ctx.lineWidth=weight;ctx.strokeStyle=ink;ctx.stroke();
+      for (const [x,y] of points) ctx.lineTo(x,y);
+      ctx.closePath();
     }
-    function piece([x,y,,k],r,black,selected){
-      r*=k;
-      ctx.save();
-      ctx.translate(x,y);
-      ctx.fillStyle='#102c2c35';ctx.beginPath();ctx.ellipse(r*.18,r*.60,r*1.12,r*.48,0,0,2*Math.PI);ctx.fill();
-      const g=ctx.createRadialGradient(-r*.39,-r*.46,r*.025,0,0,r);
-      const colors=black?['#9ba39b','#495857','#182827','#0b1615','#364642']:['#fffefb','#fffcf4','#efe6d4','#b9b29f','#dfd8c9'];
-      [0,.24,.64,.91,1].forEach((t,i)=>g.addColorStop(t,colors[i]));
-      ctx.beginPath();ctx.arc(0,0,r,0,2*Math.PI);ctx.fillStyle=g;ctx.fill();
-      ctx.lineWidth=.65;ctx.strokeStyle=black?'#152221':'#6e7767';ctx.stroke();
-      ctx.beginPath();ctx.ellipse(-.35*r,-.47*r,.24*r,.10*r,-.57,0,2*Math.PI);
-      ctx.fillStyle=black?'#fbfff955':'#ffffffcf';ctx.fill();
-      if(selected&&focus>0){
-        ctx.globalAlpha*=focus;ctx.beginPath();ctx.arc(0,0,r+Math.max(2,r*.21),0,Math.PI*2);
-        ctx.lineWidth=Math.max(1.2,r*.12);ctx.strokeStyle='#b64b2e';ctx.stroke();
+    function segment(a,b){
+      ctx.moveTo(a[0],a[1]);
+      ctx.lineTo(b[0],b[1]);
+    }
+    function layerGrid(level,color,weight){
+      ctx.beginPath();
+      for(let i=0;i<boardSize;i++){
+        segment(project(i,0,level),project(i,last,level));
+        segment(project(0,i,level),project(last,i,level));
       }
-      ctx.restore();
+      ctx.lineWidth=weight;
+      ctx.strokeStyle=color;
+      ctx.stroke();
     }
-    const shell=(z,margin)=>{
-      const n=half+margin;
-      return [[-n,-n],[n,-n],[n,n],[-n,n]].map(([x,y])=>project([7+x,centerY+y,z]));
-    };
-    const slabHeight=Math.max(1,scale*.115);
-    const boards=expand>.005?[0,1,2,3,4]:[0];
-    const bottomWidth=(right-left)*scale*.45;
+    function dot(x,y,radius,color){
+      ctx.beginPath();
+      ctx.arc(x,y,radius,0,Math.PI*2);
+      ctx.fillStyle=color;
+      ctx.fill();
+    }
+
+    ctx.clearRect(0,0,width,height);
     ctx.save();
-    ctx.translate(width*.51,cy+bottom*scale-2);ctx.scale(1,.105);
-    const shade=ctx.createRadialGradient(0,0,0,0,0,bottomWidth);
-    shade.addColorStop(0,'#1a423932');shade.addColorStop(1,'#254c4100');ctx.fillStyle=shade;
-    ctx.fillRect(-bottomWidth,-bottomWidth,bottomWidth*2,bottomWidth*2);
-    ctx.restore();
-    if(expand>.05){
-      ctx.save();ctx.globalAlpha=expand;ctx.setLineDash([3,6]);
-      for(const x of [-half,half])for(const y of [-half,half])
-        line([x+7,y+centerY,0],[x+7,y+centerY,4],'#37544780',.9);
-      ctx.restore();
+    ctx.lineCap='round';
+    ctx.lineJoin='round';
+    // 原棋盘留在棋体内部。棋层向两侧展开时，原有棋子仍贴在这张棋盘上。
+    const boardHeight=baseLevel*expand;
+    const base=quad(boardHeight,.48*(1-depthInk));
+    heroGrip.update(p>=tiltEnd ? quad(0,.48).concat(quad(rise,.48)) : null);
+    const paper=ctx.createLinearGradient(0,0,0,artHeight);
+    paper.addColorStop(0,'#fbf1d8');
+    paper.addColorStop(1,'#ead4a7');
+    outline(base);
+    ctx.fillStyle=paper;
+    ctx.globalAlpha=1-.65*depthInk;
+    ctx.fill();
+    ctx.strokeStyle='#866039';
+    ctx.lineWidth=Math.max(1.2,scale*.047);
+    ctx.stroke();
+    outline(quad(boardHeight,.36*(1-depthInk)));
+    ctx.strokeStyle='#fff5d8';
+    ctx.lineWidth=.9;
+    ctx.stroke();
+    layerGrid(boardHeight,'#755c3eaa',Math.max(.75,scale*.029));
+    ctx.beginPath();
+    const starRadius=scale*.087;
+    for(const [x,y] of [[3,3],[11,3],[7,7],[3,11],[11,11]]){
+      const [u,v]=project(x,y,boardHeight);
+      ctx.moveTo(u+starRadius,v);
+      ctx.arc(u,v,starRadius,0,Math.PI*2);
+      ctx.closePath();
     }
-    const lastIndex=Math.floor(half);
-    const planes=boards.slice().sort((a,b)=>se*(a-b));
-    for(const z of planes){
-      const layerAlpha=z===0?1:smooth(.34,.46+.062*z,p);
-      if(layerAlpha<.002)continue;
-      ctx.save();ctx.globalAlpha=layerAlpha;ctx.lineJoin='round';
-      const rim=shell(z,.42);
-      const ys=rim.map(v=>v[1]);
-      const varnish=ctx.createLinearGradient(0,Math.min(...ys),0,Math.max(...ys));
-      if(z===0){
-        varnish.addColorStop(0,'#fcf3dce8');varnish.addColorStop(1,'#e7cf9cd9');
-      }else{
-        varnish.addColorStop(0,'#fdfff948');varnish.addColorStop(.58,'#d2ebe43c');varnish.addColorStop(1,'#73a69a65');
+    ctx.fillStyle='#57452d';
+    ctx.fill();
+    if (depthInk>0) {
+      // 每层都有完整的 15 × 15 个交点。外框比内部网格更深，留出读棋的空间。
+      ctx.globalAlpha=depthInk;
+      ctx.beginPath();
+      for(let x=0;x<boardSize;x++) for(let y=0;y<boardSize;y++){
+        segment(project(x,y,0),project(x,y,rise));
       }
-      const thick=slabHeight*turn*(z===0?1.7:1);
-      path(rim.map(([x,y])=>[x,y+thick]));ctx.closePath();ctx.strokeStyle=z?'#27564e8a':'#956736';
-      ctx.lineWidth=Math.max(1,thick*.65);ctx.stroke();
-      path(rim);ctx.closePath();ctx.fillStyle=varnish;ctx.fill();
-      ctx.lineWidth=Math.max(1,scale*.046);ctx.strokeStyle=z?'#37635c':'#885832';ctx.stroke();
-      path(shell(z,.335));ctx.closePath();ctx.strokeStyle='#ffffffdf';ctx.lineWidth=1;ctx.stroke();
-      for(let i=-lastIndex;i<=lastIndex;i++){
-        const edge=Math.abs(i)===lastIndex;
-        const color=z?(edge?'#38655c95':'#38655c56'):(edge?'#614e39c9':'#66573b94');
-        const lw=Math.max(.6,scale*(edge?.029:.021));
-        line([7+i,centerY-half,z],[7+i,centerY+half,z],color,lw);
-        line([7-half,centerY+i,z],[7+half,centerY+i,z],color,lw);
+      ctx.lineWidth=.7;
+      ctx.strokeStyle='#214b4410';
+      ctx.stroke();
+      for(let z=0;z<boardSize;z++){
+        if(z===baseLevel)continue;
+        const level=z*expand;
+        const outer=z===0 || z===last;
+        layerGrid(level,outer?'#2a5d5452':'#2a5d540d',outer ? .88 : .64);
+        outline(quad(level));
+        ctx.strokeStyle=outer?'#27594fe6':'#315e5566';
+        ctx.lineWidth=outer?1.45:.82;
+        ctx.stroke();
       }
-      for(const x of [-1,1])for(const y of [-1,1]){
-        const [px,py]=project([7+x*half,centerY+y*half,z]);
-        ctx.beginPath();ctx.arc(px,py,Math.max(1.4,scale*.065),0,2*Math.PI);ctx.fillStyle='#806440';ctx.fill();
+      ctx.beginPath();
+      for(const x of [0,last]) for(const y of [0,last]){
+        segment(project(x,y,0),project(x,y,rise));
       }
-      const items=pieces.filter(t=>t.p[2]===z&&!isWin(t.p)).map(t=>({...t,q:project(t.p)}))
-        .sort((a,b)=>a.q[2]-b.q[2]);
-      for(const item of items){
-        const outside=Math.max(Math.abs(item.p[0]-7),Math.abs(item.p[1]-centerY))-half;
-        const fade=item.p[2]===0&&item.crowd?1-expand:1;
-        ctx.globalAlpha=layerAlpha*(1-smooth(-.10,.35,outside))*fade;
-        if(ctx.globalAlpha>.01)piece(item.q,scale*.375,item.black,false);
+      ctx.strokeStyle='#284e45d9';ctx.lineWidth=1.25;ctx.stroke();
+      const moving=visible.find(piece=>piece.rising);
+      if(moving){
+        const [x,y]=project(moving.x,moving.y,boardHeight);
+        ctx.beginPath();
+        segment([x,y],project(moving.x,moving.y,moving.level));
+        ctx.setLineDash([3,4]);ctx.strokeStyle='#ab442cbd';ctx.lineWidth=1.25;ctx.stroke();
+        ctx.setLineDash([]);
+        dot(x,y,Math.max(1.8,scale*.13),'#ae412b');
       }
-      ctx.restore();
     }
-    const chosen=win.map(project);
-    if(focus>0){
-      const span=focus*4;
-      ctx.save();ctx.lineCap='round';ctx.globalAlpha=focus;
-      for(let i=0;i<4&&i<span;i++){
-        const a=chosen[i],b=chosen[i+1],t=Math.min(1,span-i);
-        path([a,[mix(a[0],b[0],t),mix(a[1],b[1],t)]]);
-        ctx.lineWidth=Math.max(3,scale*.16);ctx.strokeStyle='#fff3d7d4';ctx.stroke();
-        ctx.lineWidth=Math.max(1.6,scale*.069);ctx.strokeStyle='#ab3820';ctx.stroke();
-      }
-      ctx.restore();
-    }
-    chosen.forEach((v,i)=>{
-      ctx.globalAlpha=i===0?1:smooth(.38+i*.056,.50+i*.056,p);
-      if(ctx.globalAlpha>.01)piece(v,scale*.414,true,true);
-    });
     ctx.globalAlpha=1;
+    const radius=scale*mix(.414,.398,depthInk);
+    const accent=smooth(0,.64,ending)*depthInk;
+    if (topView) {
+      // 每个交点只画最上方的一颗。平面和俯视共用两道纯色笔触。
+      const columns=topProjection(visible);
+      for (const black of [true, false]) {
+        ctx.beginPath();
+        for (const stone of columns) {
+          if (stone.black !== black) continue;
+          const [x,y]=project(stone.x,stone.y,stone.z);
+          ctx.moveTo(x+radius,y);
+          ctx.arc(x,y,radius,0,Math.PI*2);
+          ctx.closePath();
+        }
+        ctx.fillStyle=black?'#182b28':'#fffcf3';
+        ctx.fill();
+        ctx.strokeStyle=black?'#10211e':'#807867';
+        ctx.lineWidth=Math.max(.7,scale*.028);
+        ctx.stroke();
+      }
+    } else {
+      const points=visible.map(stone=>({...stone, point:project(stone.x,stone.y,stone.z)}));
+      // 把正在移动的棋子画在最前，避免它穿过密集棋形时被挡住。
+      points.sort((a,b)=>Number(a.rising)-Number(b.rising) || a.point[2]-b.point[2]);
+      for(const stone of points){
+        const [x,y]=stone.point;
+        const block=stone.column===additions[1].column && stone.level===additions[1].level;
+        const fixed=stone.order<0;
+        const r=fixed ? radius*(1-.12*depthInk) : radius;
+        ctx.globalAlpha=stone.opacity*(onWinLine(stone) || block || stone.rising ? 1 : 1-accent*(fixed ? .60 : .28));
+        const glaze=ctx.createRadialGradient(x-r*.33,y-r*.4,0,x,y,r);
+        const colors=stone.black?['#798a84','#243a35','#0e1b19']:['#fff','#fffdf3','#d7cdb9'];
+        glaze.addColorStop(0,colors[0]);
+        glaze.addColorStop(.55,colors[1]);
+        glaze.addColorStop(1,colors[2]);
+        dot(x,y,r,glaze);
+        ctx.strokeStyle=stone.black?'#10211e':'#807867';
+        ctx.lineWidth=Math.max(.7,scale*.028);
+        ctx.stroke();
+      }
+    }
+    if(ending>.66 && depthInk>0){
+      // 黑棋冲成活四后先标出两端。白棋封住右端，另一端补齐前不画胜线。
+      const openEnds=[additions[2],additions[1]];
+      for(let i=0;i<openEnds.length;i++){
+        const until=i===0 ? 2.65 : 1.65;
+        const opacity=smooth(.66,.86,ending)*(1-smooth(until-.28,until,ending));
+        if(!opacity)continue;
+        const end=openEnds[i];
+        const [x,y]=project(end.x,end.y,end.level);
+        ctx.globalAlpha=depthInk*opacity;
+        ctx.beginPath();ctx.arc(x,y,radius*1.12,0,Math.PI*2);
+        ctx.strokeStyle='#a33523';ctx.lineWidth=Math.max(1.1,scale*.06);
+        ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+      }
+    }
+    if(highlight>0 && depthInk>0){
+      const line=winningLine.map(({x,y,level})=>project(x,y,level));
+      ctx.globalAlpha=depthInk;
+      const reach=highlight*(line.length-1);
+      const [a,b]=[line[0],line[line.length-1]];
+      ctx.beginPath();
+      segment(a,[mix(a[0],b[0],highlight),mix(a[1],b[1],highlight)]);
+      ctx.strokeStyle='#ffe9c6bf';ctx.lineWidth=Math.max(2.7,scale*.16);ctx.stroke();
+      ctx.strokeStyle='#b23b24';ctx.lineWidth=Math.max(1.35,scale*.08);ctx.stroke();
+      line.forEach(([x,y],i)=>{
+        ctx.globalAlpha=depthInk*smooth(i-.48,i,reach);
+        ctx.beginPath();ctx.arc(x,y,radius+Math.max(.95,scale*.059),0,Math.PI*2);
+        ctx.lineWidth=Math.max(1.1,scale*.073);ctx.stroke();
+      });
+    }
+    ctx.restore();
     root.dataset.progress=p.toFixed(4);
-    root.dataset.camera=JSON.stringify({yaw:yawOffset,pitch:pitchOffset,zoom});
+    root.dataset.camera=JSON.stringify({yaw:angle,pitch:elevation,zoom});
   }
   function wake() { if(active&&!document.hidden&&!frame)frame=requestAnimationFrame(tick); }
-  function tick(now) {
-    frame=0;if(!active||document.hidden)return;
-    const dt=lastTime?Math.min(.05,(now-lastTime)/1000):1/60;lastTime=now;
-    if(auto){target=clamp(target+dt/10);if(target>=1){auto=false;syncPlay();}}
-    p=reduce.matches?target:Math.abs(target-p)<.0002?target:mix(p,target,1-Math.exp(-dt*13));
-    draw();syncProgress();if(p>.995)syncPlay();
-    if(auto||Math.abs(target-p)>.00001)wake();else lastTime=0;
+  function pauseDemo() {
+    auto=false;
+    target=p;
+    lastTime=0;
+    syncPlay();
   }
-  function manual(value) {
-    auto=false;target=clamp(value);gestureUsed=true;
-    if(target<=.42)orbitMode=false;
-    if(reduce.matches){p=target;draw();syncProgress();}
-    syncViewTools();syncPlay();wake();
+  function tick(now) {
+    frame=0;
+    if(!active || document.hidden)return;
+    // 即使浏览器降帧也按耗时推进。单帧最多走半颗棋子，避免越过整次上浮。
+    const dt=lastTime ? Math.min(.2,(now-lastTime)/1000) : 0;
+    lastTime=now;
+    if(auto){
+      // 展开阶段给每手独立的上浮时间，拖动进度条则直接定位到对应帧。
+      const duration=p<tiltEnd ? 2 : p<liftEnd ? 4.5 : 3.8;
+      p=target<p ? Math.max(target,p-dt/.95) : Math.min(target,p+dt/(3*duration));
+      if(p===target)pauseDemo();
+    }
+    draw();
+    syncProgress();
+    if(auto)wake();
+    else lastTime=0;
+  }
+  function manual(value, animate=false) {
+    target=clamp(value);
+    auto=animate && !reduce.matches && target!==p;
+    lastTime=0;
+    gestureUsed=true;
+    if(target<=tiltEnd){
+      orbitMode=false;
+      $('introPresets').open=false;
+      resetView();
+    }
+    if(!auto){
+      p=target;
+      draw();
+      syncProgress();
+    }
+    syncPlay();
+    wake();
   }
   function introIn() {
     introAnimation?.kill();
@@ -4956,7 +5094,7 @@ function boardGestureRegion(canvas) {
     }
   }
   function open(isRewatch=false) {
-    transition?.kill();exiting=false;rewatch=isRewatch;auto=false;p=1;target=1;gestureUsed=false;orbitMode=false;yawOffset=0;pitchOffset=0;zoom=1;
+    transition?.kill();exiting=false;rewatch=isRewatch;auto=false;p=0;target=0;lastTime=0;gestureUsed=false;orbitMode=false;yawOffset=0;pitchOffset=0;zoom=1;
     root.style.opacity='';root.style.transform='';root.hidden=false;active=true;
     $('introLoadingBack').hidden=true;clearTimeout(slowTimer);
     document.documentElement.classList.add('intro-active');$('introReopen').hidden=true;
@@ -5037,65 +5175,76 @@ function boardGestureRegion(canvas) {
     languageTrigger.focus({preventScroll:true});
   });
   play.onclick=()=>{
-    resetView();orbitMode=false;
-    if(reduce.matches){manual(p<.99?1:0);return;}
-    if(p>.995){p=0;target=0;}
-    auto=!auto;syncPlay();wake();
+    if(auto){pauseDemo();return;}
+    if(p>=1){
+      resetView();
+      manual(0);
+      if(reduce.matches)return;
+    }
+    manual(1,true);
   };
   range.addEventListener('input',()=>manual(Number(range.value)/1000));
-  for(const button of root.querySelectorAll('[data-intro-step]'))button.onclick=()=>manual([0,.32,.65,1][Number(button.dataset.introStep)]);
-  $('introOrbit').onclick=()=>{orbitMode=!orbitMode;auto=false;target=p;syncViewTools();syncPlay();wake();};
+  for(const button of root.querySelectorAll('[data-intro-step]')){
+    button.onclick=()=>manual(stops[Number(button.dataset.introStep)],true);
+  }
+  $('introOrbit').onclick=()=>{orbitMode=!orbitMode;pauseDemo();syncViewTools();wake();};
   $('introResetView').onclick=()=>{resetView();};
   $('introZoomIn').onclick=()=>setZoom(zoom+.12);
   $('introZoomOut').onclick=()=>setZoom(zoom-.12);
   for(const b of root.querySelectorAll('[data-intro-view]'))b.onclick=()=>{
     const preset=b.dataset.introView;
-    const turn=smooth(.06,.45,p);
-    const baseYaw=-.62*turn,basePitch=mix(Math.PI/2,.47,turn);
-    const desired={front:[0,1.5],angle:[-.62,.47],side:[1.08,.22]}[preset];
-    yawOffset=desired[0]-baseYaw;pitchOffset=desired[1]-basePitch;auto=false;target=p;syncPlay();
+    pauseDemo();
+    const [yaw,pitch]={
+      front:[0,Math.PI/2],
+      angle:[defaultYaw,defaultPitch],
+      side:[-Math.PI/2,0]
+    }[preset];
+    yawOffset=yaw-defaultYaw;
+    pitchOffset=pitch-defaultPitch;
+    zoom=1;
+    syncViewTools();
     $('introPresets').open=false;wake();
   };
   cv.addEventListener('wheel',e=>{
     if(!active||e.ctrlKey||e.metaKey)return;
-    if(orbitMode&&p>.42){e.preventDefault();const factor=e.deltaMode===1?16:e.deltaMode===2?height:1;setZoom(zoom-e.deltaY*factor*.0007);}
+    if(orbitMode&&p>=tiltEnd){e.preventDefault();const factor=e.deltaMode===1?16:e.deltaMode===2?height:1;setZoom(zoom-e.deltaY*factor*.0007);}
   },{passive:false});
   heroGrip.on('pointerdown',e=>{
-    if(!e.isPrimary||e.button!==0||p<=.42)return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);auto=false;target=p;syncPlay();
+    if(!e.isPrimary||e.button!==0||p<tiltEnd)return;
+    pointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);pauseDemo();
     cv.classList.add('is-dragging');e.preventDefault();
     if(e.pointerType==='mouse')cv.focus({preventScroll:true});
   });
   heroGrip.on('pointermove',e=>{
     if(!pointer||pointer.id!==e.pointerId)return;
     const dx=e.clientX-pointer.x,dy=e.clientY-pointer.y;pointer.x=e.clientX;pointer.y=e.clientY;
-    yawOffset-=dx*.007;pitchOffset=Math.max(-1.0,Math.min(1.0,pitchOffset+dy*.006));wake();
+    yawOffset-=dx*.007;pitchOffset=Math.max(-defaultPitch,Math.min(Math.PI/2-defaultPitch,pitchOffset+dy*.006));wake();
   });
   const release=e=>{if(pointer?.id===e.pointerId){pointer=null;cv.classList.remove('is-dragging');}};
   heroGrip.on('pointerup',release);heroGrip.on('pointercancel',release);heroGrip.on('lostpointercapture',release);
   cv.addEventListener('keydown',e=>{
     const keys={ArrowDown:.05,ArrowRight:.05,ArrowUp:-.05,ArrowLeft:-.05};
-    if((orbitMode||e.shiftKey)&&p>.42&&e.key in keys){e.preventDefault();auto=false;target=p;if(e.key==='ArrowLeft'||e.key==='ArrowRight')yawOffset-=keys[e.key]*2;else pitchOffset=Math.max(-1,Math.min(1,pitchOffset+keys[e.key]*2));syncPlay();wake();}
-    else if((e.key==='+'||e.key==='='||e.key==='-')&&p>.42){e.preventDefault();setZoom(zoom+(e.key==='-'?-.1:.1));}
-    else if(e.key==='0'&&p>.42){e.preventDefault();resetView();}
+    if((orbitMode||e.shiftKey)&&p>=tiltEnd&&e.key in keys){e.preventDefault();pauseDemo();if(e.key==='ArrowLeft'||e.key==='ArrowRight')yawOffset-=keys[e.key]*2;else pitchOffset=Math.max(-defaultPitch,Math.min(Math.PI/2-defaultPitch,pitchOffset+keys[e.key]*2));wake();}
+    else if((e.key==='+'||e.key==='='||e.key==='-')&&p>=tiltEnd){e.preventDefault();setZoom(zoom+(e.key==='-'?-.1:.1));}
+    else if(e.key==='0'&&p>=tiltEnd){e.preventDefault();resetView();}
     else if(e.key in keys){e.preventDefault();manual(target+keys[e.key]);}
     else if(e.key==='Home'||e.key==='End'){e.preventDefault();manual(e.key==='Home'?0:1);}
   });
   root.addEventListener('keydown',e=>{if(active)e.stopPropagation();});
   root.addEventListener('pointerdown',e=>{if(!$('introPresets').contains(e.target))$('introPresets').open=false;});
   // Intro controls own focus; background game controls are inert until it closes.
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){auto=false;syncPlay();if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;}else wake();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseDemo();if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;}else wake();});
   window.addEventListener('resize',resize);
   if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('introStage'));
-  reduce.addEventListener?.('change',()=>{auto=false;introAnimation?.progress(1).kill();syncPlay();wake();});
+  reduce.addEventListener?.('change',()=>{pauseDemo();introAnimation?.progress(1).kill();wake();});
   window.GomokuIntro={
     ready:readyWith,
     fail(){failed=true;ready=false;if(active){$('introChapterTitle').textContent=tr().failure;for(const el of root.querySelectorAll('[data-intro="enter"]'))el.textContent=tr().retry;}},
     open,
     setLanguage(next){if(ready||!manualLang)setLanguage(next);},
     redraw:resize,
-    reset(){resetView();manual(1);},
-    pause(){auto=false;target=p;syncPlay();},
+    reset(){manual(0);},
+    pause:pauseDemo,
     chooseDimension(mode){
       if(!/^[2-7]d$/.test(mode)||exiting)return;
       pendingDimension=mode;
@@ -6505,7 +6654,6 @@ function boardGestureRegion(canvas) {
   <strong id="bootFallback">五子魔方</strong>
   <div id="bootLabels"><span id="bootLabel" lang="zh-CN">加载中…</span><span id="bootLabelEn" lang="en">Loading…</span></div>
   <footer id="bootFooter">
-    <div id="bootIcp">弈棋爱好 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">苏ICP备2026082082号-1</a></div>
     <nav id="bootLinks" aria-label="网站与源码 / Website and source">
       <a href="https://www.gomokucube.com/" target="_blank" rel="noopener noreferrer">gomokucube.com</a>
       <a href="https://github.com/AWua-Dcm/gomoku-3d-4d" target="_blank" rel="noopener noreferrer">github.com/AWua-Dcm/gomoku-3d-4d</a>
@@ -9811,14 +9959,6 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
          visibility:hidden 会留着这 46px 的宽度，那颗键就永远偏左半个键。 -->
     <button id="tutorialBtn" data-i18n="tutorialBtn" style="display:none">游戏教学</button>
   </div>
-</div>
-
-<!-- 【备案号 —— 法定要求，挂在首页底部】
-     网站名称与 ICP 号来自腾讯云备案订单，必须与 ICP 备案一致；公安联网备案通过后，
-     在这里再加一行公安备案号 + 平台生成的官方图标和 HTML 代码。
-     刻意不进 #setup（高度预算）也不进 data-i18n（法律信息不随语言变）。 -->
-<div id="beianFooter">
-  弈棋爱好 · <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">苏ICP备2026082082号-1</a>
 </div>
 
 <!-- GOMOKU-2D-DIALOGS-BEGIN -->

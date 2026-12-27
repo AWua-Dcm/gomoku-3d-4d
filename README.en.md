@@ -347,7 +347,7 @@ is in [Web_Gomoku3D/README.md](Web_Gomoku3D/README.md) — in Chinese.
 
 ### 2026.12.27
 
-- 🎨 **v5.3.3 Interactive introduction** Scroll through 2D to 7D with a landscape that adapts to the screen. Try Gate Relay, Mirror Choice and Three-World Weave, or play the 720p30 trailer. On phones, 2D places controls beside the board in landscape, and 3D and 4D give the active layer more space in portrait.
+- 🎨 **v5.3.3 Interactive introduction** Start from a 15×15 middlegame with 25 stones per side. As the board unfolds into a 15×15×15 cube, stones rise one by one. White blocks one end and Black wins at the other on move 53. The top view preserves all 50 points. Explore 2D through 7D, watch the 720p30 trailer and try the updated mobile layouts. Removed the site registration notice from the offline edition.
 
 ### 2026.12.23
 
