@@ -1,10 +1,10 @@
 # 五子魔方 · Gomokucube
 
-**中文** · [English](README.en.md)　｜　**v5.3.4** · 2026.12.28
+**中文** · [English](README.en.md)　｜　**v5.3.5** · 2026.12.28
 
 [单机试玩](https://awua-dcm.github.io/gomoku-3d-4d/) · [联机对弈](https://www.gomokucube.com/) · [观看《破局》](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
-黑白各二十五子，挤在一张十五路棋盘上。点「自动演示」，看六颗棋子依次升起。白棋封住一端，黑棋在第 53 手从另一端连成五子。切回俯视，还是开头的五十个落点。
+十五路棋盘上，黑白各二十五子。点「自动演示」，五十个落点同时展开，露出藏在下方的棋子。立方体里共有 101 子，一条五连斜穿五层。切回「俯视」，眼前又是开头那盘棋。
 
 **五子魔方**从这盘棋出发，把五子棋从平面带到立方体，再把时间和多个世界放进棋局。你可以和朋友同屏轮流下，选一个人机对手，或到联机站约一盘。
 
@@ -33,7 +33,7 @@
 
 ## 离线游玩与规则
 
-下载[单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.4.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
+下载[单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.5.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
 
 游戏支持中文、英语、日语、韩语、俄语和法语。可在游戏内打开「规则」，或查阅[中文规则](Web_Gomoku3D/RULES_SPEC.md)和[英文规则](Web_Gomoku3D/RULES_SPEC.en.md)。
 
@@ -55,6 +55,8 @@
 > 最新的在最上面。每条一行，动词开头（新增 / 修复 / 调整 / 完成）；实现细节写在 commit 里，不写在这里。
 
 ### 2026.12.28
+
+- 🎨 **v5.3.5** 重做入局动画。50 个落点同步展开为 101 子的透视棋局，俯视还原原局。
 
 - 📖 **v5.3.4 新增二维至七维知识小窗** 在游戏介绍中拖动滑块，探索平面坐标、空间对角线、四维球的切片、五维概率单纯形、六维相空间和七维扩展相空间。点开下划线术语可阅读详细讲解，返回时保留滑块位置。修复四维至七维演示重播、外语说明重复和小屏布局问题，重写中英文 README。
 

@@ -1,10 +1,10 @@
 # Gomokucube · 五子魔方
 
-[中文](README.md) · **English**　|　**v5.3.4** · 2026.12.28
+[中文](README.md) · **English**　|　**v5.3.5** · 2026.12.28
 
 [Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
-Twenty-five black stones and twenty-five white stones share a 15 × 15 board. Press **Auto demo** and watch six of them rise. White blocks one end of a diagonal. Black completes five at the other end on move 53. Switch to **Top view** and you’ll see the same fifty points you started with.
+A 15 × 15 board shows 25 black stones and 25 white. Press **Auto demo** to unfold those fifty points into a cube of 101 stones. Follow the winning diagonal through five layers, then switch to **Top view** to see the original position again.
 
 **Gomokucube** takes five in a row from a flat board into a cube, then brings time and parallel worlds into play. Share a screen with a friend, challenge the computer, or meet an opponent online.
 
@@ -33,7 +33,7 @@ Underlined terms open a second explanation. Go back and the slider will be right
 
 ## Offline play and rules
 
-[Download the offline edition](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.4.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
+[Download the offline edition](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.5.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
 Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
@@ -55,6 +55,8 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
 ### 2026.12.28
+
+- 🎨 **v5.3.5** The opening now unfolds 50 points into 101 stones in perspective. Top view restores the original board.
 
 - 📖 **v5.3.4 Added interactive guides for 2D through 7D.** Move the sliders to explore plane coordinates, diagonals through a cube, slices of a 4D ball, a 5D probability simplex, 6D phase space and 7D extended phase space. Open an underlined term for a closer look and return with the slider where you left it. Fixed replay in the 4D–7D demos, repeated text in translated guides and layout issues on small screens. Rewrote both the Chinese and English READMEs.
 

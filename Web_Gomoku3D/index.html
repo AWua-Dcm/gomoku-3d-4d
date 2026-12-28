@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.3.4">
+<meta name="application-version" content="5.3.5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -4633,7 +4633,7 @@ function boardGestureRegion(canvas) {
     zh:{
       nav:['入局','二维','三维','四维','五维','六维','七维','影片'],
       actions:['进入{d}','观看宣传片','五子魔方 · 破局','打开影片','上一幕','向下探索','回到开头','演示一手','重新演示'],
-      hero:['从平面到七维','15 × 15 × 15，白封一端，黑从另一端成五。'],
+      hero:['五层之间，一线成五。','白封一端，黑在第 101 手从另一端成五。'],
       names:['一方棋盘','空间五连','黎明永夜','界门接力','镜影抉择','三界织线'],
       goal:'同一界内五连得一界，先赢两界获胜。',
       worlds:[
@@ -4645,7 +4645,7 @@ function boardGestureRegion(canvas) {
     en:{
       nav:['Start','2D','3D','4D','5D','6D','7D','Film'],
       actions:['Play {d}','Watch trailer','Gomokucube · Breakthrough','Open video','Previous scene','Scroll to explore','Back to start','Show move','Replay'],
-      hero:['From a plane to seven dimensions','White blocks one end. Black wins at the other.'],
+      hero:['Five stones across five layers','Black wins at the open end on move 101.'],
       names:['The flat board','Five in space','Dawn and night','Gate relay','Mirror choice','Three-world weave'],
       goal:'Five in one world claims it. Win two worlds to win the match.',
       worlds:[
@@ -4657,7 +4657,7 @@ function boardGestureRegion(canvas) {
     ja:{
       nav:['はじめ','二次元','三次元','四次元','五次元','六次元','七次元','映像'],
       actions:['{d}で遊ぶ','予告編を見る','ゴモキューブ · 突破','映像を開く','前の場面','下へスクロール','最初に戻る','一手を見る','もう一度'],
-      hero:['平面から七次元へ','白が一端を防ぎ、黒が反対側で五連を完成させます。'],
+      hero:['五層を貫く五連','白が一端を防ぎ、黒が反対側で五連を完成させます。'],
       names:['平面の盤','空間の五連','黎明と永夜','界門リレー','鏡像の選択','三界を織る'],
       goal:'一界で五連を作るとその界を獲得。二界先取で勝利。',weave:'同色の石を三界で 2＋1＋2 とつなげば勝利。',align:'三界を重ねる',worldsLabel:['第一界','第二界','第三界'],
       worlds:[
@@ -4669,7 +4669,7 @@ function boardGestureRegion(canvas) {
     ko:{
       nav:['시작','2차원','3차원','4차원','5차원','6차원','7차원','영상'],
       actions:['{d} 시작','예고편 보기','오목큐브 · 돌파','영상 열기','이전 장면','스크롤로 탐색','처음으로','한 수 보기','다시 보기'],
-      hero:['평면에서 7차원까지','백이 한쪽을 막자 흑은 반대편에서 오목을 완성합니다.'],
+      hero:['다섯 층을 잇는 오목','백이 한쪽을 막자 흑은 반대편에서 오목을 완성합니다.'],
       names:['평면 바둑판','공간 오목','새벽과 밤','관문 릴레이','거울상 선택','세 세계 잇기'],
       goal:'한 세계에서 오목을 완성하면 그 세계를 얻습니다. 두 세계를 먼저 얻으면 승리합니다.',weave:'세 세계에 같은 색으로 2＋1＋2를 이으면 승리합니다.',align:'세계 겹치기',worldsLabel:['첫 번째','두 번째','세 번째'],
       worlds:[
@@ -4681,7 +4681,7 @@ function boardGestureRegion(canvas) {
     fr:{
       nav:['Début','2D','3D','4D','5D','6D','7D','Film'],
       actions:['Jouer en {d}','Voir le film','Gomokucube · La percée','Ouvrir la vidéo','Scène précédente','Faire défiler','Retour au début','Voir le coup','Rejouer'],
-      hero:['Du plan à la septième dimension','Blanc ferme une extrémité. Noir gagne à l’autre.'],
+      hero:['Cinq pierres sur cinq plans','Blanc ferme une extrémité. Noir gagne à l’autre.'],
       names:['Le plateau','Cinq en 3D','Aube et nuit','Relais de portes','Choix du miroir','Trois mondes'],
       goal:'Alignez cinq pierres pour gagner un monde. Deux mondes donnent la victoire.',weave:'Alignez cinq pierres de même couleur selon le motif 2 + 1 + 2.',align:'Superposer',worldsLabel:['Monde I','Monde II','Monde III'],
       worlds:[
@@ -4693,7 +4693,7 @@ function boardGestureRegion(canvas) {
     ru:{
       nav:['Старт','2D','3D','4D','5D','6D','7D','Кино'],
       actions:['Играть в {d}','Смотреть ролик','Гомокуб · Прорыв','Открыть видео','Назад','Листайте вниз','К началу','Показать ход','Повторить'],
-      hero:['От плоскости до семи измерений','Белые закрывают один край. Чёрные выигрывают на другом.'],
+      hero:['Пять камней на пяти слоях','Белые закрывают один край. Чёрные выигрывают на другом.'],
       names:['Плоская доска','Пять в ряд','Рассвет и ночь','Эстафета врат','Две проекции','Три мира'],
       goal:'Пять в ряд приносят один мир. Захватите два мира для победы.',weave:'Для победы соедините пять своих камней по схеме 2 + 1 + 2.',align:'Совместить',worldsLabel:['Мир I','Мир II','Мир III'],
       worlds:[
@@ -4710,7 +4710,7 @@ function boardGestureRegion(canvas) {
   const root = document.getElementById('introScreen');
   if (!root || !root.querySelector || !window.requestAnimationFrame) return;
   const $ = id => document.getElementById(id);
-  const cv = $('introCanvas'), ctx = cv.getContext('2d');
+  const cv = $('introCanvas'), ctx = cv.getContext('2d',{willReadFrequently:true});
   const heroGrip = boardGestureRegion(cv);
   const range = $('introRange'), play = $('introPlay');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -4721,14 +4721,9 @@ function boardGestureRegion(canvas) {
   const mix = (a,b,t) => a+(b-a)*t;
   const boardSize = 15;
   const middle = (boardSize - 1) / 2;
-  const baseLevel = 4;
-  const tiltEnd = .333;
-  const liftStart = .395;
-  const liftEnd = .667;
-  const finishEnd = .913;
+  const tiltEnd = .333, liftEnd = .667;
   const stops = [0, tiltEnd, liftEnd, 1];
-  const defaultYaw = .46;
-  const defaultPitch = .56;
+  const defaultYaw = .54, defaultPitch = .51;
 
   // 经典二维中盘。指定前四手后，双方用最高难度 AI 续弈到第 50 手，再按屏幕方向镜像。
   // 每行十手，黑先交替。双方都刚好有两个可做四的交点。
@@ -4740,65 +4735,82 @@ function boardGestureRegion(canvas) {
     [8,5], [7,4], [9,4], [10,3], [6,4], [9,6], [5,5], [11,6], [12,6], [3,7]
   ];
 
-  // 同一排的六颗子先后升起。每一对是 [横坐标, 目标层]，高度从 0 起算。
-  const lifts = [[5,13], [9,6], [8,12], [6,9], [10,11], [7,8]];
-  const flatStones = openingMoves.map(([x,y], index) => {
-    const order = y === middle ? lifts.findIndex(([file]) => file === x) : -1;
-    const level = order < 0 ? baseLevel : lifts[order][1];
-    return {x, y, column:y*boardSize+x, black:index%2===0, level, order};
-  });
+  // First 50 moves are the top stones in their columns. The next 51 are
+  // strictly below them. Preserve move order for replay against both engines.
+  const heights = [11, 13, 9, 11, 8, 12, 13, 5, 9, 9, 10, 13, 6, 9, 4, 13, 4, 12, 14, 10, 2, 14, 10, 13, 11, 10, 7, 11, 11, 9, 13, 14, 10, 14, 10, 14, 13, 14, 12, 14, 14, 9, 14, 13, 13, 11, 13, 13, 11, 13];
+  const lowerMoves = [
+    [7,9,7], [5,6,9], [8,5,4], [4,7,5], [4,6,1], [9,4,5],
+    [4,9,2], [9,6,4], [7,10,3], [8,6,4], [10,7,8], [1,10,5],
+    [5,5,11], [6,8,2], [5,8,10], [12,6,8], [4,4,5], [3,6,1],
+    [3,7,12], [10,3,4], [9,7,7], [3,9,1], [5,7,10], [2,9,4],
+    [7,8,9], [4,8,7], [6,9,9], [7,6,4], [10,8,2], [4,5,9],
+    [3,8,4], [7,4,1], [11,6,12], [6,10,2], [8,7,11], [7,7,10],
+    [8,11,1], [5,9,9], [8,4,1], [6,5,1], [6,6,4], [6,7,9],
+    [10,6,4], [5,10,2], [8,9,5], [6,4,12], [3,4,9], [7,5,1],
+    [8,8,8], [5,11,5], [10,6,10]
+  ];
+  const flatStones = openingMoves.map(([x,y],i)=>[x,y,heights[i]]);
+  const stones = flatStones.concat(lowerMoves).map(([x,y,level],i)=>({
+    x,y,level,column:y*boardSize+x,black:i%2===0,move:i+1
+  }));
+  // Moves 99–101 complete an open four, block one end, and win at the other.
+  const winningLine = stones.filter(s=>s.x+s.y===16 && s.level===s.x && s.black)
+    .sort((a,b)=>a.x-b.x);
+  const winners = new Set(winningLine.map(s=>s.move));
 
-  // 51 黑做活四，52 白封右端，53 黑在左端成五。补子始终在原棋子下方。
-  // 补子也从原棋盘起升。九次上浮分别走 1 至 9 格，每种距离恰好一次。
-  const finishMoves = [[8,7], [10,5], [5,10]];
-  const additions = finishMoves.map(([x,level], order) => {
-    const original = flatStones.find(stone => stone.x === x && stone.y === middle);
-    return {x, y:middle, column:original.column, black:order%2===0, level, order};
-  });
-  const stones = flatStones.concat(additions);
-  // 这条空间斜线从最后一手 (5,7,10) 延伸至 (9,7,6)。
-  const onWinLine = stone => stone.black && stone.y === middle && stone.x + stone.level === 15;
-  const winningLine = stones.filter(onWinLine)
-    .sort((a,b) => a.x - b.x);
-
-  // 同列中新补的子可以异色。沿 z 轴从上方看，只能看到最高处的那颗。
-  function topProjection(visible) {
-    const columns = new Map();
-    for (const stone of visible) {
-      const previous = columns.get(stone.column);
-      if (!previous || stone.z > previous.z) columns.set(stone.column, stone);
+  function topProjection(pieces) {
+    const columns=new Map();
+    for(const stone of pieces){
+      const prev=columns.get(stone.column);
+      if(!prev||stone.z>prev.z)columns.set(stone.column,stone);
     }
     return Array.from(columns.values());
   }
 
   function openingPosition(progress) {
-    const turn = smooth(.045, tiltEnd, progress);
-    const expand = smooth(tiltEnd, liftStart, progress);
-    const lifted = clamp((progress - liftStart) / (liftEnd - liftStart)) * lifts.length;
-    const ending = clamp((progress - liftEnd) / (finishEnd - liftEnd)) * additions.length;
-    const visible = [];
-    for (let i=0; i<stones.length; i++) {
-      const stone = stones[i];
-      const extra = i >= flatStones.length;
-      const step = (extra ? ending : lifted) - stone.order;
-      if (extra && step <= 0) break;
-      const portion = stone.order < 0 ? 0 : smooth(0, extra ? .66 : .9, step);
-      visible.push({
-        ...stone, z:baseLevel*expand + (stone.level-baseLevel)*portion,
-        rising:portion > 0 && portion < 1,
-        opacity:extra ? smooth(0,.12,step) : 1
-      });
+    const turn=smooth(.025,tiltEnd,progress);
+    const expand=smooth(tiltEnd,liftEnd,progress);
+    const visible=(expand===0?stones.slice(0,openingMoves.length):stones)
+      .map(s=>({...s,z:s.level*expand}));
+    return {turn,expand,visible,highlight:smooth(liftEnd+.055,.96,progress)};
+  }
+
+  // A pinhole camera in board coordinates. Approach parallel rays at the zenith
+  // so that all levels of a column converge on its original intersection.
+  function boardCamera(width,height,expand,yaw,pitch,zoom=1) {
+    const last=boardSize-1,rise=expand*last,top=pitch===Math.PI/2;
+    const cp=top?0:Math.cos(pitch),sp=Math.sin(pitch);
+    const angle=yaw*smooth(0,.24,cp),ca=Math.cos(angle),sa=Math.sin(angle);
+    const perspective=smooth(0,.48,cp)/32;
+    function lens(x,y,z) {
+      x-=middle;y-=middle;z-=rise/2;
+      const u=x*ca-y*sa,along=x*sa+y*ca;
+      const v=along*sp-z*cp,depth=along*cp+z*sp;
+      const k=1/(1-depth*perspective);
+      return [u*k,v*k,depth,k];
     }
-    return {turn, expand, visible, ending, highlight:smooth(finishEnd, .99, progress)};
+    // Fit all eight projected corners including room for the outer stones.
+    const points=[];
+    for(const x of [-.52,last+.52])for(const y of [-.52,last+.52])
+      for(const z of [0,rise])points.push(lens(x,y,z));
+    const xs=points.map(t=>t[0]),ys=points.map(t=>t[1]);
+    const left=Math.min(...xs),right=Math.max(...xs),up=Math.min(...ys),down=Math.max(...ys);
+    const scale=Math.min(width*.955/(right-left),height*.935/(down-up))*zoom;
+    const cx=width/2-(left+right)*scale/2,cy=height/2-(up+down)*scale/2;
+    function project(x,y,z){
+      const [u,v,d,k]=lens(x,y,z);
+      return [cx+u*scale,cy+v*scale,d,k];
+    }
+    return {scale,project,angle,rise,topView:top,depthInk:expand*smooth(0,.32,cp)};
   }
   /* INTRO-POSITION-END */
   const text = {
-    zh: {enter:'进入游戏',back:'返回初始界面',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次直接进入初始界面',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['15 × 15 的棋盘上，黑白各二十五子。','黑白相持的交点，换个角度看会怎样？','六颗棋子逐一升起，露出下方的落点。']},
-    en: {enter:'Enter game',back:'Back to setup',play:'Auto demo',pause:'Pause demo',again:'Replay demo',skip:'Skip introduction next time',flat:'Plane',turn:'Perspective',unfold:'Unfold',line:'Connect',demo:'Illustrative position',progress:'Unfold progress',gesture:'Scroll to unfold',touch:'Swipe up to unfold',reverse:'Reverse to fold back',reopen:'Introduction',loading:'Preparing the board…',slow:'This is taking longer. You can wait or retry.',retry:'Reload',failure:'The game could not start. Please reload.',stages:['15 × 15 · A familiar board','15 × 15 · A new perspective','15 layers · Into space','Five in a line · Across layers'],titles:['A familiar board.<br>A different horizon.','A new angle.<br>A sense of depth.','Layer by layer.<br>Space unfolds.','Five in a line.<br>Beyond the plane.'],desc:['A 15 × 15 board with 25 stones on each side.','Tilt the board. Each stone keeps its point.','Six stones rise in turn, revealing space below.']},
-    ja: {enter:'ゲームへ',back:'設定に戻る',play:'自動デモ',pause:'一時停止',again:'もう一度',skip:'次回は紹介をスキップ',flat:'平面',turn:'視点',unfold:'展開',line:'連結',demo:'ルールのデモ',progress:'展開の進度',gesture:'スクロールして展開',touch:'上にスワイプして展開',reverse:'逆方向で元に戻す',reopen:'ゲーム紹介',loading:'対局を準備中…',slow:'時間がかかっています。待機または再試行できます。',retry:'再読み込み',failure:'起動できませんでした。再読み込みしてください。',stages:['十五路 · 平面','十五路 · 奥行き','十五層 · 空間','五つの石 · 一直線'],titles:['一枚の盤面。<br>広がる棋路。','視点を変えて、<br>奥行きを知る。','層を重ねて、<br>空間へ。','五つをつなぐ。<br>平面の先へ。'],desc:['15 × 15 の盤に、黒と白が二十五石ずつ。','盤を傾けても石の位置は変わりません。','六つの石が順に浮き、その下に空間が生まれます。']},
-    ko: {enter:'게임 입장',back:'설정으로',play:'자동 시연',pause:'시연 일시 정지',again:'다시 보기',skip:'다음에는 소개 건너뛰기',flat:'평면',turn:'시점',unfold:'펼치기',line:'연결',demo:'규칙 시연',progress:'펼치기 진행',gesture:'스크롤하여 펼치기',touch:'위로 밀어 펼치기',reverse:'반대 방향으로 되돌리기',reopen:'게임 소개',loading:'대국 준비 중…',slow:'시간이 더 필요합니다. 기다리거나 다시 시도하세요.',retry:'새로고침',failure:'시작할 수 없습니다. 새로고침하세요.',stages:['15 × 15 · 평면','15 × 15 · 깊이','15개 층 · 공간','다섯 돌 · 하나의 선'],titles:['하나의 평면,<br>새로운 수읽기.','시점을 바꾸면,<br>깊이가 보입니다.','층층이 펼쳐지는<br>입체의 대국.','다섯 돌의 연결,<br>평면 너머로.'],desc:['15 × 15 바둑판에 흑돌과 백돌이 25개씩 놓였습니다.','판을 기울여도 돌은 원래 교점에 있습니다.','여섯 돌이 차례로 떠오르며 아래에 공간이 생깁니다.']},
-    fr: {enter:'Entrer dans le jeu',back:'Retour aux réglages',play:'Démo automatique',pause:'Mettre en pause',again:'Revoir la démo',skip:'Ignorer cette introduction à la prochaine visite',flat:'Plan',turn:'Perspective',unfold:'Déployer',line:'Relier',demo:'Position illustrative',progress:'Progression',gesture:'Défilez pour déployer',touch:'Glissez vers le haut',reverse:'Inversez pour replier',reopen:'Introduction',loading:'Préparation du plateau…',slow:'La préparation prend du temps. Patientez ou réessayez.',retry:'Recharger',failure:'Le jeu ne peut pas démarrer. Rechargez la page.',stages:['15 × 15 · Un plateau familier','15 × 15 · La profondeur','15 couches · Dans l’espace','Cinq pierres · Une ligne'],titles:['Un plateau familier.<br>Un nouvel horizon.','Changez d’angle.<br>Découvrez la profondeur.','Couche après couche,<br>l’espace se déploie.','Cinq pierres alignées.<br>Au-delà du plan.'],desc:['Sur ce plateau de 15 × 15, chacun a posé 25 pierres.','Le plateau s’incline, les pierres restent en place.','Six pierres se soulèvent à tour de rôle.']},
-    ru: {enter:'Войти в игру',back:'К настройкам',play:'Автопоказ',pause:'Пауза',again:'Повторить',skip:'Пропускать вступление при следующем входе',flat:'Плоскость',turn:'Ракурс',unfold:'Объём',line:'Линия',demo:'Демонстрация',progress:'Ход раскрытия',gesture:'Прокрутите для раскрытия',touch:'Проведите вверх',reverse:'Обратный жест свернёт доску',reopen:'Об игре',loading:'Подготовка доски…',slow:'Подготовка затянулась. Можно подождать или повторить.',retry:'Перезагрузить',failure:'Не удалось запустить игру. Перезагрузите страницу.',stages:['15 × 15 · Знакомая доска','15 × 15 · Глубина','15 слоёв · Пространство','Пять камней · Одна линия'],titles:['Знакомая доска.<br>Новый горизонт.','Новый ракурс.<br>Новая глубина.','Слой за слоем<br>раскрывается объём.','Пять камней в ряд.<br>За пределами плоскости.'],desc:['На поле 15 × 15 по 25 чёрных и белых камней.','Доска наклоняется. Камни остаются на месте.','Шесть камней по очереди открывают точки под собой.']}
+    zh: {enter:'进入游戏',back:'返回初始界面',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次直接进入初始界面',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['15 × 15 的棋盘上，黑白各二十五子。','黑白相持的交点，换个角度看会怎样？','五十个落点同时展开，显出一百零一颗棋子。']},
+    en: {enter:'Enter game',back:'Back to setup',play:'Auto demo',pause:'Pause demo',again:'Replay demo',skip:'Skip introduction next time',flat:'Plane',turn:'Perspective',unfold:'Unfold',line:'Connect',demo:'Illustrative position',progress:'Unfold progress',gesture:'Scroll to unfold',touch:'Swipe up to unfold',reverse:'Reverse to fold back',reopen:'Introduction',loading:'Preparing the board…',slow:'This is taking longer. You can wait or retry.',retry:'Reload',failure:'The game could not start. Please reload.',stages:['15 × 15 · A familiar board','15 × 15 · A new perspective','15 layers · Into space','Five in a line · Across layers'],titles:['A familiar board.<br>A different horizon.','A new angle.<br>A sense of depth.','Layer by layer.<br>Space unfolds.','Five in a line.<br>Beyond the plane.'],desc:['A 15 × 15 board with 25 stones on each side.','Tilt the board. Each stone keeps its point.','Fifty points unfold into 101 stones.']},
+    ja: {enter:'ゲームへ',back:'設定に戻る',play:'自動デモ',pause:'一時停止',again:'もう一度',skip:'次回は紹介をスキップ',flat:'平面',turn:'視点',unfold:'展開',line:'連結',demo:'ルールのデモ',progress:'展開の進度',gesture:'スクロールして展開',touch:'上にスワイプして展開',reverse:'逆方向で元に戻す',reopen:'ゲーム紹介',loading:'対局を準備中…',slow:'時間がかかっています。待機または再試行できます。',retry:'再読み込み',failure:'起動できませんでした。再読み込みしてください。',stages:['十五路 · 平面','十五路 · 奥行き','十五層 · 空間','五つの石 · 一直線'],titles:['一枚の盤面。<br>広がる棋路。','視点を変えて、<br>奥行きを知る。','層を重ねて、<br>空間へ。','五つをつなぐ。<br>平面の先へ。'],desc:['15 × 15 の盤に、黒と白が二十五石ずつ。','盤を傾けても石の位置は変わりません。','50の交点が一斉に広がり、101個の石が現れます。']},
+    ko: {enter:'게임 입장',back:'설정으로',play:'자동 시연',pause:'시연 일시 정지',again:'다시 보기',skip:'다음에는 소개 건너뛰기',flat:'평면',turn:'시점',unfold:'펼치기',line:'연결',demo:'규칙 시연',progress:'펼치기 진행',gesture:'스크롤하여 펼치기',touch:'위로 밀어 펼치기',reverse:'반대 방향으로 되돌리기',reopen:'게임 소개',loading:'대국 준비 중…',slow:'시간이 더 필요합니다. 기다리거나 다시 시도하세요.',retry:'새로고침',failure:'시작할 수 없습니다. 새로고침하세요.',stages:['15 × 15 · 평면','15 × 15 · 깊이','15개 층 · 공간','다섯 돌 · 하나의 선'],titles:['하나의 평면,<br>새로운 수읽기.','시점을 바꾸면,<br>깊이가 보입니다.','층층이 펼쳐지는<br>입체의 대국.','다섯 돌의 연결,<br>평면 너머로.'],desc:['15 × 15 바둑판에 흑돌과 백돌이 25개씩 놓였습니다.','판을 기울여도 돌은 원래 교점에 있습니다.','50개의 교점이 함께 펼쳐지며 돌 101개가 드러납니다.']},
+    fr: {enter:'Entrer dans le jeu',back:'Retour aux réglages',play:'Démo automatique',pause:'Mettre en pause',again:'Revoir la démo',skip:'Ignorer cette introduction à la prochaine visite',flat:'Plan',turn:'Perspective',unfold:'Déployer',line:'Relier',demo:'Position illustrative',progress:'Progression',gesture:'Défilez pour déployer',touch:'Glissez vers le haut',reverse:'Inversez pour replier',reopen:'Introduction',loading:'Préparation du plateau…',slow:'La préparation prend du temps. Patientez ou réessayez.',retry:'Recharger',failure:'Le jeu ne peut pas démarrer. Rechargez la page.',stages:['15 × 15 · Un plateau familier','15 × 15 · La profondeur','15 couches · Dans l’espace','Cinq pierres · Une ligne'],titles:['Un plateau familier.<br>Un nouvel horizon.','Changez d’angle.<br>Découvrez la profondeur.','Couche après couche,<br>l’espace se déploie.','Cinq pierres alignées.<br>Au-delà du plan.'],desc:['Sur ce plateau de 15 × 15, chacun a posé 25 pierres.','Le plateau s’incline, les pierres restent en place.','Les 50 points se déploient en 101 pierres.']},
+    ru: {enter:'Войти в игру',back:'К настройкам',play:'Автопоказ',pause:'Пауза',again:'Повторить',skip:'Пропускать вступление при следующем входе',flat:'Плоскость',turn:'Ракурс',unfold:'Объём',line:'Линия',demo:'Демонстрация',progress:'Ход раскрытия',gesture:'Прокрутите для раскрытия',touch:'Проведите вверх',reverse:'Обратный жест свернёт доску',reopen:'Об игре',loading:'Подготовка доски…',slow:'Подготовка затянулась. Можно подождать или повторить.',retry:'Перезагрузить',failure:'Не удалось запустить игру. Перезагрузите страницу.',stages:['15 × 15 · Знакомая доска','15 × 15 · Глубина','15 слоёв · Пространство','Пять камней · Одна линия'],titles:['Знакомая доска.<br>Новый горизонт.','Новый ракурс.<br>Новая глубина.','Слой за слоем<br>раскрывается объём.','Пять камней в ряд.<br>За пределами плоскости.'],desc:['На поле 15 × 15 по 25 чёрных и белых камней.','Доска наклоняется. Камни остаются на месте.','Из 50 точек одновременно появляется 101 камень.']}
   };
   const languageNames = {
     zh:['中文','五子魔方','切换语言','重新查看介绍','返回介绍','介绍章节','介绍操作','从平面展开为空间','棋盘视角','演示阶段','二维附加玩法','三维玩法','时间节奏'],
@@ -4848,8 +4860,10 @@ function boardGestureRegion(canvas) {
     $('introGestureText').textContent=visible?(orbitMode?vt().hint:vt().drag)
       :gestureUsed&&p>.02?tr().reverse:('ontouchstart' in window?tr().touch:tr().gesture);
   }
-  function resetView(){yawOffset=0;pitchOffset=0;zoom=1;pointer=null;cv.classList.remove('is-dragging');syncViewTools();wake();}
-  function setZoom(value){pauseDemo();zoom=Math.max(.65,Math.min(1.55,value));syncViewTools();wake();}
+  let viewTween=null;
+  function stopCamera(){viewTween?.kill();viewTween=null;}
+  function resetView(){stopCamera();yawOffset=0;pitchOffset=0;zoom=1;pointer=null;cv.classList.remove('is-dragging');syncViewTools();wake();}
+  function setZoom(value){stopCamera();pauseDemo();zoom=Math.max(.65,Math.min(1.55,value));syncViewTools();wake();}
   function setInert(value) {
     for (const el of document.body.children) {
       if (el===root || el.id==='bootStatus' || /^(SCRIPT|STYLE)$/.test(el.tagName)) continue;
@@ -4931,207 +4945,112 @@ function boardGestureRegion(canvas) {
     draw();
   }
   function draw() {
-    if (!ctx || width < 1 || height < 1) return;
-    const {turn, expand, visible, ending, highlight} = openingPosition(p);
-    const elevation = Math.max(0, Math.min(Math.PI/2,
-      mix(Math.PI/2, defaultPitch + pitchOffset, turn)));
-    const topView = elevation === Math.PI/2;
-    const cosPitch = topView ? 0 : Math.cos(elevation);
-    const sinPitch = Math.sin(elevation);
-    const angle = (defaultYaw + yawOffset) * turn * smooth(0, .24, cosPitch);
-    const cosYaw = Math.cos(angle), sinYaw = Math.sin(angle);
-    const last = boardSize - 1;
-    const mobile = matchMedia('(orientation:portrait) and (max-width:1000px), (max-width:620px) and (min-height:481px)').matches;
-    const tools = mobile ? 50 : height < 400 ? 95 : 126;
-    const artHeight = Math.max(90, height - tools);
-    const centerX = width/2, centerY = artHeight/2 + Math.min(9,artHeight*.022);
-    const span = last * (Math.abs(cosYaw) + Math.abs(sinYaw));
-    const rise = last * expand;
-    const scale = Math.min(width*.94/(span+1.5),artHeight*.92/(span*sinPitch+rise*cosPitch+1.5))
-      * mix(1,zoom,turn);
-    const depthInk = expand * smooth(0,.3,cosPitch);
-
-    // 正交投影。俯视时深度对屏幕坐标和格距的贡献都严格为零。
-    function project(x,y,z){
-      x -= middle;
-      y -= middle;
-      z -= rise/2;
-      const along = x*sinYaw + y*cosYaw;
-      return [
-        centerX + (x*cosYaw - y*sinYaw)*scale,
-        centerY + (along*sinPitch - z*cosPitch)*scale,
-        along*cosPitch + z*sinPitch
-      ];
-    }
-    function quad(level, margin=0){
-      const lo=-margin, hi=last+margin;
+    if(!ctx||width<1||height<1)return;
+    const {turn,expand,visible,highlight}=openingPosition(p);
+    const elevation=Math.max(0,Math.min(Math.PI/2,
+      mix(Math.PI/2,defaultPitch+pitchOffset,turn)));
+    const mobile=matchMedia('(orientation:portrait) and (max-width:1000px), (max-width:620px) and (min-height:481px)').matches;
+    const tools=mobile?50:height<400?95:126;
+    const artHeight=Math.max(90,height-tools);
+    const {scale,project,angle,rise,topView,depthInk}=boardCamera(
+      width,artHeight,expand,(defaultYaw+yawOffset)*turn,elevation,mix(1,zoom,turn));
+    const last=boardSize-1;
+    function quad(level,margin=0){
+      const lo=-margin,hi=last+margin;
       return [project(lo,lo,level),project(hi,lo,level),project(hi,hi,level),project(lo,hi,level)];
     }
     function outline(points){
       ctx.beginPath();
-      for (const [x,y] of points) ctx.lineTo(x,y);
+      for(const [x,y] of points)ctx.lineTo(x,y);
       ctx.closePath();
     }
     function segment(a,b){
-      ctx.moveTo(a[0],a[1]);
-      ctx.lineTo(b[0],b[1]);
+      ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);
     }
     function layerGrid(level,color,weight){
       ctx.beginPath();
-      for(let i=0;i<boardSize;i++){
+      for(let i=0;i<=last;i++){
         segment(project(i,0,level),project(i,last,level));
         segment(project(0,i,level),project(last,i,level));
       }
-      ctx.lineWidth=weight;
-      ctx.strokeStyle=color;
-      ctx.stroke();
+      ctx.lineWidth=weight;ctx.strokeStyle=color;ctx.stroke();
     }
-    function dot(x,y,radius,color){
-      ctx.beginPath();
-      ctx.arc(x,y,radius,0,Math.PI*2);
-      ctx.fillStyle=color;
-      ctx.fill();
-    }
-
     ctx.clearRect(0,0,width,height);
     ctx.save();
-    ctx.lineCap='round';
-    ctx.lineJoin='round';
-    // 原棋盘留在棋体内部。棋层向两侧展开时，原有棋子仍贴在这张棋盘上。
-    const boardHeight=baseLevel*expand;
-    const base=quad(boardHeight,.48*(1-depthInk));
-    heroGrip.update(p>=tiltEnd ? quad(0,.48).concat(quad(rise,.48)) : null);
+    ctx.lineCap=ctx.lineJoin='round';
+    heroGrip.update(p>=tiltEnd?quad(0,.48).concat(quad(rise,.48)):null);
+
+    // One wooden board unfolds into the lower face of the glass lattice.
     const paper=ctx.createLinearGradient(0,0,0,artHeight);
-    paper.addColorStop(0,'#fbf1d8');
-    paper.addColorStop(1,'#ead4a7');
-    outline(base);
-    ctx.fillStyle=paper;
-    ctx.globalAlpha=1-.65*depthInk;
-    ctx.fill();
-    ctx.strokeStyle='#866039';
-    ctx.lineWidth=Math.max(1.2,scale*.047);
-    ctx.stroke();
-    outline(quad(boardHeight,.36*(1-depthInk)));
-    ctx.strokeStyle='#fff5d8';
-    ctx.lineWidth=.9;
-    ctx.stroke();
-    layerGrid(boardHeight,'#755c3eaa',Math.max(.75,scale*.029));
+    paper.addColorStop(0,'#fff1d1');paper.addColorStop(1,'#e7c992');
+    outline(quad(0,.48*(1-depthInk)));
+    ctx.fillStyle=paper;ctx.globalAlpha=1-.75*depthInk;ctx.fill();
+    ctx.strokeStyle='#866039';ctx.lineWidth=Math.max(1.2,scale*.047);ctx.stroke();
+    outline(quad(0,.36*(1-depthInk)));
+    ctx.strokeStyle='#fff5d8';ctx.lineWidth=.9;ctx.stroke();
+    layerGrid(0,'#74532ec2',Math.max(.75,scale*.029));
     ctx.beginPath();
-    const starRadius=scale*.087;
     for(const [x,y] of [[3,3],[11,3],[7,7],[3,11],[11,11]]){
-      const [u,v]=project(x,y,boardHeight);
-      ctx.moveTo(u+starRadius,v);
-      ctx.arc(u,v,starRadius,0,Math.PI*2);
-      ctx.closePath();
+      const [u,v,,k]=project(x,y,0),r=scale*.087*k;
+      ctx.moveTo(u+r,v);ctx.arc(u,v,r,0,Math.PI*2);ctx.closePath();
     }
-    ctx.fillStyle='#57452d';
-    ctx.fill();
-    if (depthInk>0) {
-      // 每层都有完整的 15 × 15 个交点。外框比内部网格更深，留出读棋的空间。
+    ctx.fillStyle='#57452d';ctx.fill();
+    if(depthInk>0){
       ctx.globalAlpha=depthInk;
       ctx.beginPath();
-      for(let x=0;x<boardSize;x++) for(let y=0;y<boardSize;y++){
+      for(let x=0;x<=last;x++)for(let y=0;y<=last;y++)
         segment(project(x,y,0),project(x,y,rise));
-      }
-      ctx.lineWidth=.7;
-      ctx.strokeStyle='#214b4410';
-      ctx.stroke();
-      for(let z=0;z<boardSize;z++){
-        if(z===baseLevel)continue;
-        const level=z*expand;
-        const outer=z===0 || z===last;
-        layerGrid(level,outer?'#2a5d5452':'#2a5d540d',outer ? .88 : .64);
+      ctx.lineWidth=.65;ctx.strokeStyle='#245a510d';ctx.stroke();
+      for(let z=0;z<=last;z++){
+        const level=z*expand,outer=z===0||z===last;
+        layerGrid(level,outer?'#28594e54':'#28594e0b',outer ? .86 : .62);
         outline(quad(level));
-        ctx.strokeStyle=outer?'#27594fe6':'#315e5566';
-        ctx.lineWidth=outer?1.45:.82;
-        ctx.stroke();
+        ctx.strokeStyle=outer?'#24574dea':'#325e543e';
+        ctx.lineWidth=outer?1.45:.78;ctx.stroke();
       }
       ctx.beginPath();
-      for(const x of [0,last]) for(const y of [0,last]){
+      for(const x of [0,last])for(const y of [0,last])
         segment(project(x,y,0),project(x,y,rise));
-      }
-      ctx.strokeStyle='#284e45d9';ctx.lineWidth=1.25;ctx.stroke();
-      const moving=visible.find(piece=>piece.rising);
-      if(moving){
-        const [x,y]=project(moving.x,moving.y,boardHeight);
-        ctx.beginPath();
-        segment([x,y],project(moving.x,moving.y,moving.level));
-        ctx.setLineDash([3,4]);ctx.strokeStyle='#ab442cbd';ctx.lineWidth=1.25;ctx.stroke();
-        ctx.setLineDash([]);
-        dot(x,y,Math.max(1.8,scale*.13),'#ae412b');
-      }
+      ctx.strokeStyle='#254f46e6';ctx.lineWidth=1.4;ctx.stroke();
     }
-    ctx.globalAlpha=1;
-    const radius=scale*mix(.414,.398,depthInk);
-    const accent=smooth(0,.64,ending)*depthInk;
-    if (topView) {
-      // 每个交点只画最上方的一颗。平面和俯视共用两道纯色笔触。
-      const columns=topProjection(visible);
-      for (const black of [true, false]) {
-        ctx.beginPath();
-        for (const stone of columns) {
-          if (stone.black !== black) continue;
-          const [x,y]=project(stone.x,stone.y,stone.z);
-          ctx.moveTo(x+radius,y);
-          ctx.arc(x,y,radius,0,Math.PI*2);
-          ctx.closePath();
-        }
-        ctx.fillStyle=black?'#182b28':'#fffcf3';
-        ctx.fill();
-        ctx.strokeStyle=black?'#10211e':'#807867';
-        ctx.lineWidth=Math.max(.7,scale*.028);
-        ctx.stroke();
-      }
-    } else {
-      const points=visible.map(stone=>({...stone, point:project(stone.x,stone.y,stone.z)}));
-      // 把正在移动的棋子画在最前，避免它穿过密集棋形时被挡住。
-      points.sort((a,b)=>Number(a.rising)-Number(b.rising) || a.point[2]-b.point[2]);
-      for(const stone of points){
-        const [x,y]=stone.point;
-        const block=stone.column===additions[1].column && stone.level===additions[1].level;
-        const fixed=stone.order<0;
-        const r=fixed ? radius*(1-.12*depthInk) : radius;
-        ctx.globalAlpha=stone.opacity*(onWinLine(stone) || block || stone.rising ? 1 : 1-accent*(fixed ? .60 : .28));
-        const glaze=ctx.createRadialGradient(x-r*.33,y-r*.4,0,x,y,r);
-        const colors=stone.black?['#798a84','#243a35','#0e1b19']:['#fff','#fffdf3','#d7cdb9'];
-        glaze.addColorStop(0,colors[0]);
-        glaze.addColorStop(.55,colors[1]);
-        glaze.addColorStop(1,colors[2]);
-        dot(x,y,r,glaze);
-        ctx.strokeStyle=stone.black?'#10211e':'#807867';
-        ctx.lineWidth=Math.max(.7,scale*.028);
-        ctx.stroke();
-      }
+
+    const focus=depthInk*smooth(liftEnd,.79,p);
+    const radius=scale*mix(.416,.369,depthInk);
+    const pieces=topView?topProjection(visible):visible;
+    const points=pieces.map(stone=>({stone,pos:project(stone.x,stone.y,stone.z)}));
+    // All stones use the same depth transform as the grid. Paint far to near,
+    // including when several stones temporarily overlap during expansion.
+    if(!topView)points.sort((a,b)=>a.pos[2]-b.pos[2]);
+    for(const {stone,pos} of points){
+      const [x,y,,k]=pos,win=winners.has(stone.move);
+      const r=radius*k*(1+(win ? .09 : -.08)*focus);
+      const ink=win||stone.move===100?0:focus;
+      ctx.globalAlpha=1;
+      const glaze=ctx.createRadialGradient(x-r*.34,y-r*.41,0,x,y,r);
+      const colors=stone.black?['#81918b','#20332f','#091611']:['#fff','#fffcf3','#c6bda8'];
+      glaze.addColorStop(0,colors[0]);glaze.addColorStop(.54,colors[1]);glaze.addColorStop(1,colors[2]);
+      ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);
+      ctx.fillStyle=glaze;ctx.fill();
+      ctx.strokeStyle=stone.black?'#12221d':'#8b806b';
+      ctx.lineWidth=Math.max(.65,r*.072);ctx.stroke();
+      // Keep foreground pieces opaque while toning down the background position.
+      if(ink){ctx.fillStyle='rgba(246,244,227,'+(.41*ink)+')';ctx.fill();}
     }
-    if(ending>.66 && depthInk>0){
-      // 黑棋冲成活四后先标出两端。白棋封住右端，另一端补齐前不画胜线。
-      const openEnds=[additions[2],additions[1]];
-      for(let i=0;i<openEnds.length;i++){
-        const until=i===0 ? 2.65 : 1.65;
-        const opacity=smooth(.66,.86,ending)*(1-smooth(until-.28,until,ending));
-        if(!opacity)continue;
-        const end=openEnds[i];
-        const [x,y]=project(end.x,end.y,end.level);
-        ctx.globalAlpha=depthInk*opacity;
-        ctx.beginPath();ctx.arc(x,y,radius*1.12,0,Math.PI*2);
-        ctx.strokeStyle='#a33523';ctx.lineWidth=Math.max(1.1,scale*.06);
-        ctx.setLineDash([3,3]);ctx.stroke();ctx.setLineDash([]);
+    if(highlight>0&&depthInk>0){
+      const line=winningLine.map(s=>project(s.x,s.y,s.level));
+      const a=line[0],b=line.at(-1);
+      const end=[mix(a[0],b[0],highlight),mix(a[1],b[1],highlight)];
+      ctx.globalAlpha=depthInk*smooth(0,.08,highlight);
+      ctx.beginPath();segment(a,end);
+      ctx.strokeStyle='#ffefcecf';ctx.lineWidth=Math.max(3,scale*.18);ctx.stroke();
+      ctx.strokeStyle='#b03720';ctx.lineWidth=Math.max(1.5,scale*.09);ctx.stroke();
+      const length=Math.hypot(b[0]-a[0],b[1]-a[1])||1;
+      for(const [x,y,,k] of line){
+        const at=Math.hypot(x-a[0],y-a[1])/length;
+        ctx.globalAlpha=depthInk*smooth(at-.085,at,highlight);
+        ctx.beginPath();ctx.arc(x,y,radius*k*1.09+Math.max(1,scale*.055),0,2*Math.PI);
+        ctx.lineWidth=Math.max(1.2,k*scale*.075);ctx.stroke();
       }
-    }
-    if(highlight>0 && depthInk>0){
-      const line=winningLine.map(({x,y,level})=>project(x,y,level));
-      ctx.globalAlpha=depthInk;
-      const reach=highlight*(line.length-1);
-      const [a,b]=[line[0],line[line.length-1]];
-      ctx.beginPath();
-      segment(a,[mix(a[0],b[0],highlight),mix(a[1],b[1],highlight)]);
-      ctx.strokeStyle='#ffe9c6bf';ctx.lineWidth=Math.max(2.7,scale*.16);ctx.stroke();
-      ctx.strokeStyle='#b23b24';ctx.lineWidth=Math.max(1.35,scale*.08);ctx.stroke();
-      line.forEach(([x,y],i)=>{
-        ctx.globalAlpha=depthInk*smooth(i-.48,i,reach);
-        ctx.beginPath();ctx.arc(x,y,radius+Math.max(.95,scale*.059),0,Math.PI*2);
-        ctx.lineWidth=Math.max(1.1,scale*.073);ctx.stroke();
-      });
     }
     ctx.restore();
     root.dataset.progress=p.toFixed(4);
@@ -5147,12 +5066,11 @@ function boardGestureRegion(canvas) {
   function tick(now) {
     frame=0;
     if(!active || document.hidden)return;
-    // 即使浏览器降帧也按耗时推进。单帧最多走半颗棋子，避免越过整次上浮。
+    // One clock drives the camera, the whole stack and the winning line.
     const dt=lastTime ? Math.min(.2,(now-lastTime)/1000) : 0;
     lastTime=now;
     if(auto){
-      // 展开阶段给每手独立的上浮时间，拖动进度条则直接定位到对应帧。
-      const duration=p<tiltEnd ? 2 : p<liftEnd ? 4.5 : 3.8;
+      const duration=p<tiltEnd ? 2 : p<liftEnd ? 4.2 : 2.5;
       p=target<p ? Math.max(target,p-dt/.95) : Math.min(target,p+dt/(3*duration));
       if(p===target)pauseDemo();
     }
@@ -5200,7 +5118,7 @@ function boardGestureRegion(canvas) {
     if(isRewatch)$('introTopEnter').focus({preventScroll:true});
   }
   function closeNow() {
-    active=false;auto=false;exiting=false;introAnimation?.kill();
+    stopCamera();active=false;auto=false;exiting=false;introAnimation?.kill();
     if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;
     root.hidden=true;root.style.opacity='';root.style.transform='';
     root.dispatchEvent(new Event('introclose'));
@@ -5296,11 +5214,22 @@ function boardGestureRegion(canvas) {
       angle:[defaultYaw,defaultPitch],
       side:[-Math.PI/2,0]
     }[preset];
-    yawOffset=yaw-defaultYaw;
-    pitchOffset=pitch-defaultPitch;
-    zoom=1;
-    syncViewTools();
-    $('introPresets').open=false;wake();
+    stopCamera();
+    $('introPresets').open=false;
+    const from={yaw:defaultYaw+yawOffset,pitch:defaultPitch+pitchOffset,zoom};
+    const arc=Math.atan2(Math.sin(yaw-from.yaw),Math.cos(yaw-from.yaw));
+    const apply=t=>{
+      yawOffset=from.yaw+t*arc-defaultYaw;
+      pitchOffset=(t===1?pitch:mix(from.pitch,pitch,t))-defaultPitch;
+      zoom=mix(from.zoom,1,t);
+      syncViewTools();wake();
+    };
+    if(reduce.matches||!window.gsap)apply(1);
+    else {
+      const motion={t:0};
+      viewTween=window.gsap.to(motion,{t:1,duration:.55,ease:'power2.inOut',
+        onUpdate:()=>apply(motion.t),onComplete:()=>{apply(1);viewTween=null;}});
+    }
   };
   heroGrip.on('wheel',e=>{
     if(!active||e.ctrlKey||e.metaKey)return;
@@ -5308,7 +5237,7 @@ function boardGestureRegion(canvas) {
   },{passive:false});
   heroGrip.on('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||p<tiltEnd)return;
-    pointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);pauseDemo();
+    stopCamera();pointer={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);pauseDemo();
     cv.classList.add('is-dragging');e.preventDefault();
     if(e.pointerType==='mouse')cv.focus({preventScroll:true});
   });
@@ -5320,6 +5249,7 @@ function boardGestureRegion(canvas) {
   const release=e=>{if(pointer?.id===e.pointerId){pointer=null;cv.classList.remove('is-dragging');}};
   heroGrip.on('pointerup',release);heroGrip.on('pointercancel',release);heroGrip.on('lostpointercapture',release);
   cv.addEventListener('keydown',e=>{
+    stopCamera();
     const keys={ArrowDown:.05,ArrowRight:.05,ArrowUp:-.05,ArrowLeft:-.05};
     if((orbitMode||e.shiftKey)&&p>=tiltEnd&&e.key in keys){e.preventDefault();pauseDemo();if(e.key==='ArrowLeft'||e.key==='ArrowRight')yawOffset-=keys[e.key]*2;else pitchOffset=Math.max(-defaultPitch,Math.min(Math.PI/2-defaultPitch,pitchOffset+keys[e.key]*2));wake();}
     else if((e.key==='+'||e.key==='='||e.key==='-')&&p>=tiltEnd){e.preventDefault();setZoom(zoom+(e.key==='-'?-.1:.1));}
@@ -5341,7 +5271,7 @@ function boardGestureRegion(canvas) {
     setLanguage(next){if(ready||!manualLang)setLanguage(next);},
     redraw:resize,
     reset(){manual(0);},
-    pause:pauseDemo,
+    pause(){stopCamera();pauseDemo();},
     chooseDimension(mode){
       if(!/^[2-7]d$/.test(mode)||exiting)return;
       pendingDimension=mode;
