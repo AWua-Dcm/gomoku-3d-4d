@@ -54,6 +54,10 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 > Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
 
+### 2026.12.28
+
+- 📖 **v5.3.4 Added interactive guides for 2D through 7D.** Move the sliders to explore plane coordinates, diagonals through a cube, slices of a 4D ball, a 5D probability simplex, 6D phase space and 7D extended phase space. Open an underlined term for a closer look and return with the slider where you left it. Fixed replay in the 4D–7D demos, repeated text in translated guides and layout issues on small screens. Rewrote both the Chinese and English READMEs.
+
 ### 2026.12.27
 
 - 🎨 **v5.3.3 Interactive introduction** Start from a 15×15 middlegame with 25 stones per side. As the board unfolds into a 15×15×15 cube, stones rise one by one. White blocks one end and Black wins at the other on move 53. The top view preserves all 50 points. Explore 2D through 7D, watch the 720p30 trailer and try the updated mobile layouts. Removed the site registration notice from the offline edition.
