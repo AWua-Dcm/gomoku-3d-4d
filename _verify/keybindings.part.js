@@ -10,8 +10,45 @@ const Keymap = (() => {
     ['zoomOut','-','二维缩小','2D zoom out'],['reset','0','二维恢复大小','2D reset size']
   ];
   const storage='gomoku.keybindings.v1';let bindings={},draft=null,panel=null,editing=null,rulesScroll=0;
-  const label=(d)=>LANG==='zh'?d[2]:d[3];
-  const word=(zh,en)=>LANG==='zh'?zh:en;
+  const translations={
+    'Undo':['待った','무르기','Отменить ход','Annuler le coup'],
+    'Restart':['最初から','다시 시작','Начать заново','Recommencer'],
+    'View mode':['視点の切替','보기 전환','Сменить вид','Changer de vue'],
+    'Grid':['格子線','격자','Сетка','Grille'],
+    'Stone filter':['石の表示','돌 필터','Фильтр камней','Filtrer les pierres'],
+    'Previous layer':['前の層','이전 층','Предыдущий слой','Couche précédente'],
+    'Next layer':['次の層','다음 층','Следующий слой','Couche suivante'],
+    'Preview rotation':['回転のプレビュー','회전 미리보기','Просмотр поворота','Aperçu de la rotation'],
+    'Cancel rotation':['回転を取り消す','회전 취소','Отменить поворот','Annuler la rotation'],
+    '2D cursor left':['2D 左へ','2D 왼쪽','2D влево','2D gauche'],
+    '2D cursor right':['2D 右へ','2D 오른쪽','2D вправо','2D droite'],
+    '2D cursor up':['2D 上へ','2D 위','2D вверх','2D haut'],
+    '2D cursor down':['2D 下へ','2D 아래','2D вниз','2D bas'],
+    '2D place stone':['2D 石を置く','2D 착수','2D поставить камень','2D poser une pierre'],
+    '2D zoom in':['2D 拡大','2D 확대','2D увеличить','2D agrandir'],
+    '2D zoom out':['2D 縮小','2D 축소','2D уменьшить','2D réduire'],
+    '2D reset size':['2D 元の大きさ','2D 크기 초기화','2D исходный размер','2D taille initiale'],
+    'Custom keybindings':['キー設定','키 설정','Настройка клавиш','Raccourcis clavier'],
+    'Keys':['キー','키','Клавиши','Touches'],
+    'Current shortcuts (customizable)':['現在のキー設定','현재 단축키','Текущие клавиши','Raccourcis actuels'],
+    '← Back':['← 戻る','← 뒤로','← Назад','← Retour'],
+    'Press a key…':['キーを押してください…','키를 누르세요…','Нажмите клавишу…','Appuyez sur une touche…'],
+    'Confirm':['決定','확인','Сохранить','Confirmer'],
+    'Reset defaults':['初期設定に戻す','기본값 복원','По умолчанию','Par défaut'],
+    'New key name':['新しいキー名','새 키 이름','Новая клавиша','Nouvelle touche'],
+    'Apply entered key':['入力したキーを使う','입력한 키 적용','Применить клавишу','Appliquer la touche'],
+    'Discard changes':['変更を破棄','변경 취소','Сброс изменений','Abandon des modifications'],
+    'Discard your unsaved changes?':['変更を破棄しますか？','저장하지 않은 변경을 버릴까요?','Сбросить изменения?','Abandonner les modifications ?'],
+    'Discard and return':['破棄して戻る','버리고 돌아가기','Сбросить и вернуться','Abandonner et revenir'],
+    'Keep editing':['編集を続ける','계속 편집','Продолжить','Continuer'],
+    'Select a binding first':['先に操作を選択してください','먼저 항목을 선택하세요','Выберите действие','Sélectionnez une action'],
+    'Already assigned: ':['割当済み · ','이미 사용 중 · ','Уже назначено · ','Déjà attribuée · '],
+    'Select a binding, then enter U / ArrowLeft':['操作を選んで U / ArrowLeft などを入力','항목 선택 후 U / ArrowLeft 입력','Выберите действие и введите U / ArrowLeft','Choisissez une action puis saisissez U / ArrowLeft'],
+    'Use a letter, digit, symbol, arrow, Enter or Space.':['英数字、記号、矢印、Enter、Space が使えます。','문자, 숫자, 기호, 화살표, Enter 또는 Space를 사용하세요.','Используйте букву, цифру, символ, стрелку, Enter или Space.','Utilisez une lettre, un chiffre, un symbole, une flèche, Entrée ou Espace.'],
+    'Select a binding and press a key. Escape cancels. Confirm saves and returns to the rules; conflicts are rejected.':['操作を選んでキーを押します。Esc で取消、決定で保存してルールに戻ります。重複はできません。','항목을 선택하고 키를 누르세요. Esc로 취소하고 확인으로 저장합니다. 중복 키는 사용할 수 없습니다.','Выберите действие и нажмите свободную клавишу. Esc отменяет ввод. Сохраните, чтобы вернуться к правилам.','Choisissez une action et appuyez sur une touche libre. Échap annule. Confirmez pour enregistrer et revenir aux règles.'],
+  };
+  const word=(zh,en)=>LANG==='zh'?zh:translations[en]?.[LANGS.indexOf(LANG)-2]||en;
+  const label=d=>word(d[2],d[3]);
   function normalize(key){if(key===' ')return 'Space';return key.length===1?key.toLowerCase():key;}
   function valid(key){return /^[a-z0-9+\-\[\];,.\/='`\\]$/.test(key)||['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Enter','Space'].includes(key);}
   function defaults(){return Object.fromEntries(defs.map(d=>[d[0],d[1]]));}
@@ -54,6 +91,24 @@ const Keymap = (() => {
   function open(){if(!panel||!panel.classList.contains('off'))return;rulesScroll=Game.el.rulesBody.scrollTop;Game.cancelPendingTap();Game.closePanels();draft=Object.assign({},bindings);editing=null;panel.querySelector('#keymapManual').value='';panel.querySelector('#keymapError').textContent='';hideDiscard();panel.classList.remove('off');render();panel.querySelector('#keymapBack').focus();}
   function close(){back();}
   function sync(){if(!panel||!Game.el)return;
+    if (panel.lang!==LANG) {
+      panel.lang=LANG;
+      panel.setAttribute('aria-label',word('自定义按键','Custom keybindings'));
+      const title=(id,zh,en)=>{panel.querySelector('#'+id).textContent=word(zh,en);};
+      title('keymapBack','← 返回','← Back');
+      title('keymapConfirm','确认','Confirm');
+      title('keymapReset','恢复默认','Reset defaults');
+      title('keymapDiscardConfirm','放弃更改并返回','Discard and return');
+      title('keymapKeepEditing','继续编辑','Keep editing');
+      const manual=panel.querySelector('#keymapManual');
+      manual.placeholder=word('选中键位后输入键名，如 U / ArrowLeft','Select a binding, then enter U / ArrowLeft');
+      manual.setAttribute('aria-label',word('输入新键名','New key name'));
+      manual.nextElementSibling.textContent=word('应用输入键名','Apply entered key');
+      const ask=panel.querySelector('#keymapDiscard');
+      ask.setAttribute('aria-label',word('是否放弃更改','Discard changes'));
+      ask.querySelector('p').textContent=word('有未保存的更改，是否放弃？','Discard your unsaved changes?');
+      if(!panel.classList.contains('off'))render();
+    }
     const text=defs.filter(d=>!['left','right','up','down','place','zoomIn','zoomOut','reset'].includes(d[0])).map(d=>display(bindings[d[0]])+' '+label(d)).join(' · ');
     const hint=document.getElementById('keymapHint');if(hint){hint.querySelector('span').textContent=text;hint.querySelector('button').textContent=word('键位','Keys');}
     const card=document.getElementById('keymapRules');if(card){card.querySelector('h3').textContent=word('当前快捷键（可自定义）','Current shortcuts (customizable)');card.querySelector('p').textContent=defs.map(d=>display(bindings[d[0]])+' '+label(d)).join(' · ');card.querySelector('button').textContent=word('自定义按键','Customize keys');}

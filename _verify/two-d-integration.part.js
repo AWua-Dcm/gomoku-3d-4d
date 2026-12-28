@@ -11,7 +11,7 @@ const D2_LABELS = {
   float: ['浮空连珠','Floating stones','浮遊連珠','공중 오목','Два слоя','Deux couches'],
   age: ['刹那昙花','Ephemeral stones','移ろう石','찰나의 돌','Срок жизни','Pierres éphémères'],
   random: ['随机黑洞数（3–{max}）','Random holes (3–{max})','ランダムな穴の数 (3–{max})','무작위 블랙홀 수 (3–{max})','Случайные дыры (3–{max})','Trous aléatoires (3–{max})'],
-  floatNote: ['前 8 个落子只能铺地基，第 9 个起才能在顶层落子。地基归落子方所有：只有主人能在上面放同色顶子；对方放上后，每过一手寿命减 1，减到 0 时地基摧毁，顶子坠落成为新地基。初始寿命 {n} 手（10–30，可调）。灰子暂停计时。','The first 8 placements are foundations only; top stones are allowed from the 9th placement. A foundation belongs to the player who placed it: only the owner can put a matching top stone on it. If the opponent places on it, its life drops by 1 per action; at 0 the foundation is destroyed and the top stone falls and becomes a new foundation. Initial life {n} (10–30, adjustable). Gray stones pause the timer.','最初の8手は土台のみ。9手目から上層に置けます。土台は置いた側の所有で、所有者だけが同色の上石を置けます。相手が置くと1手ごとに寿命が1減り、0で土台が壊れ、上石が落ちて新しい土台になります。初期寿命 {n} 手（10–30、変更可）。灰色の石は計時を止めます。','처음 8수는 기초만 놓을 수 있고, 9수째부터 윗층에 놓을 수 있습니다. 기초는 놓은 쪽의 소유이며, 주인만 같은 색 윗돌을 놓을 수 있습니다. 상대가 놓으면 수마다 수명이 1씩 줄고, 0이 되면 기초가 파괴되며 윗돌이 떨어져 새 기초가 됩니다. 초기 수명 {n}수(10–30, 조정 가능). 회색 돌은 시간이 멈춥니다.','Первые 8 ходов — только основания; с 9-го хода можно ставить верхние камни. Основание принадлежит поставившему: только владелец может положить на него свой верхний камень. Если на нём играет соперник, жизнь уменьшается на 1 за ход; при 0 основание разрушается, а верхний камень падает и становится новым основанием. Начальная жизнь {n} (10–30, настраивается). Серые камни останавливают отсчёт.','Les 8 premières poses sont des fondations ; les pierres du dessus sont autorisées à partir de la 9e pose. Une fondation appartient à celui qui l’a posée : seul le propriétaire peut y placer une pierre de sa couleur. Si l’adversaire y joue, sa vie diminue de 1 par action ; à 0, la fondation est détruite et la pierre du dessus tombe et devient une nouvelle fondation. Vie initiale {n} (10–30, réglable). Les pierres grises suspendent le compte.'],
+  floatNote: ['前 8 个落子只能铺地基，第 9 个起才能在顶层落子。地基归落子方所有：主人落同色顶子不会触发排斥；对方放上后，每过一手寿命减 1，减到 0 时地基摧毁，顶子坠落成为新地基。初始寿命 {n} 手（10–30，可调）。灰子暂停计时。','The first 8 placements are foundations only; top stones are allowed from the 9th placement. A foundation belongs to the player who placed it: only the owner can put a matching top stone on it. If the opponent places on it, its life drops by 1 per action; at 0 the foundation is destroyed and the top stone falls and becomes a new foundation. Initial life {n} (10–30, adjustable). Gray stones pause the timer.','最初の8手は土台のみ。9手目から上層に置けます。土台は置いた側の所有で、所有者だけが同色の上石を置けます。相手が置くと1手ごとに寿命が1減り、0で土台が壊れ、上石が落ちて新しい土台になります。初期寿命 {n} 手（10–30、変更可）。灰色の石は計時を止めます。','처음 8수는 기초만 놓을 수 있고, 9수째부터 윗층에 놓을 수 있습니다. 기초는 놓은 쪽의 소유이며, 주인만 같은 색 윗돌을 놓을 수 있습니다. 상대가 놓으면 수마다 수명이 1씩 줄고, 0이 되면 기초가 파괴되며 윗돌이 떨어져 새 기초가 됩니다. 초기 수명 {n}수(10–30, 조정 가능). 회색 돌은 시간이 멈춥니다.','Первые 8 ходов — только основания; с 9-го хода можно ставить верхние камни. Основание принадлежит поставившему: только владелец может положить на него свой верхний камень. Если на нём играет соперник, жизнь уменьшается на 1 за ход; при 0 основание разрушается, а верхний камень падает и становится новым основанием. Начальная жизнь {n} (10–30, настраивается). Серые камни останавливают отсчёт.','Les 8 premières poses sont des fondations ; les pierres du dessus sont autorisées à partir de la 9e pose. Une fondation appartient à celui qui l’a posée : seul le propriétaire peut y placer une pierre de sa couleur. Si l’adversaire y joue, sa vie diminue de 1 par action ; à 0, la fondation est détruite et la pierre du dessus tombe et devient une nouvelle fondation. Vie initiale {n} (10–30, réglable). Les pierres grises suspendent le compte.'],
   floatLifeLabel: ['排斥寿命（10–30 手）','Repulsion life (10–30 moves)','排斥寿命（10–30 手）','배척 수명(10–30수)','Жизнь отталкивания (10–30 ходов)','Vie de répulsion (10–30 coups)'],
   holeNote: ['双方轮流放置相同数量的黑洞。交换仅移动黑洞，占一回合；黑洞只吞顶子，地基保留。','Players alternate placing equal numbers of holes. A swap moves only holes and uses a turn; top stones are swallowed, foundations remain.','穴は同数ずつ交互に置きます。交換は穴だけを動かして一手を使い、上の石だけを消し土台は残します。','같은 수의 블랙홀을 번갈아 놓습니다. 교환은 한 수를 쓰며 블랙홀만 움직입니다. 윗돌만 삼키고 기초는 남습니다.','Игроки по очереди ставят равное число дыр. Обмен занимает ход и двигает только дыры; верхние камни поглощаются, основания остаются.','Chacun place le même nombre de trous à tour de rôle. Un échange utilise un tour et ne déplace que les trous ; les fondations restent.'],
   perPlayer: ['双方各放黑洞数（0–5）','Holes placed per player (0–5)','各自が置く穴 (0–5)','각자 놓을 블랙홀 (0–5)','Дыр на игрока (0–5)','Trous par joueur (0–5)'],
@@ -129,7 +129,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   Game.openTwoDSettings = function (onlineNext) {
     this.twoDSettingsNext = !!onlineNext;
     const v = onlineNext && isSession2(this.session) ? (this.nextConfig && this.nextConfig.variant || this.session.variant2) : this.setupVariant2;
-    if (![v.holes,v.float,v.age].some(p=>p.on)) return;
+    if (![v.holes,v.float,v.age].some(p=>p.on)) {this.twoDSettingsNext=false;return;}
     this.twoDSettingsDraft = JSON.parse(JSON.stringify(v));
     byId('twoDRandom').value = v.holes.randomCount; byId('twoDRandom').max = Math.floor(v.w*v.h/15);
     byId('twoDPerPlayer').value = v.holes.perPlayer; byId('twoDCool').value = v.holes.cooldown;
@@ -284,7 +284,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.el.stage.classList.toggle('twod', active);
     this.layoutTopRight();
     this.el.stage.classList.toggle('twoDTutorial', active && this.tutActive);
-    if (!active) { redraw3DLayers(this); return; }
+    if (!active) { if(this.twoDMounted&&ui().session)ui().setSession(null);redraw3DLayers(this); return; }
     if (!this.twoDMounted) {
       ui().mount(byId('twoDBoardHost'), {onCancelTap:()=>this.cancelPendingTap(),onTap:(...args)=>this.handleTap(...args),onAction:a=>this.twoDAction(a),onNotice:msg=>this.toast(msg,false),lang:LANG,gridColor:this.flatGridColor,gridAlpha:this.gridAlpha});
       this.twoDMounted = true;
@@ -337,8 +337,15 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.el.historyBody.addEventListener('click',e=>{const target=e.target.closest && e.target.closest('[data-replay2]');if(target)this.openTwoDReplay(target.getAttribute('data-replay2'));});
     document.addEventListener('keydown',e=>{
       if (e.key !== 'Escape') return;
-      for (const id of ['twoDSettings','twoDReplay']) byId(id).classList.add('off');
-      this.replayViewing=false;
+      for (const id of ['twoDReplay','twoDSettings']) {
+        const panel=byId(id);
+        if(panel.classList.contains('off'))continue;
+        e.preventDefault();e.stopPropagation();
+        panel.classList.add('off');
+        if(id==='twoDReplay')this.replayViewing=false;
+        else this.twoDSettingsNext=false;
+        return;
+      }
     });
     this.syncTwoDSetup();
   });
@@ -356,7 +363,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     s.onMoveUndone.push((session,rec)=>this.onMoveUndone(rec));
     s.onSwapApplied.push((session,rec,outcome)=>this.onMoveApplied(rec,outcome));
     s.onSwapUndone.push((session,rec)=>this.onMoveUndone(rec));
-    s.onReset.push(()=>this.onReset());
+    s.onReset.push(()=>{if(ui()?.session===s)ui().setSession(null);this.onReset();});
     s.onSetupChanged.push(()=>{this.onBoardChanged(false);this.maybeScheduleAi();});
   });
   wrap('newGame',function (old,dims,first) {
@@ -374,6 +381,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('adoptSession',function (old,s) {this.twoD=isSession2(s);const r=old.call(this,s);this.syncTwoDScene();return r;});
   wrap('onBoardChanged',function (old,full) {
     if(!isSession2(this.session))return old.call(this,full);
+    if(this.session.status==='Decided'&&ui()?.swapPreview)ui().cancelSwap();
     this.refreshTexts();this.syncTwoDScene();
   });
   wrap('refreshTexts',function (old) {
@@ -405,6 +413,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   // 二维棋盘外观：底部「设置」打开的是同一个格线外观浮窗；setGridColor/Alpha
   // 原来只重画三维。这里补一次二维 setAppearance + render，拖动拉条时实时预览。
   const refreshGrid2D=function(g){if(!g.setupOpen&&isSession2(g.session)&&g.twoDMounted){ui().setAppearance({gridColor:g.flatGridColor,gridAlpha:g.gridAlpha,gridVisible:g.gridVisible,stoneFilter:g.stoneFilter});ui().render();}};
+  wrap('setGridVisible',function(old,...args){const r=old.apply(this,args);refreshGrid2D(this);return r;});
   wrap('setGridColor',function(old,hex,save){const r=old.call(this,hex,save);refreshGrid2D(this);return r;});
   wrap('setGridAlphaPercent',function(old,pct,save){const r=old.call(this,pct,save);refreshGrid2D(this);return r;});
   wrap('isAiTurn',function(old){const s=this.session;if(isSession2(s))return !!(this.aiMode&&!this.tutActive&&['Playing','Setup'].includes(s.status)&&s.currentPlayer===this.aiColor);return old.call(this);});
@@ -425,15 +434,15 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('buildRecord',function(old){
     const rec=old.call(this),s=this.session;if(!isSession2(s))return rec;
     const timed=rec.timed===1;
-    Object.assign(rec,{v:3,m:2,d:s.dims.slice(),cfg2:JSON.parse(JSON.stringify(s.variant2)),ih:s.initialHoles.map(p=>[p.x,p.y]),sh:s.setupHoles.map(p=>[p.x,p.y,p.player]),fp:fingerprint2(s),r:s.swaps.length});
+    Object.assign(rec,{v:3,drainVersion:2,m:2,d:s.dims.slice(),cfg2:JSON.parse(JSON.stringify(s.variant2)),ih:s.initialHoles.map(p=>[p.x,p.y]),sh:s.setupHoles.map(p=>[p.x,p.y,p.player]),fp:fingerprint2(s),r:s.swaps.length});
     rec.mv=s.history.map(m=>[m.x,m.y,m.player,m.layer==='base'?0:1,m.action,timed?m.el|0:0,timed?m.dt|0:0]);
     rec.sw=s.swaps.map(m=>[m.axis==='col'||m.orient===1?1:0,m.i,m.j,m.placementsBefore,m.player,timed?m.el|0:0,timed?m.dt|0:0,m.action]);
     delete rec.rt;return rec;
   });
   wrap('isReplayableRecord',function(old,r){if(r&&r.m===2)return r.v===3&&Array.isArray(r.d)&&r.d.length===2&&Array.isArray(r.mv)&&Array.isArray(r.sw)&&Array.isArray(r.ih)&&Array.isArray(r.sh)&&r.mv.length===r.n&&r.sw.length===r.r&&!!r.cfg2;return old.call(this,r);});
-  wrap('recordSizeText',function(old,r){return r&&r.m===2?r.d.join('×'):old.call(this,r);});
-  wrap('recordRowText',function(old,r){if(!r||r.m!==2)return old.call(this,r);const text=old.call(this,Object.assign({},r,{m:3,r:0,o:0})).split(' · ');text[1]='2D '+this.recordSizeText(r)+' · '+ui().modeName(r.cfg2,LANG);if(r.r)text.push(d2Text('swap')+' '+r.r);return text.join(' · ');});
-  wrap('recordActionRows',function(old,r){if(!r||r.m!==2)return old.call(this,r);return r.mv.map((m,i)=>({type:'m2',m,n:i+1,action:m[4]})).concat(r.sw.map(s=>({type:'s2',r:s,action:s[7]}))).sort((a,b)=>a.action-b.action);});
+  wrap('recordSizeText',function(old,r){return r&&r.m===2?(Array.isArray(r.d)?r.d.join('×'):'—'):old.call(this,r);});
+  wrap('recordRowText',function(old,r){if(!r||r.m!==2)return old.call(this,r);const text=old.call(this,Object.assign({},r,{m:3,r:0,o:0})).split(' · ');text[1]='2D '+this.recordSizeText(r)+' · '+ui().modeName(r.cfg2||{},LANG);if(r.r)text.push(d2Text('swap')+' '+r.r);return text.join(' · ');});
+  wrap('recordActionRows',function(old,r){if(!r||r.m!==2)return old.call(this,r);return (Array.isArray(r.mv)?r.mv:[]).filter(Array.isArray).map((m,i)=>({type:'m2',m,n:i+1,action:m[4]})).concat((Array.isArray(r.sw)?r.sw:[]).filter(Array.isArray).map(s=>({type:'s2',r:s,action:s[7]}))).sort((a,b)=>a.action-b.action);});
   wrap('recordTimedActions',function(old,r){if(!r||r.m!==2)return old.call(this,r);return this.recordActionRows(r).map(a=>({act:a,dt:Math.max(0,(a.m||a.r)[6]|0)}));});
   wrap('recordTimeStats',function(old,r){if(!r||r.m!==2)return old.call(this,r);let black=0,white=0;for(const v of this.recordTimedActions(r)){const p=v.act.m?v.act.m[2]:v.act.r[4];if(p===1)black+=v.dt;else white+=v.dt;}return {black,white,total:Math.max(0,r.dur|0)};});
   wrap('renderMoveListInto',function(old,box,rid){
@@ -448,6 +457,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       if(!this.isReplayableRecord(r)||r.mv.length+r.sw.length>50000)return null;
       const v=JSON.parse(JSON.stringify(r.cfg2));v.holes.layout=r.ih.map(p=>({x:p[0],y:p[1]}));
       const s=Session2D.create(r.d[0],r.d[1],r.f,new RuleSet(),v);
+    s.legacyDrain = r.drainVersion == null;
       for(const [x,y,player] of r.sh){if(s.currentPlayer!==player||s.placeHole(x,y).status===MoveStatus.Rejected)return null;}
       const acts=this.recordActionRows(r),end=limit===undefined?acts.length:Math.min(acts.length,limit);
       for(let i=0;i<end;i++){
@@ -477,7 +487,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     for(let b=0;b<boards;b++){const ox=vertical?0:b*cw,oy=vertical?b*ch:0,cell=Math.min((cw-44)/(s.dims[0]-1),(ch-54)/(s.dims[1]-1)),x0=ox+(cw-cell*(s.dims[0]-1))/2,y0=oy+30+(ch-40-cell*(s.dims[1]-1))/2;ctx.fillStyle=Palette.hex('--text');ctx.textAlign='center';ctx.font='13px sans-serif';ctx.fillText(boards===2?d2Text(b?'top':'base'):ui().modeName(s.variant2,LANG),ox+cw/2,oy+18);ctx.strokeStyle='#998b73';ctx.lineWidth=.7;
       for(let x=0;x<s.dims[0];x++){ctx.beginPath();ctx.moveTo(x0+x*cell,y0);ctx.lineTo(x0+x*cell,y0+(s.dims[1]-1)*cell);ctx.stroke();}
       for(let y=0;y<s.dims[1];y++){ctx.beginPath();ctx.moveTo(x0,y0+y*cell);ctx.lineTo(x0+(s.dims[0]-1)*cell,y0+y*cell);ctx.stroke();}
-      for(let k=0;k<s.top.length;k++){const x=x0+(k%s.dims[0])*cell,y=y0+Math.floor(k/s.dims[0])*cell,t=boards===2&&b===0?(s.base[k]?4:0):s.top[k];if(!t&&!s.hole[k])continue;ctx.fillStyle=s.hole[k]?'#132e3b':t===1?'#1c1a16':t===2?'#fdfaf2':t===3?'#a3a09a':'#a69b85';ctx.beginPath();ctx.arc(x,y,cell*.34,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#4a4034';ctx.stroke();if(s.hole[k]){ctx.strokeStyle='#5d9aaa';ctx.beginPath();ctx.arc(x,y,cell*.41,0,Math.PI*2);ctx.stroke();}}
+      for(let k=0;k<s.top.length;k++){const x=x0+(k%s.dims[0])*cell,y=y0+(s.h-1-Math.floor(k/s.w))*cell,base=boards===2&&b===0,t=base?(s.base[k]?s.baseOwner[k]||4:0):s.top[k];if(!t&&(base||!s.hole[k]))continue;ctx.fillStyle=!base&&s.hole[k]?'#132e3b':t===1?'#1c1a16':t===2?'#fdfaf2':t===3?'#a3a09a':'#a69b85';ctx.beginPath();ctx.arc(x,y,cell*.34,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#4a4034';ctx.stroke();if(!base&&s.hole[k]){ctx.strokeStyle='#5d9aaa';ctx.beginPath();ctx.arc(x,y,cell*.41,0,Math.PI*2);ctx.stroke();}}
     }
   };
 })();

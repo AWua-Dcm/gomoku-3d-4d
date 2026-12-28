@@ -1,6 +1,6 @@
 # Gomokucube · 五子魔方
 
-[中文](README.md) · **English**　|　**v5.3.5** · 2026.12.28
+[中文](README.md) · **English**　|　**v5.3.6** · 2026.12.29
 
 [Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
@@ -33,7 +33,7 @@ Underlined terms open a second explanation. Go back and the slider will be right
 
 ## Offline play and rules
 
-[Download the offline edition](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.5.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
+[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.6.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
 Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
@@ -52,34 +52,31 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 ## 📋 Changelog
 
-> Newest first. One line per version, starting with a verb; the implementation details live in the commit message, not here.
+### 2026.12.29
+
+- 🛠️ **v5.3.6** Fixed several issues.
 
 ### 2026.12.28
 
-- 🎨 **v5.3.5** The opening now unfolds 50 points into 101 stones in perspective. Top view restores the original board.
-
-- 📖 **v5.3.4 Added interactive guides for 2D through 7D.** Move the sliders to explore plane coordinates, diagonals through a cube, slices of a 4D ball, a 5D probability simplex, 6D phase space and 7D extended phase space. Open an underlined term for a closer look and return with the slider where you left it. Fixed replay in the 4D–7D demos, repeated text in translated guides and layout issues on small screens. Rewrote both the Chinese and English READMEs.
+- 🎨 **v5.3.5** Reworked the opening animation. The top view shows the original position.
+- 📖 **v5.3.4** Added interactive guides for 2D through 7D.
 
 ### 2026.12.27
 
-- 🎨 **v5.3.3 Interactive introduction** Start from a 15×15 middlegame with 25 stones per side. As the board unfolds into a 15×15×15 cube, stones rise one by one. White blocks one end and Black wins at the other on move 53. The top view preserves all 50 points. Explore 2D through 7D, watch the 720p30 trailer and try the updated mobile layouts. Removed the site registration notice from the offline edition.
+- 🎨 **v5.3.3** Redesigned the introduction and added the *Breakthrough* trailer.
 
 ### 2026.12.23
 
-- 🛠️ **v5.3.2 Stable 2D board** The board stays in place when the opening hint fades and the clock appears.
+- 🛠️ **v5.3.2** Kept the 2D board in place when the clock starts.
 
 ### 2026.12.13
 
-- 🛠️ **v5.3.1 Mobile transitions and board gestures** fixes abrupt transitions between dimensions, mismatched screen edges and a WebKit issue that could hide the board after rotation. Drag the 3D board in the introduction to rotate it in any direction, or swipe outside the board to scroll.
-- 🎨 **v5.3.0 UI and design improvements** introduces a continuous scroll through a fixed ink landscape with gradual color transitions. The update refines match setup, the AI difficulty slider, the deep thinking popover, higher-dimensional menus and mobile controls.
+- 🛠️ **v5.3.1** Fixed the board disappearing after screen rotation and improved touch controls.
+- 🎨 **v5.3.0** Added a scrolling ink landscape and refined game setup and the AI difficulty slider.
 
 ### 2026.12.11
 
 - 🛠️ **v5.2.1 Fixes** aligns layer views and their click targets with the front of the 3D board, corrects higher-dimensional drag rotation, and fixes preview scaling and pixel transitions.
-
-### 2026.12.10
-
-- 🧪 **v5.2.0 Higher Dimensions Demo** adds local two-player and AI matches, configurable 7–11 cubical boards and mode-specific settings, and a fixed fullscreen match layout.
 
 ### 2026.12.06
 
@@ -101,12 +98,9 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 - 🛠️ **v4.2.3** Fixed several issues
 
-### 2026.11.11
-
-- 🧩 **v4.2.2** The online version adds copy-invite links (auto-join after sign-in) and a quick-rematch return flow; the public build is offline-only and only carries the version bump.
-
 ### 2026.11.09
 
+- 🧩 **v4.2.2** The online version adds copy-invite links (auto-join after sign-in) and a quick-rematch return flow; the public build is offline-only and only carries the version bump.
 - 🧩 **v4.2.1** Six-language account and friends panels (including sign-in / registration, with short button labels); records show wins and losses only; new accounts start with a letter, digits optional, no underscores (online version).
 - 🧩 **v4.2.0** Added social features: accounts, friends and friendly matches, cloud records and privacy settings (online version).
 
@@ -167,7 +161,7 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
   pixels, one for the 3D instance count) and self-play under wrapping; the first halo check was a
   **false test** (it only covered the 2D pass, and stayed green with the 3D pass removed)
 - 🛠️ **v3.1.3** Various fixes
-- 🧩 **v3.1.2** Wrapping joins the game for real: the 4D mode "4D · Myriad" turns all three on at once
+- 🧩 **v3.1.2** Wrapping joins the game for real: the 4D mode "4D · Time" turns all three on at once
   (Rubik rotation / space wrapping / day and night); 3D gains two checkboxes — "Rubik rotation" and
   "Space wrapping" — tick whichever you want (neither is ticked by default; unticked is plain 3D)
 - 🧩 **v3.1.1** Day and night now show the phase with a **halo**: a thin ring around every stone,

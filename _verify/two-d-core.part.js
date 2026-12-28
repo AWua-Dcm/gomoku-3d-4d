@@ -152,7 +152,7 @@ class Session2D {
   }
   drainAt(x,y){
     if(!this.variant2.age.aura)return 4;let cost=4;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(!dx&&!dy)continue;if(this.inBounds(x+dx,y+dy)&&this.hole[this.index(x+dx,y+dy)])cost=Math.min(cost,Math.max(Math.abs(dx),Math.abs(dy))===1?1:2);}
+    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){if(this.legacyDrain && !dx && !dy)continue;if(this.inBounds(x+dx,y+dy)&&this.hole[this.index(x+dx,y+dy)])cost=Math.min(cost,Math.max(Math.abs(dx),Math.abs(dy))<=1?1:2);}
     return cost;
   }
   remainingOf(x,y,layer='top'){const k=this.index(x,y);if(!this.inBounds(x,y))return 0;if(layer==='base'){if(!this.base[k])return 0;if(!(this.variant2.holes.on&&this.variant2.float.on&&this.variant2.age.on))return Infinity;return Math.max(0,this.variant2.age.turns-this.bdrain[k]/4);}if(!this.top[k])return 0;return this.variant2.age.on?Math.max(0,this.variant2.age.turns-this.drain[k]/4):Infinity;}
@@ -212,13 +212,19 @@ class Session2D {
   }
   undo(){
     if(this._undoStack.length){const record=this.actions[this.actions.length-1],snapshot=this._undoStack.pop();this._restore(snapshot);this._emit(record.kind==='swap'?'onSwapUndone':'onMoveUndone',record);return true;}
-    if(this.setupHoles.length&&this.actions.length===0){const record=this.setupHoles.pop();this.hole[this.index(record.x,record.y)]=0;this.status='Setup';this.currentPlayer=record.player;this.captureInitial();this._emit('onSetupChanged',record);return true;}
+    if(this.setupHoles.length&&this.actions.length===0){const record=this.setupHoles.pop();this.hole[this.index(record.x,record.y)]=0;this.status='Setup';this.currentPlayer=record.player;this.winner=0;this.lastOutcome=this._placed();this.isDraw=false;this.captureInitial();this._emit('onSetupChanged',record);return true;}
     return false;
   }
   undoLastSwap(){return this.actions.length&&this.actions[this.actions.length-1].kind==='swap'?this.undo():false;}
   reset(w,h,first,rules,variant){
     if(Array.isArray(w)){variant=rules;rules=first;first=h;h=w[1];w=w[0];}
-    const next=new Session2D(w||this.w,h||this.h,first||this.firstPlayer,rules||this.rules,variant||this.variant2);
+    let v=variant||this.variant2;
+    if ((w && w!==this.w || h && h!==this.h) && v===this.variant2) {
+      const holes={...v.holes,layout:null};
+      holes.randomCount=Math.min(holes.randomCount, Math.floor((w||this.w)*(h||this.h)/15));
+      v={...v,w:w||this.w,h:h||this.h,holes};
+    }
+    const next=new Session2D(w||this.w,h||this.h,first||this.firstPlayer,rules||this.rules,v);
     for(const key of Object.keys(next))if(!key.startsWith('on'))this[key]=next[key];this._emit('onReset');
   }
   restart(){this.reset(this.w,this.h,this.firstPlayer,this.rules,this.variant2);}
@@ -228,9 +234,15 @@ class Session2D {
   serialize(){const state=this._snapshot();for(const key of TWO_D_ARRAYS)state[key]=Array.from(state[key]);return {w:this.w,h:this.h,firstPlayer:this.firstPlayer,rules:{...this.rules},variant:JSON.parse(JSON.stringify(this.variant2)),state};}
   static fromSnapshot(data){const s=new Session2D(data.w,data.h,data.firstPlayer,Object.assign(new RuleSet(),data.rules),data.variant);const state=data.state;for(const key of ['history','swaps','actions','setupHoles'])state[key]=state[key].map(r=>twoDRecord({...r}));s._restore(state);s.captureInitial();return s;}
   replay(initial,actions,options={}){
-    const quiet=this._silent;this._silent=true;this._restore(initial||this._initial);this._undoStack=[];
+    const quiet=this._silent;
+    const origin=initial || (actions[0]?.kind==='placeHole'
+      ? new Session2D(this.w,this.h,this.firstPlayer,this.rules,this.variant2)._initial : this._initial);
+    this._silent=true;
+    try {
+      this._restore(origin);this._undoStack=[];
     for(const a of actions){const result=a.kind==='swap'?this.swapLines(a.axis,a.i,a.j):a.kind==='placeHole'?this.placeHole(a.x,a.y):this.place(a.x,a.y,a.layer);if(result.status===MoveStatus.Rejected)throw new Error('Illegal replay action');}
-    this._silent=quiet;if(!options.silent)this._emit('onReset');return this;
+    } finally {this._silent=quiet;}
+    if(!options.silent)this._emit('onReset');return this;
   }
   fingerprint2(){return fingerprint2(this);}
 }
@@ -466,14 +478,15 @@ function ai2ChooseMove(session,opts={}){
   const legal=(s)=>{const list=[];for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++)if(s.canPlace(x,y)){stats.points++;list.push({kind:'place',x,y,layer:s.variant2.float.on&&!s.base[s.index(x,y)]?'base':'top'});}return list;};
   const outcome=(s,a,p)=>{
     if(a.layer==='base')return null;const k=s.index(a.x,a.y),before=s.board.cells[k];s.board.cells[k]=p;
-    const out=RuleEngine.judge(s.board,{x:a.x,y:a.y,z:0},p,s.firstPlayer,s.rules,p);s.board.cells[k]=before;stats.points+=4;return out;
+    const out=RuleEngine.judge(s.board,{x:a.x,y:a.y,z:0},p,s.firstPlayer,s.rules,p);s.board.cells[k]=before;stats.points++;return out;
   };
   const value=(s,a,p)=>{
-    if(stats.points+100>budget*.2)return 0;
+    // Count complete point evaluations, never truncate a scan halfway through a row.
+    stats.points++;
     let total=0;const limit=s.rules.winLength;
     for(const [dx,dy] of TWO_D_DIRS)for(let offset=0;offset<limit;offset++){
       let count=0,empty=0,life=1,blocked=false;
-      for(let j=0;j<limit;j++){const x=a.x+(j-offset)*dx,y=a.y+(j-offset)*dy;stats.points++;
+      for(let j=0;j<limit;j++){const x=a.x+(j-offset)*dx,y=a.y+(j-offset)*dy;
         if(!s.inBounds(x,y)){blocked=true;break;}const k=s.index(x,y),t=s.top[k];
         if(s.hole[k]||t===3||(t&&t!==p)){blocked=true;break;}
         if(x===a.x&&y===a.y||t===p){count++;if(t===p){if(s.variant2.age.on)life=Math.min(life,Math.min(1,s.remainingOf(x,y)/8));if(s.variant2.float.on&&s.base[k]&&s.baseOwner[k]&&s.baseOwner[k]!==p){life=Math.min(life,Math.max(.25,s.floatLifeOf(x,y)/Math.max(1,s.variant2.float.life)));}}}else empty++;
@@ -577,13 +590,17 @@ function ai2ChooseMove(session,opts={}){
         }swaps.push({kind:'swap',axis,orient:col?1:0,i,j,lineA:i,lineB:j,score});
       }}swaps.sort((a,b)=>b.score-a.score);list.push(...swaps.slice(0,config.swaps));
     }
-    return list;
+    if (root) return list;
+    const top=list.sort((a,b)=>b.score-a.score).slice(0,config.branch);
+    const swap=list.find(a=>a.kind==='swap');
+    if(swap && !top.includes(swap) && top.at(-1).score<5e7) top[top.length-1]=swap;
+    return top;
   };
   const apply=(s,a)=>a.kind==='swap'?s.swapLines(a.axis,a.i,a.j):s.place(a.x,a.y,a.layer);
   const search=(s,depth,alpha,beta)=>{
     stats.nodes++;if(s.status==='Decided')return s.winner===s.currentPlayer?1e8:s.winner?-1e8:0;
     if(depth<=0||stats.points>=budget*.6)return evalBoard(s,s.currentPlayer);
-    let best=-Infinity;for(const a of candidates(s,false).slice(0,config.branch)){if(stats.points>=budget&&best>-Infinity)break;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8:copy.winner?-1e8:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
+    let best=-Infinity;for(const a of candidates(s,false)){if(stats.points>=budget&&best>-Infinity)break;if(a.kind==='swap')stats.internalSwaps=(stats.internalSwaps||0)+1;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8:copy.winner?-1e8:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
   };
   const initial=ai2UseScratch(session.clone()),moves=candidates(initial,true);if(!moves.length)return legal(initial)[0]||{kind:'none'};
   if(moves[0].score===1e9)return moves[0];

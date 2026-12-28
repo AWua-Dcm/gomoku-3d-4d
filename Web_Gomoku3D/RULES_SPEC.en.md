@@ -338,8 +338,8 @@ well. The last level simply waits there once cleared — the row's Setup button 
   three is one it rejects itself. The old rule — "rotate if the best move available to me in the affected
   band went up" — rotated three times a game, one turn in three, and only a third of those actually
   lowered the threat. (All five tiers now generate rotation candidates on every move; none of them
-  skips by probability any more.) A rotation can never win the game; it only breaks up formations and
-  slides your own stones around.
+  skips by probability any more.) A legal rotation can win by making five in the current phase.
+  The overline rule in §10.3 still applies.
 
 ## 12. What this game does not do
 

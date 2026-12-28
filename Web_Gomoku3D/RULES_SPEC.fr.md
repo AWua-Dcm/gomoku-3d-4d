@@ -348,8 +348,8 @@ ramène à l'écran de départ.
   L'ancien critère — « tourner si le meilleur coup à ma disposition dans la bande touchée a augmenté » —
   produisait trois rotations par partie, un tour sur trois, dont seulement un tiers faisait réellement
   baisser la menace. (Les cinq niveaux engendrent désormais des candidats de rotation à chaque coup ;
-  plus aucun ne les écarte par probabilité.) Une rotation ne fait jamais gagner : elle ne fait que casser
-  des formations et déplacer vos pierres.
+  plus aucun ne les écarte par probabilité.) Une rotation valide peut faire gagner en alignant cinq
+  pierres dans la phase en cours. La règle des alignements trop longs du §10.3 reste en vigueur.
 
 ## 12. Ce que ce jeu ne fait pas
 
