@@ -54,7 +54,7 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 ### 2026.12.29
 
-- **v5.3.7** Updated the setup screen and computer opponents across 2D–7D. This edition supports local two-player and computer games.
+- 🎮 **v5.3.7** Updated the setup screen and computer opponents across 2D–7D. This edition supports local two-player and computer games.
 - 🛠️ **v5.3.6** Fixed several issues.
 
 ### 2026.12.28
