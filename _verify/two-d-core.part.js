@@ -618,7 +618,7 @@ function ai2ChooseMove(session,opts={}){
   const search=(s,depth,alpha,beta)=>{
     stats.nodes++;if(s.status==='Decided')return s.winner===s.currentPlayer?1e8:s.winner?-1e8:0;
     if(depth<=0||stats.points>=budget*.6)return evalBoard(s,s.currentPlayer);
-    let best=-Infinity;for(const a of candidates(s,false)){if(stats.points>=budget&&best>-Infinity)break;if(a.kind==='swap')stats.internalSwaps=(stats.internalSwaps||0)+1;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8:copy.winner?-1e8:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
+    let best=-Infinity;for(const a of candidates(s,false)){if(stats.points>=budget&&best>-Infinity)break;if(a.kind==='swap')stats.internalSwaps=(stats.internalSwaps||0)+1;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8+depth:copy.winner?-1e8-depth:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
   };
   const initial=ai2UseScratch(session.clone()),moves=candidates(initial,true);if(!moves.length)return legal(initial)[0]||{kind:'none'};
   if(moves[0].score===1e9)return moves[0];
@@ -656,10 +656,10 @@ function ai2ChooseMove(session,opts={}){
   const evalRoot=(s)=>s.currentPlayer===me?evalBoard(s,me):-evalBoard(s,s.currentPlayer);
   let best=null,bestValue=-Infinity;
   for(const a of ordered){const copy=initial.clone();apply(copy,a);let score;
-    if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-1e8:0;
+    if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-2e8:0;
     else {
       const enemyWins=ai2WinPoints(copy,copy.currentPlayer).length>0;
-      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
+      score=enemyWins?-1.5e8:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
     }
     score+=opts.level==='low'?random()*5:0;if(score>bestValue){bestValue=score;best=a;}
   }

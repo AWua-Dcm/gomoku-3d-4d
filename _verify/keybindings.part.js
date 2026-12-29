@@ -58,7 +58,7 @@ const Keymap = (() => {
   function key(id){return bindings[id];}
   function dirty(){return !!draft&&(defs.some(d=>draft[d[0]]!==bindings[d[0]])||(editing&&panel.querySelector('#keymapManual').value.trim()&&normalize(panel.querySelector('#keymapManual').value.trim())!==draft[editing]));}
   function save(id,raw){
-    const value=normalize(String(raw).trim());
+    const value=normalize(raw === ' ' ? raw : String(raw).trim());
     if(!draft)return word('请先打开自定义按键','Open key settings first');
     if(!valid(value))return word('请使用字母、数字、符号、方向键、Enter或Space。','Use a letter, digit, symbol, arrow, Enter or Space.');
     const used=defs.find(d=>d[0]!==id&&draft[d[0]]===value);

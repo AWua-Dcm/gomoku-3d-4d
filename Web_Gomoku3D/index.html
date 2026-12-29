@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.3.7">
+<meta name="application-version" content="5.3.8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -4398,7 +4398,7 @@ html.keyboard-nav #introScreen .journey-knowledge-button:focus-visible {
   #introScreen .journey-section:not(:lang(zh)) .journey-tabs button::before {display:none}
 }
 #setup #twoDOptions .twoDOptionRow {height:var(--option-h)}
-#setup #opponentSlot:has(#aiLevelRow.hide) {
+#setup #opponentSlot:has(#aiLevelRow.hide):not(:has(> .slot-action:not(.off))) {
   height:20px;min-height:20px;grid-template-rows:20px;overflow:hidden;
 }
 #setup .titleRow .seal {margin-top:0;align-self:center;transform:translateY(-10px)}
@@ -4695,6 +4695,30 @@ html:not(.keyboard-nav) #introScreen button:focus-visible {outline:none}
 <button id="introReopen" type="button" hidden>游戏介绍</button>
 <button id="introLoadingBack" type="button" hidden>返回介绍</button>
 
+<script id="startup-guard">
+(() => {
+  function recover() {
+    if (!document.documentElement.classList.contains('app-loading')) return;
+    document.documentElement.classList.remove('app-loading');
+    window.GomokuLoading?.stop();
+    const status = document.getElementById('bootStatus');
+    if (status) {
+      status.style.display = '';
+      const retry = document.createElement('button');
+      retry.textContent = '启动失败，点击重新加载 / Reload';
+      retry.onclick = () => location.reload();
+      status.replaceChildren(retry);
+    }
+    window.GomokuIntro?.fail();
+  }
+  const startupError = () => {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recover, {once:true});
+    else recover();
+  };
+  window.addEventListener('error', startupError);
+  window.addEventListener('unhandledrejection', startupError);
+})();
+</script>
 <script id="intro-gsap">
 /*!
  * GSAP 3.14.2
@@ -4995,7 +5019,7 @@ function boardGestureRegion(canvas) {
     picker.title=picker.getAttribute('aria-label');
     for(const b of root.querySelectorAll('[data-intro-view]'))b.textContent=vt()[b.dataset.introView];
     $('introGestureText').textContent=visible?(orbitMode?vt().hint:vt().drag)
-      :gestureUsed&&p>.02?tr().reverse:('ontouchstart' in window?tr().touch:tr().gesture);
+      :({zh:'拖动进度条，展开或收回棋局',en:'Drag the slider to unfold or fold the board',ja:'スライダーで盤面を展開・収納',ko:'슬라이더로 판을 펼치거나 접으세요',fr:'Faites glisser le curseur pour déplier ou replier le plateau',ru:'Раскрывайте и сворачивайте поле ползунком'})[lang];
   }
   let viewTween=null;
   function stopCamera(){viewTween?.kill();viewTween=null;}
@@ -5012,6 +5036,10 @@ function boardGestureRegion(canvas) {
     play.setAttribute('aria-pressed',String(auto));
     play.querySelector('span').textContent=auto?tr().pause:p>=1?(reduce.matches?tr().flat:tr().again):tr().play;
     $('introPlayIcon').innerHTML=auto?'<path d="M8 5v14M16 5v14"/>':'<path d="m9 5 11 7-11 7Z"/>';
+  }
+  function showFailure() {
+    $('introChapterTitle').textContent=tr().failure;
+    for (const el of root.querySelectorAll('[data-intro="enter"]')) el.textContent=tr().retry;
   }
   function syncText() {
     const t=tr();
@@ -5045,6 +5073,7 @@ function boardGestureRegion(canvas) {
     resize();
   }
   function syncProgress() {
+    if (failed) { showFailure(); return; }
     const n=p<.085 ? 0 : p<=tiltEnd ? 1 : p<=liftEnd ? 2 : 3;
     const percent=Math.round(p*100);
     if(n!==chapter || $('introViewTools').hidden!== (p<tiltEnd))syncViewTools();
@@ -5221,7 +5250,7 @@ function boardGestureRegion(canvas) {
     auto=animate && !reduce.matches && target!==p;
     lastTime=0;
     gestureUsed=true;
-    if(target<=tiltEnd){
+    if(target<tiltEnd){
       orbitMode=false;
       $('introPresets').open=false;
       resetView();
@@ -5246,6 +5275,8 @@ function boardGestureRegion(canvas) {
     }
   }
   function open(isRewatch=false) {
+    stopCamera();
+    window.gsap?.set(root,{clearProps:'transform,opacity'});
     pendingDimension=null;transition?.kill();exiting=false;rewatch=isRewatch;auto=false;p=0;target=0;lastTime=0;gestureUsed=false;orbitMode=false;yawOffset=0;pitchOffset=0;zoom=1;
     root.style.opacity='';root.style.transform='';root.hidden=false;active=true;
     $('introLoadingBack').hidden=true;clearTimeout(slowTimer);
@@ -5258,6 +5289,7 @@ function boardGestureRegion(canvas) {
     stopCamera();active=false;auto=false;exiting=false;introAnimation?.kill();
     if(frame)cancelAnimationFrame(frame);frame=0;lastTime=0;
     root.hidden=true;root.style.opacity='';root.style.transform='';
+    window.gsap?.set(root,{clearProps:'transform,opacity'});
     root.dispatchEvent(new Event('introclose'));
     document.documentElement.classList.remove('intro-active');setInert(false);
     if(ready){ $('introReopen').hidden=!game.setupOpen; if(game.setupOpen)ink?.start();if(gamePaused){gamePaused=false;game.lastFrameT=0;game.loop();}game.el.startBtn?.focus({preventScroll:true}); }
@@ -5370,7 +5402,7 @@ function boardGestureRegion(canvas) {
   };
   heroGrip.on('wheel',e=>{
     if(!active||e.ctrlKey||e.metaKey)return;
-    if(orbitMode&&p>=tiltEnd){e.preventDefault();const factor=e.deltaMode===1?16:e.deltaMode===2?height:1;setZoom(zoom-e.deltaY*factor*.0007);}
+    if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&orbitMode&&p>=tiltEnd){e.preventDefault();const factor=e.deltaMode===1?16:e.deltaMode===2?height:1;setZoom(zoom-e.deltaY*factor*.0007);}
   },{passive:false});
   heroGrip.on('pointerdown',e=>{
     if(!e.isPrimary||e.button!==0||p<tiltEnd)return;
@@ -5386,12 +5418,13 @@ function boardGestureRegion(canvas) {
   const release=e=>{if(pointer?.id===e.pointerId){pointer=null;cv.classList.remove('is-dragging');}};
   heroGrip.on('pointerup',release);heroGrip.on('pointercancel',release);heroGrip.on('lostpointercapture',release);
   cv.addEventListener('keydown',e=>{
+    if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
     stopCamera();
     const keys={ArrowDown:.05,ArrowRight:.05,ArrowUp:-.05,ArrowLeft:-.05};
     if((orbitMode||e.shiftKey)&&p>=tiltEnd&&e.key in keys){e.preventDefault();pauseDemo();if(e.key==='ArrowLeft'||e.key==='ArrowRight')yawOffset-=keys[e.key]*2;else pitchOffset=Math.max(-defaultPitch,Math.min(Math.PI/2-defaultPitch,pitchOffset+keys[e.key]*2));wake();}
     else if((e.key==='+'||e.key==='='||e.key==='-')&&p>=tiltEnd){e.preventDefault();setZoom(zoom+(e.key==='-'?-.1:.1));}
     else if(e.key==='0'&&p>=tiltEnd){e.preventDefault();resetView();}
-    else if(e.key in keys){e.preventDefault();manual(target+keys[e.key]);}
+    else if(e.key in keys){e.preventDefault();manual(p+keys[e.key]);}
     else if(e.key==='Home'||e.key==='End'){e.preventDefault();manual(e.key==='Home'?0:1);}
   });
   root.addEventListener('keydown',e=>{if(active)e.stopPropagation();});
@@ -5403,7 +5436,10 @@ function boardGestureRegion(canvas) {
   reduce.addEventListener?.('change',()=>{pauseDemo();introAnimation?.progress(1).kill();wake();});
   window.GomokuIntro={
     ready:readyWith,
-    fail(){failed=true;ready=false;if(active){$('introChapterTitle').textContent=tr().failure;for(const el of root.querySelectorAll('[data-intro="enter"]'))el.textContent=tr().retry;}},
+    fail(){
+      failed=true;ready=false;clearTimeout(slowTimer);$('introLoadingBack').hidden=true;
+      pauseDemo();stopCamera();showFailure();
+    },
     open,
     setLanguage(next){if(ready||!manualLang)setLanguage(next);},
     redraw:resize,
@@ -5486,7 +5522,7 @@ function boardGestureRegion(canvas) {
     }
   };
   let lang='zh', words=ZH, live=false, raf=0, resizeFrame=0;
-  const scenes=[{id:'journey2Canvas',mode:'hole',step:0,motion:0,depth:1,visible:false,dirty:true,hover:null}, {id:'journey3Canvas',mode:'line',motion:0,angle:0,yaw:0,pitch:0,scrollYaw:0,manualCamera:false,visible:false,dirty:true,drag:null}, {id:'journey4Canvas',motion:0,time:25,phaseLength:4,tempo:'normal',done:false,yaw:0,pitch:0,visible:false,dirty:true}];
+  const scenes=[{id:'journey2Canvas',mode:'hole',step:0,motion:0,depth:1,visible:false,dirty:true,hover:null}, {id:'journey3Canvas',mode:'line',motion:0,angle:0,turns:0,yaw:0,pitch:0,scrollYaw:0,manualCamera:false,visible:false,dirty:true,drag:null}, {id:'journey4Canvas',motion:0,time:25,phaseLength:4,tempo:'normal',done:false,yaw:0,pitch:0,visible:false,dirty:true}];
   const s2=scenes[0],s3=scenes[1],s4=scenes[2];
   const grip3=boardGestureRegion($('journey3Canvas')),grip4=boardGestureRegion($('journey4Canvas'));
   const cn=()=>lang==='zh';
@@ -5651,6 +5687,14 @@ function boardGestureRegion(canvas) {
     $('journeyTimeRange').setAttribute('aria-label',words.timeDrag);
     $('journeyKnowledgeClose').setAttribute('aria-label',words.close);
     updateState();localizeStory();refreshSoon();
+    if (knowledge.open && knowledgeStack.length) {
+      knowledgeStack.at(-1).scroll=knowledge.scrollTop;
+      for (const [i,record] of knowledgeStack.entries()) {
+        record.entry=i ? deepEntry(record.key) : record.key.startsWith('dimension-') ?
+          dimensionEntry(Number(record.key.slice(10))) : baseEntry(record.key,knowledgeTrigger?.dataset.knowledge);
+      }
+      renderEntry(knowledgeStack.at(-1));
+    }
   }
   const shortActions={
     en:['Compare','Swap rows','Place a stone','Advance 20','Turn gray','Remove stone'],
@@ -5853,18 +5897,26 @@ function boardGestureRegion(canvas) {
     else{s2.step=(s2.step+1)%3;animate(s2,{motion:[0,5/8,1][s2.step]},1.15);}
     updateState();
   }
-  function action3(){if(s3.mode==='spin')animate(s3,{angle:s3.angle+Math.PI/2},1);else{s3.motion=0;animate(s3,{motion:1},1.4);}updateState();}
+  function action3(){if(s3.mode==='spin')animate(s3,{angle:++s3.turns*Math.PI/2},1);else{s3.motion=0;animate(s3,{motion:1},1.4);}updateState();}
   for(const button of root.querySelectorAll('[data-demo2]'))button.onclick=()=>{gsap.killTweensOf(s2);Object.assign(s2,{mode:button.dataset.demo2,step:0,motion:0});updateState();invalidate(s2);refreshSoon();};
-  for(const button of root.querySelectorAll('[data-demo3]'))button.onclick=()=>{gsap.killTweensOf(s3);Object.assign(s3,{mode:button.dataset.demo3,motion:0,angle:0});updateState();invalidate(s3);refreshSoon();};
+  for(const button of root.querySelectorAll('[data-demo3]'))button.onclick=()=>{gsap.killTweensOf(s3);Object.assign(s3,{mode:button.dataset.demo3,motion:0,angle:0,turns:0});updateState();invalidate(s3);refreshSoon();};
   $('journey2Action').onclick=action2;$('journey2Canvas').onclick=action2;$('journey3Action').onclick=action3;
   $('journey2Canvas').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action2();}});
   $('journey2Canvas').addEventListener('pointermove',e=>{const r=$('journey2Canvas').getBoundingClientRect(),display=Math.min(1,r.height/324),hole=s2.mode==="hole",cell=hole?Math.min((r.width-30*display)/10,(r.height-104*display)/9):Math.min((r.width-54*display)/9,(r.height-95*display)/9);s2.hover=[clamp(Math.round((e.clientX-r.left-r.width/2)/cell+4),0,8),clamp(Math.round((e.clientY-r.top-r.height*(hole||s2.mode==="combo"?.37:.44))/cell+4),0,8)];invalidate(s2);});
   $('journey2Canvas').addEventListener('pointerleave',()=>{s2.hover=null;invalidate(s2);});
   const canvas3=$('journey3Canvas');
-  grip3.on('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;s3.manualCamera=true;s3.drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);canvas3.classList.add('is-dragging');});
+  grip3.on('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;canvas3.focus({preventScroll:true});s3.manualCamera=true;s3.drag={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);canvas3.classList.add('is-dragging');});
   grip3.on('pointermove',e=>{if(!s3.drag||s3.drag.id!==e.pointerId)return;s3.yaw-=(e.clientX-s3.drag.x)*.007;s3.pitch=clamp(s3.pitch+(e.clientY-s3.drag.y)*.006,-.8,.65);s3.drag.x=e.clientX;s3.drag.y=e.clientY;invalidate(s3);});
   const release3=e=>{if(s3.drag?.id!==e.pointerId)return;s3.drag=null;canvas3.classList.remove('is-dragging');};grip3.on('pointerup',release3);grip3.on('pointercancel',release3);grip3.on('lostpointercapture',release3);
-  canvas3.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();s3.manualCamera=true;if(e.key==='ArrowLeft')s3.yaw+=.1;if(e.key==='ArrowRight')s3.yaw-=.1;if(e.key==='ArrowUp')s3.pitch=clamp(s3.pitch-.1,-.8,.65);if(e.key==='ArrowDown')s3.pitch=clamp(s3.pitch+.1,-.8,.65);invalidate(s3);}});
+  for (const scene of [s3,s4]) $(scene.id).addEventListener('keydown',e=>{
+    if (!e.key.startsWith('Arrow') || e.ctrlKey || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    if (scene===s3) s3.manualCamera=true;
+    if (e.key==='ArrowLeft') scene.yaw+=.1;
+    if (e.key==='ArrowRight') scene.yaw-=.1;
+    if (e.key==='ArrowUp' || e.key==='ArrowDown') scene.pitch=clamp(scene.pitch+(e.key==='ArrowUp'?-.1:.1),-.8,scene===s3 ? .65 : .7);
+    invalidate(scene);
+  });
   $('journeyTimeRange').addEventListener('input',e=>{s4.done=false;gsap.killTweensOf(s4);s4.time=Number(e.target.value);updateState();invalidate(s4);});
   for(const button of root.querySelectorAll('[data-tempo]'))button.onclick=()=>{gsap.killTweensOf(s4);Object.assign(s4,{tempo:button.dataset.tempo,time:25,phaseLength:button.dataset.tempo==='fast'?5:4,done:false});updateState();invalidate(s4);};
   $('journey4Action').onclick=()=>{
@@ -5884,7 +5936,7 @@ function boardGestureRegion(canvas) {
   pinnedControl.append(root.querySelector('label[for="journeyTimeRange"]'),timeRange,root.querySelector('.journey-time-track'));
   $('journey4Reset').onclick=()=>{gsap.killTweensOf(s4);Object.assign(s4,{time:25,phaseLength:4,tempo:'normal',done:false,yaw:0,pitch:0});updateState();invalidate(s4);};
   let drag4=null;
-  grip4.on('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;drag4={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);});
+  grip4.on('pointerdown',e=>{if(!e.isPrimary||e.button!==0)return;$('journey4Canvas').focus({preventScroll:true});drag4={id:e.pointerId,x:e.clientX,y:e.clientY};e.currentTarget.setPointerCapture(e.pointerId);});
   grip4.on('pointermove',e=>{if(!drag4||drag4.id!==e.pointerId)return;s4.yaw-=(e.clientX-drag4.x)*.007;s4.pitch=clamp(s4.pitch+(e.clientY-drag4.y)*.006,-.8,.7);drag4={id:e.pointerId,x:e.clientX,y:e.clientY};invalidate(s4);});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])grip4.on(type,e=>{if(drag4?.id===e.pointerId)drag4=null;});
   $('journeyTimeRange').addEventListener('pointerdown',()=>{gsap.killTweensOf(s4);});
@@ -6405,8 +6457,7 @@ function boardGestureRegion(canvas) {
     $('journeyKnowledgeClose').setAttribute('aria-label',knowledgeStack.length>1?words.back:words.close);
     knowledge.scrollTop=record.scroll||0;
   }
-  function openDeep(key){
-    if(knowledgeStack.some(record=>record.key===key))return;
+  function deepEntry(key){
     let entry=/^dim[2-7]$/.test(key)?dimensionEntry(Number(key.slice(3)),true):DEEP[lang]?.[key];
     const translated=deepCopy[lang]?.[key];
     if(translated){
@@ -6415,6 +6466,11 @@ function boardGestureRegion(canvas) {
       if(comparison)sections.push([title,comparison]);
       entry={title,sections,reading:{href:DEEP.en[key].reading.href,label:copy.reading+' · '+title}};
     }
+    return entry;
+  }
+  function openDeep(key){
+    if(knowledgeStack.some(record=>record.key===key))return;
+    const entry=deepEntry(key);
     if(!entry)return;
     const current=knowledgeStack[knowledgeStack.length-1];
     current.scroll=knowledge.scrollTop;current.focusKey=key;
@@ -6460,10 +6516,13 @@ function boardGestureRegion(canvas) {
   }
   function openKnowledge(kind){
     const key=kind==='two'?s2.mode:kind==='three'?s3.mode:'time';
+    showKnowledge(key,baseEntry(key,kind),root.querySelector('[data-knowledge="'+kind+'"]'));
+  }
+  function baseEntry(key,kind){
     const entry=knowledgeEntry(key);
     if(kind==='two')entry.sections.push([words.comboTitle,words.comboDesc]);
     if(kind==='four')entry.sections.push([words.phaseTitle,words.phaseNote]);
-    showKnowledge(key,entry,root.querySelector('[data-knowledge="'+kind+'"]'));
+    return entry;
   }
   for(const button of root.querySelectorAll('.dimension-link')){
     const n=Number(button.dataset.dimension);
@@ -6480,13 +6539,29 @@ function boardGestureRegion(canvas) {
   backButton.onclick=()=>{closeDeep();};
   $('journeyKnowledgeClose').onclick=()=>{if(!closeDeep())knowledge.close();};
   $('journeyKnowledgeDone').onclick=()=>knowledge.close();
-  knowledge.addEventListener('keydown',event=>{if(event.key!=='Escape')return;event.preventDefault();event.stopPropagation();if(!closeDeep())knowledge.close();});
+  document.addEventListener('keydown',event=>{
+    if(!knowledge.open || event.key!=='Escape')return;
+    event.preventDefault();event.stopPropagation();
+    if(!event.repeat && !closeDeep())knowledge.close();
+  },true);
+  knowledge.addEventListener('cancel',event=>{
+    if(knowledgeStack.length>1){event.preventDefault();closeDeep();}
+  });
   knowledge.addEventListener('close',()=>{
     knowledgeStack.length=0;backButton.hidden=true;
     const trigger=knowledgeTrigger;knowledgeTrigger=null;
     if(trigger&&trigger.focus)try{trigger.focus({preventScroll:true});}catch(_){}
   });
-  knowledge.addEventListener('click',e=>{if(e.target!==knowledge)return;const r=knowledge.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(!closeDeep())knowledge.close();}});
+  const onBackdrop=e=>{
+    const r=knowledge.getBoundingClientRect();
+    return e.target===knowledge && (e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom);
+  };
+  let backdropDown=false;
+  knowledge.addEventListener('pointerdown',e=>{backdropDown=onBackdrop(e);});
+  knowledge.addEventListener('click',e=>{
+    if(backdropDown && onBackdrop(e) && !closeDeep())knowledge.close();
+    backdropDown=false;
+  });
   for(const b of root.querySelectorAll('[data-pick-dim]'))b.onclick=()=>api.chooseDimension(b.dataset.pickDim);
   // 以各自的笔触尺度画远山、近岸和飞鸟。尺寸改变时重排景物，滚动只移动各层。
   const landscape = (() => {
@@ -6867,6 +6942,9 @@ function boardGestureRegion(canvas) {
   }
   function stopFilm(){
     if(!film.paused)film.pause();
+    if (document.pictureInPictureElement === film) document.exitPictureInPicture().catch(()=>{});
+    film.controls=false;
+    filmButton.hidden=false;
   }
   async function playFilm(){
     if(!live||current!==filmIndex)return;
@@ -6878,14 +6956,16 @@ function boardGestureRegion(canvas) {
       await film.play();
       if(!live||current!==filmIndex)stopFilm();
     }catch(error){
+      if(!live || current!==filmIndex)return;
+      film.controls=false;
       filmButton.hidden=false;
       if(error.name!=='AbortError'&&error.name!=='NotAllowedError')$('filmError').hidden=false;
     }
   }
   filmButton.onclick=playFilm;
   film.addEventListener('ended',()=>{filmButton.hidden=false;film.controls=false;});
-  film.addEventListener('play',()=>{filmButton.hidden=true;});
-  film.addEventListener('error',()=>{filmButton.hidden=false;$('filmError').hidden=false;});
+  film.addEventListener('play',()=>{if(!live||current!==filmIndex){stopFilm();return;}filmButton.hidden=true;});
+  film.addEventListener('error',()=>{film.controls=false;filmButton.hidden=false;$('filmError').hidden=false;});
   function paintScene(){
     const scene=scenes[current-1];
     for(const item of scenes){
@@ -7027,6 +7107,8 @@ function boardGestureRegion(canvas) {
   function stop(){
     live=false;swipe=null;clearTimeout(settleTimer);
     stopFilm();
+    if (film.hasAttribute('src')) { film.removeAttribute('src'); film.load(); }
+    $('filmError').hidden=true;
     if(raf)cancelAnimationFrame(raf);
     if(resizeFrame)cancelAnimationFrame(resizeFrame);
     raf=resizeFrame=0;
@@ -7041,7 +7123,7 @@ function boardGestureRegion(canvas) {
     stop();
     // Reopening after closing half-way through an animation starts with complete examples.
     Object.assign(s2,{mode:'hole',step:0,motion:0,hover:null});
-    Object.assign(s3,{mode:'line',motion:0,angle:0,yaw:0,pitch:0,manualCamera:false,drag:null});
+    Object.assign(s3,{mode:'line',motion:0,angle:0,turns:0,yaw:0,pitch:0,manualCamera:false,drag:null});
     Object.assign(s4,{time:25,phaseLength:4,tempo:'normal',done:false,yaw:0,pitch:0});
     for(const scene of worldScenes)Object.assign(scene,{choice:0,done:false,motion:0});
     live=true;current=-1;wheelTime=0;wheelAmount=0;
@@ -10437,7 +10519,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 
 <!-- GOMOKU-2D-DIALOGS-END -->
 
-<dialog id="highSetup" aria-labelledby="highTitle">
+<dialog closedby="none" id="highSetup" aria-labelledby="highTitle">
   <canvas id="highAtmosphere" aria-hidden="true"></canvas>
   <main class="high-content">
     <header class="high-header">
@@ -11555,9 +11637,9 @@ function order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, k, ttMove, re
     const idx = x + nx * (y + ny * z);
     const mine = aiThreatValue(aiThreatAt(board, x, y, z, mTag, winLen, mRes), mRes);
     const theirs = aiThreatValue(aiThreatAt(board, x, y, z, fTag, winLen, fRes), fRes);
-    const v = mine + AI_ORDER_W * Math.max(0, theirs);
+    const v = mine >= AI_W.WIN ? 3 * AI_W.WIN : mine + AI_ORDER_W * Math.max(0, theirs);
     if (mine >= AI_W.WIN) mineWin = true;
-    else if (theirs >= AI_W.WIN && mine >= 0) foeWins.push({ x, y, z, idx, v, mine, d: aiCenterDist(board, x, y, z) });
+    else if (theirs >= AI_W.WIN) foeWins.push({ x, y, z, idx, v, mine, d: aiCenterDist(board, x, y, z) });
     if (idx === ttMove) { ttItem = { x, y, z, idx, v, mine, d: aiCenterDist(board, x, y, z) }; continue; }
     if (top.length === k) {
       const last = top[k - 1];
@@ -11574,7 +11656,7 @@ function order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, k, ttMove, re
   }
   _o3Meta.mineWin = mineWin;
   if (!ttItem) return top;
-  if (top.length && top[0].v >= AI_W.WIN && ttItem.v < AI_W.WIN) return top;
+  if (top.length && (mineWin && ttItem.mine < AI_W.WIN || top[0].v >= AI_W.WIN && ttItem.v < AI_W.WIN)) return top;
   const out = [ttItem];
   for (let i = 0; i < top.length && out.length < k; i++) out.push(top[i]);
   return out;
@@ -11621,7 +11703,7 @@ function* negamax3D(board, fp, rules, job, depth, alpha, beta, mover, ply, hash,
   // If opponent has 1 immediate winning square and we have none, we MUST block it (+1 ply extension).
   let ext = 0;
   if (!_o3Meta.mineWin && _o3Meta.foeWins.length > 0) {
-    if (_o3Meta.foeWins.length >= 2) return -(DEEP_WIN - ply - 2);
+    if (_o3Meta.foeWins.length >= 2 || _o3Meta.foeWins[0].mine < 0) return -(DEEP_WIN - ply - 2);
     sc = [_o3Meta.foeWins[0]];
     if (ply < 10) ext = 1;
   }
@@ -14048,7 +14130,7 @@ let aiTtGen = 0;
 const TT_EXACT = 1, TT_LOWER = 2, TT_UPPER = 3;
 
 /**
- * Zobrist 随机表。按棋盘尺寸惰性分配：cellCount × 2 色 × 32 位。
+ * Zobrist 随机表。按棋盘尺寸惰性分配：cellCount × 8 种编码 × 32 位。
  * EMPTY 不占一项 —— 空就是 0，放子撤子用同一个值异或。
  */
 let aiZobColor = null;
@@ -14065,7 +14147,7 @@ function aiZobristEnsure(board) {
   if (aiZobColor && aiZobCells === n) return;
   // 用内核自己的 PRNG，不许 Math.random —— 否则同局面在不同次运行里算出不同的表
   const rng = aiRng(AI_ZOB_SEED + n);
-  const arr = new Int32Array(n * 2);
+  const arr = new Int32Array(n * 8);
   for (let i = 0; i < arr.length; i++) arr[i] = (rng() * 4294967296) | 0;
   aiZobColor = arr;
   aiZobCells = n;
@@ -14078,17 +14160,17 @@ function aiZobristBoard(board) {
   let h = 0;
   for (let i = 0; i < cells.length; i++) {
     const v = cells[i];
-    if (v !== 0) h ^= aiZobColor[i * 2 + (v === BLACK ? 0 : 1)];
+    if (v !== 0) h ^= aiZobColor[i * 8 + (v & 7)];
   }
   return h | 0;
 }
 
 /**
  * 放子 / 撤子都用这一个：Zobrist 的异或是自己的逆运算，而 EMPTY 的项是 0。
- * idx 是扁平下标，color 是 BLACK / WHITE。**调用前必须先 aiZobristEnsure（走 aiZobristBoard）**。
+ * idx 是扁平下标，color 是带相位的格值。**调用前必须先 aiZobristEnsure（走 aiZobristBoard）**。
  */
 function aiZobristMove(hash, color, idx) {
-  return (hash ^ aiZobColor[idx * 2 + (color === BLACK ? 0 : 1)]) | 0;
+  return (hash ^ aiZobColor[idx * 8 + (color & 7)]) | 0;
 }
 
 /** 每手开头调一次。代数戳 +1 = 整表作废，不做逐项清零（65536 项的 fill 也是白花钱）。 */
@@ -14352,6 +14434,12 @@ function aiThreatAt(board, x, y, z, player, winLength, restricted) {
     // 本点自己那一格一定是自己的子（调用方已保证），不用读棋盘
     strip[half] = S_MINE;
 
+    // On a length-five cycle the two rays visit the same four neighbours.
+    if (wrap && (!dx || nx === 5) && (!dy || ny === 5) && (!dz || nz === 5) &&
+        strip[1] === S_MINE && strip[2] === S_MINE && strip[3] === S_MINE && strip[4] === S_MINE) {
+      wins++;
+      continue;
+    }
     let packed=AI_LINE_BOOK[patternKey];
     if(packed===0){packed=aiLineBookClassify(strip)+1;AI_LINE_BOOK[patternKey]=packed;}
     packed--;
@@ -14623,7 +14711,7 @@ function aiRotationProbe(session, params, winLength, mover, foe, cand, stats, be
     if (mode === "brk") {
       // 拆形：把对方压回"不用我回应"的档位。压下去之后越低越好；
       // 同样低时挑我自己最好的那一手 —— 转完还顺便做了个活三，没有理由不要。
-      if (afterFoe >= AI_W.THREE) continue;
+      if (afterFoe >= (before.foe >= AI_W.WIN ? AI_W.WIN : AI_W.THREE)) continue;
       if (!best || afterFoe < bestFoe || (afterFoe === bestFoe && afterMine > bestMine)) {
         best = { kind: "rotate", axis: axis, layer: layer, turns: turns };
         bestFoe = afterFoe; bestMine = afterMine;
@@ -14823,6 +14911,7 @@ function aiEvalLeaf(board, cands, mover, foe, winLength, moverRes, foeRes, aggre
 function aiOrderKey(board, x, y, z, mover, foe, winLength, moverRes, foeRes) {
   const mine = aiThreatValue(aiThreatAt(board, x, y, z, aiTag(mover), winLength, moverRes), moverRes);
   AI_ORDER.mine = mine;              // 平手时要用它，见 aiSearchCompare
+  if (mine >= AI_W.WIN) return 3 * AI_W.WIN;
   return mine + AI_ORDER_W * Math.max(0, aiThreatValue(aiThreatAt(board, x, y, z, aiTag(foe), winLength, foeRes), foeRes));
 }
 
@@ -14934,7 +15023,7 @@ function aiNegamax(session, depth, alpha, beta, mover, last, tune, stats, hash) 
     return aiEvalLeaf(board, cands, mover, foe, tune.winLength, moverRes, foeRes, tune.e1);
   }
   const sc = aiOrderTop(board, cands, mover, foe, tune.winLength, moverRes, foeRes);
-  if (ttMove) {
+  if (ttMove && sc[0]?.mine < AI_W.WIN) {
     // 置换表里的着法排到队首：α-β 的剪枝全指望"先搜最好的那一手"
     for (let i = 1; i < sc.length; i++) {
       if (sc[i].x === ttMove.x && sc[i].y === ttMove.y && sc[i].z === ttMove.z) {
@@ -14952,7 +15041,7 @@ function aiNegamax(session, depth, alpha, beta, mover, last, tune, stats, hash) 
   for (let i = 0; i < k; i++) {
     const m = sc[i];
     board.set(m.x, m.y, m.z, cellOf(mover, aiPhase));   // 模拟落子带当前相位，见 aiPhase
-    const nh = aiZobristMove(hash, mover, board.index(m.x, m.y, m.z));
+    const nh = aiZobristMove(hash, aiTag(mover), board.index(m.x, m.y, m.z));
     const v = -aiNegamax(session, depth - 1, -beta, -alpha, foe,
                          { x: m.x, y: m.y, z: m.z, p: mover }, tune, stats, nh);
     board.set(m.x, m.y, m.z, EMPTY);
@@ -15382,6 +15471,13 @@ function aiFoeCanWin(session, foe, depth, stats) {
  * 所以这里只管"剩下的候选里哪个最好"。
  */
 function aiSearchMove(session, safe, params, stats, moverOverride) {
+  const previousPhase = aiPhase;
+  aiPhase = session.phase | 0;
+  try { return aiSearchInPhase(session, safe, params, stats, moverOverride); }
+  finally { aiPhase = previousPhase; }
+}
+
+function aiSearchInPhase(session, safe, params, stats, moverOverride) {
   const board = session.board, rules = session.rules, winLength = rules.winLength;
   // 【moverOverride 只有一个用途】四维给"转动之后的局面"估值时，会话的出子权**没有变**
   // （转动探针不占回合），而转完实际轮到的是对方。不覆盖的话估值视角会整个反过来。
@@ -15434,7 +15530,7 @@ function aiSearchMove(session, safe, params, stats, moverOverride) {
       board.set(m.x, m.y, m.z, cellOf(mover, aiPhase));
       const v = -aiNegamax(session, d - 1, -Infinity, -alpha, foe,
                            { x: m.x, y: m.y, z: m.z, p: mover }, tune, stats,
-                           aiZobristMove(rootHash, mover, board.index(m.x, m.y, m.z)));
+                           aiZobristMove(rootHash, aiTag(mover), board.index(m.x, m.y, m.z)));
       board.set(m.x, m.y, m.z, EMPTY);
       if (tune.guard && aiNodesLeft < 0) break;
       if (!iterBest || v > iterBest.v) iterBest = { x: m.x, y: m.y, z: m.z, v: v };
@@ -15553,16 +15649,16 @@ function aiChooseMove(session, opts) {
   aiVcfBudgetReset();                 // 算杀的预算，见 AI_VCF_BUDGET
   aiNodesLeft = AI_ID_NODES;          // 迭代加深的预算同上
   aiPointsUsed = 0;                   // 单手扫过多少候选点，见 AI_POINT_BUDGET_MAX
-  aiPhase = session.phase | 0;        // v3.0.0「晨昏」：本次出招的相位，见 aiPhase
-  aiTtReset();                        // 置换表作废，见 AI_TT_GEN 那一段
-
-  const rayBefore=AI_RAY_ACTIVE;
-  AI_RAY_ACTIVE=o.level==='ultra'?{board,wrap:board.wrap,directions:DIRS13.length,table:aiRayTable(board)}:null;
+  const previousPhase = aiPhase, rayBefore = AI_RAY_ACTIVE;
   try {
+    aiPhase = session.phase | 0;        // v3.0.0「晨昏」：本次出招的相位，见 aiPhase
+    aiTtReset();                        // 置换表作废，见 AI_TT_GEN 那一段
+
+    AI_RAY_ACTIVE=o.level==='ultra'?{board,wrap:board.wrap,directions:DIRS13.length,table:aiRayTable(board)}:null;
     const r=aiChooseMoveInner(session,opts);
     if(stats)stats.points=aiPointsUsed;
     return r;
-  } finally { AI_RAY_ACTIVE=rayBefore; }
+  } finally { AI_RAY_ACTIVE=rayBefore; aiPhase=previousPhase; }
 }
 
 /** 真正干活的那一段。**只由 aiChooseMove 调**，别从别处直接调 —— 跳过重置会读到上一手的表。 */
@@ -15611,7 +15707,7 @@ function aiChooseMoveInner(session, opts) {
   // 排在"堵对方"之前 —— 我自己能赢的棋，没有先防守的道理。
   const rotLoses = new Set();                        // 会当场判负的转动（自家长连）
   const rotKey = (c2) => c2.axis + ":" + c2.layer + ":" + c2.turns;
-  if (session.rotationEnabled && session.canRotate && typeof session.probeRotate === "function") {
+  if (!o.noRotation && session.rotationEnabled && session.canRotate && typeof session.probeRotate === "function") {
     const list = aiRotationCandidates(session, AI_ROT_WIN_PROBE);
     const wlRot = session.rules.winLength;
     const moverRestricted = session.rules.isRestricted(mover, session.firstPlayer);
@@ -16459,7 +16555,7 @@ function ai2ChooseMove(session,opts={}){
   const search=(s,depth,alpha,beta)=>{
     stats.nodes++;if(s.status==='Decided')return s.winner===s.currentPlayer?1e8:s.winner?-1e8:0;
     if(depth<=0||stats.points>=budget*.6)return evalBoard(s,s.currentPlayer);
-    let best=-Infinity;for(const a of candidates(s,false)){if(stats.points>=budget&&best>-Infinity)break;if(a.kind==='swap')stats.internalSwaps=(stats.internalSwaps||0)+1;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8:copy.winner?-1e8:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
+    let best=-Infinity;for(const a of candidates(s,false)){if(stats.points>=budget&&best>-Infinity)break;if(a.kind==='swap')stats.internalSwaps=(stats.internalSwaps||0)+1;const copy=s.clone(),mover=s.currentPlayer;apply(copy,a);const v=copy.status==='Decided'?(copy.winner===mover?1e8+depth:copy.winner?-1e8-depth:0):-search(copy,depth-1,-beta,-alpha);best=Math.max(best,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;}return best===-Infinity?0:best;
   };
   const initial=ai2UseScratch(session.clone()),moves=candidates(initial,true);if(!moves.length)return legal(initial)[0]||{kind:'none'};
   if(moves[0].score===1e9)return moves[0];
@@ -16497,10 +16593,10 @@ function ai2ChooseMove(session,opts={}){
   const evalRoot=(s)=>s.currentPlayer===me?evalBoard(s,me):-evalBoard(s,s.currentPlayer);
   let best=null,bestValue=-Infinity;
   for(const a of ordered){const copy=initial.clone();apply(copy,a);let score;
-    if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-1e8:0;
+    if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-2e8:0;
     else {
       const enemyWins=ai2WinPoints(copy,copy.currentPlayer).length>0;
-      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
+      score=enemyWins?-1.5e8:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
     }
     score+=opts.level==='low'?random()*5:0;if(score>bestValue){bestValue=score;best=a;}
   }
@@ -17770,7 +17866,7 @@ TEXT.ru = {
   "timing.off": "Часы: выкл.",
   "timing.unlimited": "Часы: вкл. · без лимита",
   "timing.limited": "Часы: вкл. · {n} с на ход",
-  "rot.layerLabel.one": "Слой {n} (1 камень в нём)",
+  "rot.layerLabel.one": "Слой {n} ({stones} камень в нём)",
   "rot.layerLabel.few": "Слой {n} ({stones} камня в нём)",
   "rot.layerLabel.many": "Слой {n} ({stones} камней в нём)",
   "rot.hint.over": "Игра окончена.",
@@ -18948,7 +19044,7 @@ function sanitizeEmojiText(raw) {
 /** 导出图片用的昵称。只存本机；上次填过就预填，不跟联机昵称联动。 */
 const EXPORT_NAME_KEY = "gomoku.nickname.v1";
 function validDisplayNickname(name) {
-  return typeof name === 'string' && /^[\p{L}\p{M}\p{N}_]+$/u.test(name) && /[\p{L}\p{N}_]/u.test(name) &&
+  return typeof name === 'string' && name.length <= 168 && /^[\p{L}\p{M}\p{N}_]+$/u.test(name) && /[\p{L}\p{N}_]/u.test(name) &&
     [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(name)].length <= 42;
 }
 
@@ -19928,6 +20024,7 @@ const Game = {
   clockMoveElapsed() {
     if (!this.clockStarted) return 0;
     if (!this.session || this.session.status !== "Playing") return 0;
+    if (this.pausedRemaining) return Math.max(0, this.recLimitSec * 1000 - this.pausedRemaining);
     return Math.max(0, this.clockElapsed() - (this.recLastEl || 0));
   },
 
@@ -19966,6 +20063,7 @@ const Game = {
     this.recordEndReason = 0;
     this.clockBlack = 0;
     this.clockWhite = 0;
+    this.pausedRemaining = 0;
     this.clockDeadline = 0;
     this.clockReady = true;
     this.clockStarted = false;    // 本地要等第一颗子；联机 applyOnlineClock 会覆盖
@@ -20009,6 +20107,7 @@ const Game = {
       return;
     }
     if (this.aiDeep && this.isAiTurn() && DeepThink.play(this)) return;
+    this.cancelAiTimer();
     this.dropRotPreview();
     const loser = this.session.currentPlayer;
     // 【必须在 clear 之前抄下来】clearLocalLimitClock 会把 clockDeadline 清零。
@@ -20060,6 +20159,7 @@ const Game = {
     // state/reset 事件没有 `started` 布尔量（只有 startedAt/deadline）。它们和
     // clock/sync 的 clockSnapshot 不同，所以不能只看 `snap.started`：
     // 有 startedAt 且没有被明确标成"已结束"（started:false）就认 deadline。
+    this.pausedRemaining = snap.pausedMs || 0;
     this.clockDeadline = (snap.startedAt && snap.started !== false)
       ? this.localDeadline(snap) : 0;
     // 只要这局开始过就显示（终局冻结最终用时）；还在等对手（startedAt=0）才收起。
@@ -20096,10 +20196,10 @@ const Game = {
     if (this.el.clockMove) this.el.clockMove.textContent = this.fmtElapsed(live);
     if (this.el.clockTotal) this.el.clockTotal.textContent = this.fmtElapsed(total);
 
-    const limited = playing && this.recLimitSec > 0 && this.clockDeadline > 0;
+    const limited = playing && this.recLimitSec > 0 && (this.clockDeadline > 0 || !!this.pausedRemaining);
     if (this.el.clockLimitRow) this.el.clockLimitRow.classList.toggle("off", !limited);
     if (limited && this.el.clockLimit) {
-      const remain = Math.max(0, this.clockDeadline - now);
+      const remain = this.pausedRemaining || Math.max(0, this.clockDeadline - now);
       this.el.clockLimit.textContent = this.fmtElapsed(remain);
       this.el.clockLimit.classList.toggle("warn", remain <= 10000);
     }
@@ -20460,7 +20560,7 @@ const Game = {
     // 轮不到自己看的那一方，光晕也跟着不画 —— 底下的子都被滤掉了，
     // 光晕会孤零零地套在一格空白上，看着像"这里有个看不见的子"。
     const lastFilteredOut = !!last && !!this.stoneFilter && last.player !== this.stoneFilter;
-    if (last && !lastFilteredOut) {
+    if (last && !lastFilteredOut && (this.ghostMode || last.z <= this.activeLayer)) {
       // 【判色要走 colourOf】同上：永夜里那一格的值是 5/6，和 last.player（1/2）不等。
       if (colourOf(board.getOrDefault(last.x, last.y, last.z)) === last.player) {
         const p = this.worldOf(last.x, last.y, last.z, dims, cs);
@@ -20669,7 +20769,13 @@ const Game = {
       for (let i = 0; i + 1 < line.length; i++) {
         const a = this.worldOf(line[i][0], line[i][1], line[i][2], dims, cs);
         const b = this.worldOf(line[i+1][0], line[i+1][1], line[i+1][2], dims, cs);
-        lseg.push([a, b, cs * 0.34]);
+        const step = line[i+1].map((value,axis) => value-line[i][axis]);
+        if (this.session.board.wrap && step.some(n => Math.abs(n) > 1)) {
+          // Both halves stop at the seam, including simultaneous edge/corner wraps.
+          const half = step.map(n => (Math.abs(n)>1 ? -Math.sign(n) : n)*cs/2);
+          lseg.push([a, a.map((x,k)=>x+half[k]), cs*0.34],
+                    [b.map((x,k)=>x-half[k]), b, cs*0.34]);
+        } else lseg.push([a, b, cs * 0.34]);
       }
       this.winLineCount = Renderer.uploadLines("win", lseg);
     } else {
@@ -20811,6 +20917,9 @@ const Game = {
   },
 
   openSetup() {
+    this.enterSetup();
+  },
+  enterSetup() {
     // 【先清掉待走的电脑着】设置界面是盖在棋盘上的，而定时器不管这些 ——
     // 不清的话会有一颗子在浮层底下悄悄落下来，收起来的时候看着像闹鬼。
     // 出去的唯一一条路是「开始游戏」，它开新局并重新排，所以这里清掉是安全的。
@@ -22052,6 +22161,7 @@ const Game = {
       for (let i = 0; i < nx; i++) {
         const s = board.get(i, j, this.activeLayer);
         if (s === EMPTY) continue;
+        if (this.stoneFilter && colourOf(s) !== this.stoneFilter) continue;
         ctx.globalAlpha = 1;
         // 【v3.1.1 相位光圈】先画圈、再画子 —— 圈在棋子**外面**（半径 0.46 对棋子的 0.34），
         // 所以先画后画都不会被盖住；先画是为了让描边压住圈的内沿，接缝干净。
@@ -22127,7 +22237,8 @@ const Game = {
     // 最后一手
     if (this.session.moveCount > 0) {
       const last = this.session.history[this.session.moveCount - 1];
-      if (last.z === this.activeLayer) {
+      if (last.z === this.activeLayer && (!this.stoneFilter || last.player === this.stoneFilter) &&
+          colourOf(board.get(last.x,last.y,last.z)) === last.player) {
         ctx.beginPath();
         ctx.arc(px(last.x), py(last.y), lay.cs * 0.44, 0, Math.PI * 2);
         ctx.strokeStyle = Palette.hex("--accent");
@@ -22835,7 +22946,7 @@ const Game = {
       const twoDReplayDlg = document.getElementById('twoDReplay');
       if(e.key==="Escape"&&DeepThink.closeHelp(this.el.deepThinkToggle)){e.preventDefault();return;}
       if ((twoDDlg && !twoDDlg.classList.contains('off')) || (twoDReplayDlg && !twoDReplayDlg.classList.contains('off'))) {
-        if (e.key === 'Escape') { twoDDlg.classList.add('off'); twoDReplayDlg.classList.add('off'); this.replayViewing = false; }
+        if (e.key === 'Escape') { this.closeTwoDSettings(); twoDReplayDlg.classList.add('off'); this.replayViewing = false; }
         return;
       }
       // Esc 必须放在前面：浮层开着时它是唯一还有意义的键
@@ -23626,6 +23737,8 @@ const Game = {
     if (this.stoneFilter === f) return;
     this.stoneFilter = f;
     this.uploadInstances();
+    this.drawLayerBase();
+    this.drawLayerOverlay();
     this.refreshTexts();   // 里面会 toggle 那三个按钮的 sel
   },
 
@@ -25344,6 +25457,7 @@ const Game = {
    *   注释和实现对不上。现在这一支真的在画，注释才和代码一致。）
    */
   loop() {
+    if (this.el.highSetup?.open) { this.previewPaused = true; return; }
     const t = (typeof performance === "object" && performance && performance.now)
       ? performance.now() : Date.now();
     const dt = this.lastFrameT ? (t - this.lastFrameT) / 1000 : 0;   // 首帧没有上一帧，dt = 0
@@ -25560,8 +25674,8 @@ const TwoDUI = (() => {
   function surfaceAt(p){return state.surfaces.find(r=>p.x>=r.x&&p.y>=r.y&&p.x<r.x+r.w&&p.y<r.y+r.h);}
   function hit(p,edges=true){const r=surfaceAt(p);if(!r)return null;const[w,h]=dims(),x=Math.round((p.x-r.left)/r.step),y=Math.round((r.bottom-p.y)/r.step);if(state.swap&&edges){const left=Math.max(r.x+12,r.left-Math.min(19,r.step*.8)),bottom=Math.min(r.y+r.h-10,r.bottom+Math.min(19,r.step*.8));if(Math.abs(p.x-left)<13&&y>=0&&y<h)return{type:"line",axis:"row",n:y,surface:r.i};if(Math.abs(p.y-bottom)<13&&x>=0&&x<w)return{type:"line",axis:"col",n:x,surface:r.i};}if(x<0||y<0||x>=w||y>=h)return null;return{type:"cell",x,y,layer:r.layer,surface:r.i};}
   function cancelTap(){if(state.options.onCancelTap)state.options.onCancelTap();}
-  function pointerDown(e){if(!state.session||e.button!==0)return;e.preventDefault();const p=point(e),r=surfaceAt(p);if(!r)return;state.canvas.setPointerCapture(e.pointerId);state.pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y,lastX:p.x,lastY:p.y,surface:r.i,moved:false});if(state.pointers.size===2){cancelTap();const ps=Array.from(state.pointers.values());if(ps[0].surface===ps[1].surface)state.pinch={surface:r.i,distance:Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),scale:state.views[r.i].scale};for(const a of ps)a.moved=true;}}
-  function pointerMove(e){const p=point(e),stored=state.pointers.get(e.pointerId);if(stored){stored.x=p.x;stored.y=p.y;if(state.pointers.size>=2&&state.pinch){const ps=Array.from(state.pointers.values()),v=state.views[state.pinch.surface];v.scale=Math.min(5,Math.max(1,state.pinch.scale*Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)/Math.max(1,state.pinch.distance)));stored.moved=true;layout();}else if(stored.moved||Math.hypot(p.x-stored.startX,p.y-stored.startY)>6){stored.moved=true;cancelTap();const v=state.views[stored.surface];v.dx+=p.x-stored.lastX;v.dy+=p.y-stored.lastY;clampView(stored.surface);layout();}stored.lastX=p.x;stored.lastY=p.y;state.needs=true;return;}state.hover=hit(p);updateCaption();state.needs=true;}
+  function pointerDown(e){if(!state.session||e.button!==0)return;e.preventDefault();const p=point(e),r=surfaceAt(p);if(!r)return;state.canvas.focus({preventScroll:true});state.canvas.setPointerCapture(e.pointerId);state.pointers.set(e.pointerId,{...p,startX:p.x,startY:p.y,lastX:p.x,lastY:p.y,surface:r.i,moved:false});if(state.pointers.size===2){cancelTap();const ps=Array.from(state.pointers.values());if(ps[0].surface===ps[1].surface)state.pinch={surface:r.i,distance:Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y),scale:state.views[r.i].scale};for(const a of ps)a.moved=true;}}
+  function pointerMove(e){const p=point(e),stored=state.pointers.get(e.pointerId);if(stored){stored.x=p.x;stored.y=p.y;if(state.pointers.size>=2&&state.pinch){const ps=Array.from(state.pointers.values()),v=state.views[state.pinch.surface];v.scale=Math.min(5,Math.max(1,state.pinch.scale*Math.hypot(ps[0].x-ps[1].x,ps[0].y-ps[1].y)/Math.max(1,state.pinch.distance)));stored.moved=true;clampView(state.pinch.surface);layout();}else if(stored.moved||Math.hypot(p.x-stored.startX,p.y-stored.startY)>6){stored.moved=true;cancelTap();const v=state.views[stored.surface];v.dx+=p.x-stored.lastX;v.dy+=p.y-stored.lastY;clampView(stored.surface);layout();}stored.lastX=p.x;stored.lastY=p.y;state.needs=true;return;}state.hover=hit(p);updateCaption();state.needs=true;}
   function pointerUp(e){const p=state.pointers.get(e.pointerId);state.pointers.delete(e.pointerId);state.pinch=null;if(state.canvas.hasPointerCapture(e.pointerId))state.canvas.releasePointerCapture(e.pointerId);if(p&&!p.moved)requestActivate(hit(point(e)),e.clientX,e.clientY);state.needs=true;}
   function pointerCancel(e){cancelTap();state.pointers.delete(e.pointerId);state.pinch=null;}
   function clampView(i){const v=state.views[i],r=state.surfaces[i];if(!v||!r)return;v.dx=Math.max(-r.w*v.scale*.55,Math.min(r.w*v.scale*.55,v.dx));v.dy=Math.max(-r.h*v.scale*.55,Math.min(r.h*v.scale*.55,v.dy));}
@@ -25574,7 +25688,7 @@ const TwoDUI = (() => {
     state.options.onTap("twoD-"+h.layer,x,y,()=>activate(h),h);
   }
   function activate(h){const s=state.session;if(!s||!h)return;if(h.type==="line"){selectLine(h.axis,h.n);return;}if(state.swap){tell("select");return;}if(s.status==="Decided"){tell("done");return;}const{x,y,layer}=h,k=x+y*dims()[0],v=variant();let action;if(s.status==="Setup"){if(!s.canPlaceHole(x,y)){tell("invalid");return;}action={kind:"placeHole",x,y};}else{if(v.float&&v.float.on){const opening=s.moveCount<(v.float.opening===undefined?8:v.float.opening);if(layer==="base"&&s.base[k]){tell(opening?"floatOpening":"useTop");return;}if(layer==="top"&&!s.base[k]){tell("needBase");return;}if(layer==="top"&&opening){tell("floatOpening");return;}}if(!s.canPlace(x,y,layer)){tell("invalid");return;}action={kind:"place",x,y,layer};}if(state.options.onAction)state.options.onAction(action);}
-  function keyDown(e){if(!state.session)return;if(!variant().float?.on)state.keyCell.layer="top";if(typeof Keymap!=="undefined"){if(Keymap.isOpen)return;const action=Keymap.action(e),map={left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",place:"Enter",zoomIn:"+",zoomOut:"-",reset:"0"};if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;if(map[action]){const original=e;e={key:map[action],shiftKey:e.shiftKey,preventDefault:()=>original.preventDefault(),stopPropagation:()=>original.stopPropagation()};}else if(e.key!=="Escape")return;}const c=state.keyCell,[w,h]=dims();if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," ","+","-","0","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==="ArrowLeft")c.x=Math.max(0,c.x-1);if(e.key==="ArrowRight")c.x=Math.min(w-1,c.x+1);if(e.key==="ArrowUp")c.y=Math.min(h-1,c.y+1);if(e.key==="ArrowDown")c.y=Math.max(0,c.y-1);if(e.key==="Enter"||e.key===" "){if(e.shiftKey&&variant().float&&variant().float.on)c.layer=c.layer==="base"?"top":"base";else requestActivate({type:"cell",...c});}if(e.key==="Escape")cancelSwap();if(e.key==="0")resetZoom();if(e.key==="+"||e.key==="-"){for(const v of state.views)v.scale=Math.max(1,Math.min(5,v.scale*(e.key==="+"?1.2:1/1.2)));layout();}state.hover={type:"cell",...c};updateCaption();state.needs=true;}}
+  function keyDown(e){if(!state.session)return;if(!variant().float?.on)state.keyCell.layer="top";if(typeof Keymap!=="undefined"){if(Keymap.isOpen)return;const action=Keymap.action(e),map={left:"ArrowLeft",right:"ArrowRight",up:"ArrowUp",down:"ArrowDown",place:"Enter",zoomIn:"+",zoomOut:"-",reset:"0"};if(e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;if(map[action]){const original=e;e={key:map[action],shiftKey:e.shiftKey,preventDefault:()=>original.preventDefault(),stopPropagation:()=>original.stopPropagation()};}else if(e.key!=="Escape")return;}const c=state.keyCell,[w,h]=dims();if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Enter"," ","+","-","0","Escape"].includes(e.key)){e.preventDefault();e.stopPropagation();if(e.key==="ArrowLeft")c.x=Math.max(0,c.x-1);if(e.key==="ArrowRight")c.x=Math.min(w-1,c.x+1);if(e.key==="ArrowUp")c.y=Math.min(h-1,c.y+1);if(e.key==="ArrowDown")c.y=Math.max(0,c.y-1);if(e.key==="Enter"||e.key===" "){if(e.shiftKey&&variant().float&&variant().float.on)c.layer=c.layer==="base"?"top":"base";else requestActivate({type:"cell",...c});}if(e.key==="Escape")cancelSwap();if(e.key==="0")resetZoom();if(e.key==="+"||e.key==="-"){for(const v of state.views)v.scale=Math.max(1,Math.min(5,v.scale*(e.key==="+"?1.2:1/1.2)));state.views.forEach((_,i)=>clampView(i));layout();}state.hover={type:"cell",...c};updateCaption();state.needs=true;}}
   function updateCaption(){if(!state.caption)return;const h=state.hover,s=state.session;if(!h||h.type!=="cell"||!s){state.caption.textContent=text("zoom",state.lang);return;}const k=h.x+h.y*dims()[0],v=variant(),parts=[text("at",state.lang,{x:h.x,y:h.y,layer:text(h.layer,state.lang)})];if(s.top[k]===3)parts.push(text("gray",state.lang));if(v.float&&v.float.on&&s.base[k])parts.push(text("floatLife",state.lang,{n:s.floatLifeOf(h.x,h.y)}));if(v.age&&v.age.on&&((h.layer==="top"&&s.top[k])||(h.layer==="base"&&s.base[k]&&v.holes&&v.holes.on))){const drain=h.layer==="base"?s.bdrain[k]:s.drain[k];parts.push(text("remaining",state.lang,{n:Math.max(0,v.age.turns*4-drain)/4}));}state.caption.textContent=parts.join(" · ");}
   function lineHasHole(axis,line){const s=state.session;if(!s)return false;const[w,h]=dims();for(let j=0;j<(axis==="row"?w:h);j++)if(s.hole[axis==="row"?j+line*w:line+j*w])return true;return false;}
   function beginSwap(){const s=state.session;if(!s||s.status!=="Playing")return;if(s.handsUntilSwap>0){tell("cooldown",{n:s.handsUntilSwap});return;}state.swap={axis:"row",lines:[]};refresh();}
@@ -25617,6 +25731,7 @@ const TwoDUI = (() => {
       for(let y=0;y<s.h;y++)for(let x=0;x<s.w;x++){const k=s.index(x,y);if(reserved.has(k)||s.top[k]||s.hole[k]||rejected.has(player+':'+k))continue;let nearby=0,close=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){if(!dx&&!dy||!s.inBounds(x+dx,y+dy))continue;const t=s.top[s.index(x+dx,y+dy)];if(!t)continue;const d=Math.max(Math.abs(dx),Math.abs(dy));nearby+=d===1?6:d===2?2:1;if(d===1)close++;}const center=Math.max(0,7-Math.hypot(x-7,y-7));candidates.push({x,y,k,score:Math.min(nearby,24)+center*1.4+random()*6+(close?3:0)+((x<7&&left<perSide||x>7&&right<perSide)?30:0)});}
       if(!candidates.length)break;candidates.sort((a,b)=>b.score-a.score);const c=candidates[Math.floor(random()*Math.min(6,candidates.length))],oldBase=s.base[c.k];s.top[c.k]=player;if(s.variant2.float.on)s.base[c.k]=1;s.syncJudge();
       if(RuleEngine.judge(s.board,{x:c.x,y:c.y,z:0},player,s.firstPlayer,s.rules).longestRun>=4||danger(c.x,c.y,player)){s.top[c.k]=0;s.base[c.k]=oldBase;s.syncJudge();rejected.add(player+':'+c.k);continue;}
+      if(s.variant2.float.on && !oldBase)s.baseOwner[c.k]=player;
       s.birth[c.k]=-1;s.bbirth[c.k]=-2;background.push({x:c.x,y:c.y,player});
     }
     s.tutorialBackgroundCells=background;return background.length;
@@ -25641,7 +25756,7 @@ const TwoDUI = (() => {
     if(lessonCache.has(index)){const cached=lessonCache.get(index),s=Session2D.fromSnapshot(JSON.parse(JSON.stringify(cached.snapshot)));Object.assign(s,JSON.parse(JSON.stringify(cached.meta)));s.captureInitial();return s;}
     const scenario=index+1,mask=flags[index],v={on:true,w:15,h:15,freeRule:false,holes:{on:!!(mask&1),randomCount:3,perPlayer:0,cooldown:3,seed:1873},float:{on:!!(mask&2),life:20,opening:0},age:{on:!!(mask&4),turns:30,gray:3}};
     const s=Session2D.create(15,15,1,new RuleSet(),v);for(const name of['top','base','hole','drain','bdrain'])s[name].fill(0);s.birth.fill(-1);s.bbirth.fill(-1);s.status='Playing';s.currentPlayer=1;s.placementsSinceLastSwap=3;
-    const stone=(x,y,c)=>{const k=s.index(x,y);s.top[k]=c;s.birth[k]=-1;if(v.float.on){s.base[k]=1;s.baseOwner[k]=c;s.bbirth[k]=-2;}},base=(x,y)=>{const k=s.index(x,y);s.base[k]=1;s.baseOwner[k]=s.top[k]||1;s.bbirth[k]=-2;},hole=(x,y)=>{s.hole[s.index(x,y)]=1;};
+    const stone=(x,y,c)=>{const k=s.index(x,y);s.top[k]=c;s.birth[k]=-1;if(v.float.on){s.base[k]=1;s.baseOwner[k]=c===3?(s.baseOwner[k]||1):c;s.bbirth[k]=-2;}},base=(x,y)=>{const k=s.index(x,y);s.base[k]=1;s.baseOwner[k]=s.top[k]||1;s.bbirth[k]=-2;},hole=(x,y)=>{s.hole[s.index(x,y)]=1;};
     if(scenario===1||scenario===4){for(let x=6;x<=9;x++){stone(x,x-2,1);stone(x,18-x,1);}for(const y of[3,13])for(let x=11;x<=14;x++)stone(x,y,2);for(const [x,y] of [[5,3],[10,8],[5,13]])hole(x,y);if(v.float.on)for(const [x,y] of [[5,3],[10,8],[5,13],[10,3],[5,8],[10,13]])base(x,y);s.tutorialHints=[{x:5,y:3},{x:10,y:3},{x:10,y:8},{x:5,y:8},{x:5,y:13},{x:10,y:13}];}
     else if(scenario===5||scenario===7){for(let x=9;x<=11;x++)stone(x,7,1);stone(12,2,1);for(let y=3;y<=6;y++)stone(12,y,2);hole(4,6);hole(4,11);hole(14,14);if(v.float.on){base(7,7);base(12,7);base(4,6);}s.tutorialHints=[{x:4,y:6},{x:12,y:6},{x:11,y:7,layer:'top'}];}
     else{for(let x=3;x<=6;x++)stone(x,7,1);if(v.float.on)base(7,7);if(scenario===6){stone(7,7,3);s.tutorialHints=[{x:8,y:8,layer:'base'},{x:6,y:9,layer:'base'},{x:7,y:7,layer:'top'}];}else s.tutorialHints=[{x:7,y:7,layer:'top'}];stone(3,10,2);stone(4,10,2);stone(5,10,2);}
@@ -25789,6 +25904,11 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   };
   wrap('syncExtraRow',function(old,...args){old.apply(this,args);this.syncThreeDParams();});
   wrap('setSetupCool',function(old,n){old.call(this,n);this.syncThreeDParams();});
+  Game.closeTwoDSettings = function () {
+    byId('twoDSettings').classList.add('off');
+    this.twoDSettingsNext = false;
+    this.twoDSettingsDraft = null;
+  };
   Game.openTwoDSettings = function (onlineNext) {
     this.twoDSettingsNext = !!onlineNext;
     const v = onlineNext && isSession2(this.session) ? (this.nextConfig && this.nextConfig.variant || this.session.variant2) : this.setupVariant2;
@@ -25841,7 +25961,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     if (!check.ok) { byId('twoDSettingsError').textContent = d2Text('invalid'); return; }
     if (this.twoDSettingsNext) {
     } else this.setupVariant2 = v;
-    byId('twoDSettings').classList.add('off');
+    this.closeTwoDSettings();
     this.syncTwoDSetup(); this.refreshSetupSummary();
   };
   // 二维→三维切换时，三维的层视图画布可能停在 1×1（二维期间被隐藏后没有重新量尺寸）。
@@ -25887,7 +26007,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       const step=Math.min((p.w-pad*2)/Math.max(1,w-1),(p.h-pad*2)/Math.max(1,h-1));
       const left=p.x+(p.w-(w-1)*step)/2,bottom=p.y+(p.h+(h-1)*step)/2;
       const px=(x)=>left+x*step,py=(y)=>bottom-y*step;
-      if(game.gridAlpha!==0){
+      if(game.gridVisible!==false && game.gridAlpha!==0){
         ctx.save();ctx.globalAlpha=game.gridAlpha==null?.4:Math.max(0,Math.min(1,game.gridAlpha));
         ctx.strokeStyle=game.flatGridColor||"#566a62";ctx.lineWidth=1;ctx.beginPath();
         for(let x=0;x<w;x++){ctx.moveTo(px(x),py(0));ctx.lineTo(px(x),py(h-1));}
@@ -25901,16 +26021,12 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       for(let y=0;y<h;y+=stride)ctx.fillText(String(y),p.x+14,py(y));
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const k=session.index(x,y),cx=px(x),cy=py(y);
-        if(session.hole[k]){
-          if(p.layer==="base"){
-            ctx.strokeStyle="#a35948";ctx.lineWidth=Math.max(1.2,radius*.16);
-            ctx.beginPath();ctx.moveTo(cx-radius*.5,cy-radius*.5);ctx.lineTo(cx+radius*.5,cy+radius*.5);
-            ctx.moveTo(cx+radius*.5,cy-radius*.5);ctx.lineTo(cx-radius*.5,cy+radius*.5);ctx.stroke();
-          }else drawExportHole(ctx,cx,cy,radius);
+        if (session.hole[k] && p.layer !== 'base') {
+          drawExportHole(ctx,cx,cy,radius);
           continue;
         }
         if(p.layer==="base"){
-          if(!session.base[k])continue;
+          if(session.base[k]) {
           ctx.beginPath();ctx.arc(cx,cy,radius*.82,0,Math.PI*2);ctx.fillStyle="#a9afa0";ctx.fill();
           ctx.strokeStyle="#747e70";ctx.lineWidth=1;ctx.stroke();
           drawExportOwnerRing(ctx,cx,cy,radius*.82,session.baseOwner[k]);
@@ -25918,20 +26034,28 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
           ctx.fillStyle=session.baseOwner[k]===BLACK?"#f5efe0":"#22302e";
           ctx.font=Math.max(9,radius*.8)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
           ctx.fillText(String(life),cx,cy);
+          }
+          if (session.hole[k]) {
+            ctx.strokeStyle="#a35948";ctx.lineWidth=Math.max(1.2,radius*.16);
+            ctx.beginPath();ctx.moveTo(cx-radius*.5,cy-radius*.5);ctx.lineTo(cx+radius*.5,cy+radius*.5);
+            ctx.moveTo(cx+radius*.5,cy-radius*.5);ctx.lineTo(cx-radius*.5,cy+radius*.5);ctx.stroke();
+          }
+          if (!session.base[k]) continue;
         }else{
           const c=session.top[k];if(!c)continue;
           const gray=c===3,fill=gray?"#b2b2a8":c===BLACK?"#293636":"#fbf8eb",edge=gray?"#a28661":c===BLACK?"#182526":"#66736d";
           ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
           ctx.strokeStyle=edge;ctx.lineWidth=Math.max(1,radius*.08);ctx.stroke();
           if(float)drawExportOwnerRing(ctx,cx,cy,radius,session.baseOwner[k]);
-          if(age&&c!==3){const rem=session.remainingOf(x,y),T=v.age.turns;
-            if(T>0){ctx.strokeStyle=rem<=3?"#ad7654":"#4a8076";ctx.lineWidth=Math.max(1,radius*.09);
-              ctx.beginPath();ctx.arc(cx,cy,radius*1.16,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,rem/T)));ctx.stroke();}}
         }
+        if(age){const rem=session.remainingOf(x,y,p.layer),T=v.age.turns;
+            if(T>0 && Number.isFinite(rem)){ctx.strokeStyle=rem<=3?"#ad7654":"#4a8076";ctx.lineWidth=Math.max(1,radius*.09);
+              ctx.beginPath();ctx.arc(cx,cy,radius*1.16,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,rem/T)));ctx.stroke();}}
       }
-      if(p.layer==="top"){
+      if(p.layer==="top" && session.lastOutcome?.status===MoveStatus.Win && session.lastOutcome.line?.length){
         const lines=RuleEngine.fullScan(session.board,session.rules.winLength);
         for(const line of lines){
+          if (session.top[session.index(line.start[0],line.start[1])] !== session.winner) continue;
           const sx=line.start[0],sy=line.start[1],dx=line.dir[0],dy=line.dir[1];
           ctx.strokeStyle="rgba(220,170,60,.85)";ctx.lineWidth=Math.max(2,radius*.32);ctx.lineCap="round";
           ctx.beginPath();ctx.moveTo(px(sx),py(sy));ctx.lineTo(px(sx+dx*(line.length-1)),py(sy+dy*(line.length-1)));ctx.stroke();
@@ -25968,13 +26092,23 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     const kind = action.kind === 'swap' ? 'swapLines' : action.kind;
     const payload = Object.assign({},action,{z: s.variant2.float.on && action.layer === 'top' ? 1 : 0});
     if (kind === 'swapLines') { payload.orient = action.axis === 'col' || action.axis === 1 ? 1 : 0; payload.lineA=action.i; payload.lineB=action.j; }
+    if (this.tutActive && kind === 'swapLines') {
+      const trial = s.clone();
+      const outcome = trial.swapLines(payload.orient, payload.lineA, payload.lineB);
+      if (outcome.status !== MoveStatus.Rejected && !ui().tutorial.goal(this.tutIndex,trial)) {
+        const reason = ({zh:'这次交换未达成目标，请重新选两条线。',en:'Goal missed. Pick two other lines.',ja:'目標未達成です。もう一度2本選んでください。',ko:'다른 두 줄을 선택하세요.',ru:'Цель не достигнута. Выберите другие линии.',fr:'Objectif manqué. Choisissez deux autres lignes.'})[LANG];
+        ui().cancelSwap();
+        this.toast(reason,false);
+        return {ok:false,reason};
+      }
+    }
     const result = this.commit(kind,payload);
     if (!result.ok && result.reason) this.toast(result.reason,false);
     return result;
   };
   wrap('bindUi',function (old) {
     old.call(this);
-    byId('twoDSettings').classList.add('off');byId('twoDReplay').classList.add('off');
+    this.closeTwoDSettings();byId('twoDReplay').classList.add('off');
     byId('mode2d').addEventListener('click',()=>{this.setSetupMode(false);this.twoD=true;this.fourD=false;this.syncTwoDSetup();this.refreshSetupSummary();this.syncInscription();});
     const dimension = e => {
       const v=this.setupVariant2;
@@ -25988,8 +26122,8 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     byId('dim2Link').addEventListener('click',()=>{this.setupLink2=!this.setupLink2;if(this.setupLink2){this.setupVariant2.h=this.setupVariant2.w;this.setupVariant2.holes.randomCount=Math.min(Math.floor(this.setupVariant2.w*this.setupVariant2.h/15),this.setupVariant2.holes.randomCount);}this.syncTwoDSetup();this.refreshSetupSummary();});
     for (const key of ['holes','float','age']) byId('twoDToggle'+key).addEventListener('click',()=>{this.setupVariant2[key].on=!this.setupVariant2[key].on;this.syncTwoDSetup();this.refreshSetupSummary();});
     byId('twoDSettingsBtn').addEventListener('click',()=>this.openTwoDSettings(false));
-    byId('twoDSettingsClose').addEventListener('click',()=>byId('twoDSettings').classList.add('off'));
-    byId('twoDSettings').addEventListener('click',e=>{if(e.target===byId('twoDSettings'))byId('twoDSettings').classList.add('off');});
+    byId('twoDSettingsClose').addEventListener('click',()=>this.closeTwoDSettings());
+    byId('twoDSettings').addEventListener('click',e=>{if(e.target===byId('twoDSettings'))this.closeTwoDSettings();});
     byId('twoDSettingsSave').addEventListener('click',()=>this.saveTwoDSettings());
     byId('twoDAgeMode').addEventListener('change',()=>{byId('twoDTurns').disabled=byId('twoDAgeMode').value==='5';this.syncTwoDSettingsFields();});
     byId('twoDReplayClose').addEventListener('click',()=>{byId('twoDReplay').classList.add('off');this.replayViewing=false;});
@@ -26006,7 +26140,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
         e.preventDefault();e.stopPropagation();
         panel.classList.add('off');
         if(id==='twoDReplay')this.replayViewing=false;
-        else this.twoDSettingsNext=false;
+        else this.closeTwoDSettings();
         return;
       }
     });
@@ -26029,7 +26163,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     s.onReset.push(()=>{if(ui()?.session===s)ui().setSession(null);this.onReset();});
     s.onSetupChanged.push(()=>{this.onBoardChanged(false);this.maybeScheduleAi();});
   });
-  wrap('newGame',function (old,dims,first) {
+  wrap('newGame',function (old,dims,first,keepColor) {
     if (!this.twoD) { if(isSession2(this.session))this.session=null;const r=old.call(this,dims,first);this.syncTwoDScene();redraw3DLayers(this);return r; }
     this.cancelAiTimer();this.clearLocalLimitClock();this.hideBanner();
     const v=this.twoDConfig();v.holes.seed=(0x2d2026+this.startCount*2654435761)>>>0;
@@ -26038,7 +26172,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.isOnlineGame=false;this.gameTimed=!!this.setupTiming;
     this.recLimitSec=this.gameTimed&&this.setupLimit?this.clampSetupLimitSec(this.setupLimitSec):0;
     this.recId=null;this.recSession=null;this.recordEndReason=0;this.clockReady=true;
-    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=this.setupMyColor;
+    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=keepColor ?? this.setupMyColor;
     this.onBoardChanged(true);this.armLocalLimitClock();this.updateClockHud(true);this.maybeScheduleAi();
   });
   wrap('adoptSession',function (old,s) {this.twoD=isSession2(s);const r=old.call(this,s);this.syncTwoDScene();return r;});
@@ -26058,7 +26192,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   for(const name of ['drawLayerBase','drawLayerOverlay','drawStrip','drawTimeline','uploadGrid','uploadActiveGrid','uploadInstances','uploadHoverLines'])wrap(name,function(old,...a){if(isSession2(this.session))return;return old.apply(this,a);});
   wrap('draw3D',function(old,...a){if(isSession2(this.session)&&!this.setupOpen)return;return old.apply(this,a);});
   wrap('resize',function(old){old.call(this);if(this.twoDMounted&&!this.setupOpen)ui().resize();});
-  for(const name of ['openSetup','closeSetup'])wrap(name,function(old,...a){const r=old.apply(this,a);this.syncTwoDSetup();this.syncTwoDScene();return r;});
+  for(const name of ['enterSetup','closeSetup'])wrap(name,function(old,...a){const r=old.apply(this,a);this.syncTwoDSetup();this.syncTwoDScene();return r;});
   wrap('commitLocal',function(old,kind,payload){
     if(!isSession2(this.session))return old.call(this,kind,payload);
     const s=this.session,p=payload||{};let result;
@@ -26071,7 +26205,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('tryPlace',function(old,x,y){if(isSession2(this.session))return this.twoDAction({kind:'place',x,y});return old.call(this,x,y);});
   wrap('undo',function(old){if(isSession2(this.session)&&ui().swapPreview){ui().cancelSwap();return;}return old.call(this);});
   wrap('restart',function(old){if(!isSession2(this.session)||this.tutActive)return old.call(this);
-    this.startCount++;this.newGame(this.session.dims,this.session.firstPlayer);
+    this.startCount++;this.newGame(this.session.dims,this.session.firstPlayer,this.aiMyColor);
   });
   // 二维棋盘外观：底部「设置」打开的是同一个格线外观浮窗；setGridColor/Alpha
   // 原来只重画三维。这里补一次二维 setAppearance + render，拖动拉条时实时预览。
@@ -26081,7 +26215,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('setGridAlphaPercent',function(old,pct,save){const r=old.call(this,pct,save);refreshGrid2D(this);return r;});
   wrap('isAiTurn',function(old){const s=this.session;if(isSession2(s))return !!(this.aiMode&&!this.tutActive&&['Playing','Setup'].includes(s.status)&&s.currentPlayer===this.aiColor);return old.call(this);});
   wrap('runAi',function(old){
-    const s=this.session;if(!isSession2(s))return old.call(this);if(!this.isAiTurn())return;
+    const s=this.session;if(!isSession2(s))return old.call(this);if(!this.isAiTurn()){this.aiThinking=false;this.refreshTexts();return;}
     const action=ai2ChooseMove(s,{level:this.aiLevel,seed:(this.aiSeed+s.actionCount*2654435761+s.setupHoles.length)>>>0});
     if(action.kind==='place')s.place(action.x,action.y,action.layer);
     else if(action.kind==='placeHole')s.placeHole(action.x,action.y);
@@ -27278,7 +27412,7 @@ const Keymap = (() => {
   function key(id){return bindings[id];}
   function dirty(){return !!draft&&(defs.some(d=>draft[d[0]]!==bindings[d[0]])||(editing&&panel.querySelector('#keymapManual').value.trim()&&normalize(panel.querySelector('#keymapManual').value.trim())!==draft[editing]));}
   function save(id,raw){
-    const value=normalize(String(raw).trim());
+    const value=normalize(raw === ' ' ? raw : String(raw).trim());
     if(!draft)return word('请先打开自定义按键','Open key settings first');
     if(!valid(value))return word('请使用字母、数字、符号、方向键、Enter或Space。','Use a letter, digit, symbol, arrow, Enter or Space.');
     const used=defs.find(d=>d[0]!==id&&draft[d[0]]===value);
@@ -27384,8 +27518,8 @@ if (typeof document !== "undefined") {
       if (window.GomokuLoading) window.GomokuLoading.stop();
       const status = document.getElementById("bootStatus");
       if (status) status.style.display = "none";
-      document.documentElement.classList.remove("app-loading");
       if (window.GomokuIntro) window.GomokuIntro.ready(Game, InkField);
+      document.documentElement.classList.remove("app-loading");
     } catch (error) {
       const status = document.getElementById("bootStatus");
       if (window.GomokuLoading) window.GomokuLoading.stop();
@@ -28653,7 +28787,8 @@ function bindHigherMatch(container, onSwapFirst) {
   let yaw = .60, pitch = .43, zoom = 1, drag, visual;
   let aiTimer, clockTimer, deadlineTimer, moveNowTimer, best, aiSince = 0, epoch = 0;
   let gameStartedAt = null, startedAt = 0, finishedAt = null, phaseStart = 0;
-  const nowMs = () => Math.round(performance.now());
+  let pausedAt = null;
+  const nowMs = () => pausedAt ?? Math.round(performance.now());
   const worlds = Array.from({length: 3}, (_, i) => button('', () => view(i)));
   let layers, squares, lattice, middle;
   el.worlds.append(...worlds);
@@ -28691,6 +28826,9 @@ function bindHigherMatch(container, onSwapFirst) {
     return s.swapped ? opponentOf(initialCpuColor) : initialCpuColor;
   }
 
+  function inputBlocked() {
+    return pausedAt !== null || aiTurn();
+  }
   function aiTurn() {
     return active && s.result === null && settings.opponent === 'cpu' && s.turn === computer();
   }
@@ -28844,9 +28982,9 @@ function bindHigherMatch(container, onSwapFirst) {
     const title = element('strong', matchTitle());
     head.append(title);
     if (dimension === 7) {
-      const line = s.history.at(-1)?.events.find(e => e.kind === 'woven')?.line;
+      const line = inspectRef == null && s.history.at(-1)?.events.find(e => e.kind === 'woven')?.line;
       const ref = draft.main ?? inspectRef;
-      routes = line ? [{refs:line, color:s.result, count:5}] : HigherGame.weaveFocus(s, ref, 32)
+      routes = line ? [{refs:line, color:s.result, count:5}] : expired && ref == null ? [] : HigherGame.weaveFocus(s, ref, 32)
         .filter(candidate => ref != null || candidate.count >= 2);
       if (routeIndex >= routes.length) routeIndex = 0;
       route = routes[routeIndex];
@@ -29186,13 +29324,25 @@ function bindHigherMatch(container, onSwapFirst) {
   }
 
   function setMode(next) {
+    inspectRef = null;
+    routeIndex = 0;
     mode = next;
     draft = {};
     render();
   }
 
   function choose(ref) {
-    if (aiTurn() || s.result !== null || s.opening === 'swap') return;
+    if (s.strategy && dimension === 7) {
+      routeIndex = 0;
+      inspectRef = null;
+      if (s.cell(ref) || !s.empty(ref)) {
+        draft = {};
+        if (s.cell(ref) === BLACK || s.cell(ref) === WHITE) inspectRef = ref;
+        render();
+        return;
+      }
+    }
+    if (inputBlocked() || s.result !== null || s.opening === 'swap') return;
     if (!['solid', 'cloud', 'observe'].includes(mode)) return;
     if (s.offer) {
       if (!s.offer.refs.includes(ref)) {
@@ -29203,18 +29353,13 @@ function bindHigherMatch(container, onSwapFirst) {
       render();
       return;
     }
-    if (s.strategy && dimension === 7) {
-      routeIndex = 0;
-      inspectRef = null;
-      if (s.cell(ref)) {
-        draft = {};
-        inspectRef = ref;
-        render();
-        return;
-      }
-    }
     if (!s.empty(ref)) {
       el.preview.textContent = text('这个交点不可落子。请选择开放界的空位。', 'Choose an empty point in an open world.');
+      return;
+    }
+    if (draft.main === ref) {
+      if (mode === 'solid' && settings.confirm && previewPlan && !previewPlan.touching) play(selectedAction);
+      else if (mode !== 'solid' || draft.backup != null || s.shadows().has(ref)) setMode(mode);
       return;
     }
     const shadows = s.shadows();
@@ -29251,7 +29396,7 @@ function bindHigherMatch(container, onSwapFirst) {
 
   function canAutoSubmit() {
     return !s.offer && !settings.confirm && previewPlan && mode === 'solid' && !previewPlan.touching &&
-      s.gateChoices([draft.main]).length === 1;
+      (dimension === 7 || draft.gate != null) && s.gateChoices([draft.main]).length === 1;
   }
 
   function controls() {
@@ -29260,7 +29405,7 @@ function bindHigherMatch(container, onSwapFirst) {
     selectedAction = previewPlan = null;
     el.submitRow.hidden = false;
     el.commit.hidden = el.cancelDraft.hidden = false;
-    const busy = aiTurn(), ended = s.result !== null, names = actionNames(), r = s.resources[s.turn];
+    const busy = inputBlocked(), ended = s.result !== null, names = actionNames(), r = s.resources[s.turn];
     const label = (title, key, choices) => {
       if (!choices.length) return;
       if (!choices.some(([value]) => value === draft[key])) draft[key] = choices[0][0];
@@ -29374,7 +29519,7 @@ function bindHigherMatch(container, onSwapFirst) {
     }
     previewPlan = s.validate(selectedAction);
     el.commit.disabled = !previewPlan;
-    el.cancelDraft.disabled = !Object.keys(draft).length;
+    el.cancelDraft.disabled = draft.main == null && !['rotation','drift','anchor'].includes(mode);
     el.preview.textContent = note;
   }
 
@@ -29490,8 +29635,15 @@ function bindHigherMatch(container, onSwapFirst) {
         (achieved ? '' : text('。可重开比较另一种联约。', '. Restart to compare the other link.')) :
         task + ' ' + text('在乙界第 5 层选 (4,4,4) 与 (4,5,4)，经乙→甲与旧云关联。', 'On layer 5 of B, pick (4,4,4) then (4,5,4), and use B → A to link to the older cloud.');
     }
+    if (!achieved && dimension === 6 && cloudIds.size && s.result === null && s.clouds.some(c => cloudIds.has(c.id))) {
+      note = text('云已落下，请继续行棋，等待观测。','Keep playing until the cloud is observed.');
+    } else if (!achieved && mine.length && (dimension !== 6 || s.result !== null || !s.resources[BLACK].cloud || !s.isOpen(0)) &&
+        !(dimension === 5 && mine.some(e => e.action.main === point(0,4,1,2) && e.action.gate === 1) && s.result === null)) {
+      note = text('这次走法未完成练习。点击「重开」重新尝试。','Goal missed. Restart the exercise to try again.');
+    }
     el.lesson.replaceChildren(element('strong', achieved ? text('练习目标已达成', 'Practice goal complete') :
       text('实战练习', 'Match practice')), element('p', note));
+    if (!achieved && mine.length) el.lesson.append(button(document.getElementById('restartBtn').textContent, newGame));
     if (dimension === 7 && achieved && lessonGoal === 'either') {
       el.lesson.append(button(text('下一题：同时成五', 'Next: complete both lines'), () => { lessonGoal = 'both'; newGame(); }));
     }
@@ -29506,11 +29658,15 @@ function bindHigherMatch(container, onSwapFirst) {
     el.clock.hidden = !shown;
     if (!shown) return;
     const deadline = turnDeadline();
-    const now = Math.min(nowMs(), deadline ?? Infinity);
-    const total = (finishedAt ?? now) - gameStartedAt;
+    let now = nowMs();
+    now = Math.min(now, deadline ?? Infinity);
+    const total = (finishedAt ?? nowMs()) - gameStartedAt;
     const live = s.result === null ? Math.max(0, now - startedAt) : 0;
     const usage = [0, 0, 0];
-    for (const entry of s.history) usage[entry.color] += entry.dt || 0;
+    for (const entry of s.history) {
+      const color = entry.action.kind === 'swap' && entry.action.swap ? opponentOf(entry.color) : entry.color;
+      usage[color] += entry.dt || 0;
+    }
     if (expired) usage[expired] += Math.max(0, total - usage[BLACK] - usage[WHITE]);
     else if (s.result === null) usage[s.turn] += Math.max(0, now - phaseStart);
     el.clockBlack.textContent = Game.fmtElapsed(usage[BLACK]);
@@ -29535,11 +29691,17 @@ function bindHigherMatch(container, onSwapFirst) {
       deadlineTimer = setTimeout(expire, remaining);
       return;
     }
-    if (aiTurn() && best && !s.offer && s.validate(best)) {
+    // A throttled tab may deliver the deadline before the first AI slice.
+    if (aiTurn() && !best) best = search(s, Number(settings.level), settings.deep).next().value;
+    if (aiTurn() && best && s.validate(best)) {
       play(best, deadline);
       return;
     }
     expired = s.turn;
+    draft = {};
+    mode = 'solid';
+    inspectRef = route = null;
+    routeIndex = 0;
     s.concede();
     finishedAt = deadline;
     runTurn(deadline);
@@ -29577,6 +29739,7 @@ function bindHigherMatch(container, onSwapFirst) {
     el.undo.disabled = rollback.index >= s.history.length || rollback.observed;
     el.undo.title = rollback.observed ? text('观测结果已公开，本局不能撤回这一步。', 'The outcome has been revealed and cannot be undone in this match.') : '';
     if (rollback.observed) el.undo.textContent = text('悔棋（已观测）', 'Undo (revealed)');
+    el.swapFirst.hidden = teaching;
     el.playNow.hidden = !(aiTurn() && settings.deep && best && nowMs() - aiSince >= 10000);
     el.resetView.hidden = zoom === 1;
     clock();
@@ -29586,6 +29749,7 @@ function bindHigherMatch(container, onSwapFirst) {
     timeline();
     tutorialNote();
     if (field) el.fields.querySelector('[data-hm-field="' + field + '"]')?.focus({preventScroll: true});
+    if (document.activeElement === document.body && !container.closest('[inert]')) el.status.focus({preventScroll:true});
   }
 
   function stopAi() {
@@ -29596,10 +29760,10 @@ function bindHigherMatch(container, onSwapFirst) {
     best = null;
   }
 
-  function runTurn(at = nowMs(), continuing = false) {
+  function runTurn(at = nowMs(), continuing = false, resume = false) {
     stopAi();
     if (!continuing) startedAt = at;
-    phaseStart = at;
+    if (!resume) phaseStart = at;
     clearInterval(clockTimer);
     if (gameStartedAt !== null && s.result === null) clockTimer = setInterval(clock, 50);
     const deadline = turnDeadline() ?? Infinity;
@@ -29609,24 +29773,31 @@ function bindHigherMatch(container, onSwapFirst) {
     aiSince = startedAt;
     const step = () => {
       if (token !== epoch || !aiTurn()) return;
-      if (nowMs() >= deadline) { expire(); return; }
       const end = Math.min(deadline, nowMs() + 12);
       let result;
       do {
         result = task.next();
-        if (nowMs() >= deadline) { expire(); return; }
         if (result.value) best = result.value;
+        if (nowMs() >= deadline) { expire(); return; }
         if (result.done) { if (best) play(best); return; }
       } while (nowMs() < end);
       aiTimer = setTimeout(step, 0);
     };
     aiTimer = setTimeout(step, 150);
-    if (settings.deep) moveNowTimer = setTimeout(() => { if (token === epoch) render(); }, 10000);
+    if (settings.deep) {
+      const updatePlayNow = () => {
+        if (token !== epoch) return;
+        const left = 10000 - (nowMs() - aiSince);
+        if (left > 0 || !best) moveNowTimer = setTimeout(updatePlayNow, Math.max(50, left));
+        else render();
+      };
+      moveNowTimer = setTimeout(updatePlayNow, Math.max(0, 10000 - (nowMs() - aiSince)));
+    }
     render();
   }
 
   function play(action, atDeadline) {
-    if (!active || !action) return;
+    if (!active || pausedAt !== null || !action) return;
     const acceptedAt = atDeadline ?? nowMs();
     const deadline = turnDeadline();
     if (deadline !== null && atDeadline == null && acceptedAt >= deadline) {
@@ -29656,12 +29827,14 @@ function bindHigherMatch(container, onSwapFirst) {
   }
 
   function newGame() {
+    pausedAt = null;
     expired = null;
     gameStartedAt = finishedAt = null;
     el.lessonPanel.open = false;
     el.timelinePanel.open = false;
     el.recordsPanel.open = false;
-    s = teaching ? (settings.variant === 'strategy' ? HigherGame.strategyLesson(dimension) :
+    s =
+      teaching ? (settings.variant === 'strategy' ? HigherGame.strategyLesson(dimension) :
       dimension === 7 ? tacticalLesson(lessonGoal) : lesson(dimension)) :
       new Session({dimension, variant: settings.variant, first: Number(settings.first), extras: settings.extras, seed, params: settings.params});
     prepareBoard();
@@ -29689,7 +29862,7 @@ function bindHigherMatch(container, onSwapFirst) {
     event.preventDefault();
     if (!aiTurn()) play(selectedAction);
   });
-  el.cancelDraft.addEventListener('click', () => setMode(mode));
+  el.cancelDraft.addEventListener('click', () => setMode(['rotation','drift','anchor'].includes(mode) ? 'solid' : mode));
   el.playNow.addEventListener('click', () => {
     if (!el.playNow.hidden && aiTurn()) play(best);
   });
@@ -29716,13 +29889,14 @@ function bindHigherMatch(container, onSwapFirst) {
     draft = {};
     runTurn();
   });
-  el.restart.addEventListener('click', newGame);
+  el.restart.addEventListener('click', () => {
+    newGame();
+  });
   el.swapFirst.addEventListener('click', () => {
-    if (!teaching) {
-      settings.first = String(opponentOf(s.first));
-      if (settings.opponent === 'cpu') settings.order = settings.order === 'cpu' ? 'me' : 'cpu';
-      onSwapFirst(settings.first, settings.order);
-    }
+    if (teaching) return;
+    settings.first = String(opponentOf(s.first));
+    if (settings.opponent === 'cpu') settings.order = settings.order === 'cpu' ? 'me' : 'cpu';
+    onSwapFirst(settings.first, settings.order);
     newGame();
   });
   function setGhosts(value) { ghosts = value; applyAppearance(); }
@@ -29776,12 +29950,15 @@ function bindHigherMatch(container, onSwapFirst) {
     if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey ||
         event.target.closest?.('input, select, textarea, [contenteditable]')) return;
     const callbacks = {
-      undo: () => el.undo.click(), restart: () => el.restart.click(),
+      undo: () => el.undo.click(),
+      restart: () => {
+        el.restart.click();
+      },
       ghost: () => setGhosts(!ghosts), grid: toggleGrid,
       filter: () => setFilter(stoneFilter === WHITE ? 0 : stoneFilter + 1),
       prev: () => view(w, Math.max(0, z - 1)), next: () => view(w, Math.min(N - 1, z + 1)),
       rotate: () => {
-        if (aiTurn() || s.result !== null || s.opening || !s.resources[s.turn].rotation) return;
+        if (inputBlocked() || s.result !== null || s.opening || !s.resources[s.turn].rotation) return;
         if (mode === 'rotation' && previewPlan) play(selectedAction);
         else setMode('rotation');
       },
@@ -29795,8 +29972,24 @@ function bindHigherMatch(container, onSwapFirst) {
 
   return {
     get active() { return active; },
+    pauseLocal(blocked) {
+      if (!active || s.result !== null || blocked === (pausedAt !== null)) return;
+      if (blocked) {
+        pausedAt = nowMs();
+        stopAi();
+        clearInterval(clockTimer);
+      } else {
+        const frozen = pausedAt;
+        pausedAt = null;
+        const delay = nowMs() - frozen;
+        if (gameStartedAt !== null) gameStartedAt += delay;
+        phaseStart += delay;
+        startedAt += delay;
+        runTurn(nowMs(), true, true);
+      }
+    },
     start(nextDimension, options, practice) {
-      Game.higherMatchActive = active = true;
+      active = true;
       dimension = nextDimension;
       teaching = practice;
       lessonGoal = 'either';
@@ -29810,7 +30003,7 @@ function bindHigherMatch(container, onSwapFirst) {
     },
     end() {
       if (!active) return;
-      Game.higherMatchActive = active = false;
+      active = false;
       stopAi();
       clearInterval(clockTimer);
       container.hidden = true;
@@ -29900,7 +30093,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       pixels.data[offset + 2] = blue;
     }
     ctx.putImageData(pixels, 0, 0);
-    if (!reducedMotion.matches) frame = requestAnimationFrame(refresh);
+    if (!reducedMotion.matches && !dialog.classList.contains('hm-playing')) frame = requestAnimationFrame(refresh);
   }
   document.addEventListener('visibilitychange', refresh);
   reducedMotion.addEventListener('change', refresh);
@@ -30425,14 +30618,15 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   function syncPanels() {
     if (!screen.open) return;
     if (!Game.setupOpen) { screen.close(); return; }
-    const shown = mountedPanels.filter(({node}) => !node.hidden && !node.classList.contains('off') &&
+    const shown = mountedPanels.filter(({node, modal}) => modal && !node.hidden && !node.classList.contains('off') &&
       getComputedStyle(node).display !== 'none');
     const next = shown.sort((a, b) => Number(getComputedStyle(a.node).zIndex) - Number(getComputedStyle(b.node).zIndex)).at(-1);
     if (next === frontPanel) return;
     frontPanel = next;
     content.inert = !!next;
+    match.pauseLocal(!!next);
     if (next) {
-      if (!next.node.contains(document.activeElement)) byId(next.close)?.focus({preventScroll: true});
+      if (!next.node.contains(document.activeElement)) byId(next.focus)?.focus({preventScroll: true});
     } else {
       const target = panelReturnFocus?.isConnected && !panelReturnFocus.closest('[hidden]') ? panelReturnFocus : moreSummary;
       panelReturnFocus = null;
@@ -30448,7 +30642,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       ['keymapPanel','keymapBack'], ['quitPanel','quitNo'],
     ];
     // Move the originals, including their state and listeners, into this dialog's top layer.
-    mountedPanels = pairs.flatMap(([id, close]) => {
+    mountedPanels = pairs.flatMap(([id, close, focus = close, modal = true]) => {
       const node = byId(id);
       if (!node) return [];
       const marker = document.createComment(id);
@@ -30456,7 +30650,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       aux.append(node);
       const observer = new MutationObserver(syncPanels);
       observer.observe(node, {attributes: true, attributeFilter: ['class', 'hidden']});
-      return [{node, close, marker, observer}];
+      return [{node, close, focus, modal, marker, observer}];
     });
     setupObserver.observe(setup, {attributes: true, attributeFilter: ['class']});
   }
@@ -31124,6 +31318,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     entry.focus({preventScroll: true});
     content.inert = transitioning;
     screen.showModal();
+    InkField.stop();
     refreshAtmosphere();
     mountPanels();
     if (!resume) screen.scrollTop = 0;
@@ -31443,6 +31638,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   function matchLayout(playing) {
     content.classList.toggle('hm-active', playing);
     screen.classList.toggle('hm-playing', playing);
+    refreshAtmosphere();
     (playing ? matchNav : header).append(toolsNav);
   }
   function startMatch(practice) {
@@ -31505,12 +31701,13 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       if (!menu.contains(event.target)) menu.open = false;
     }
   });
-  screen.addEventListener('keydown', event => {
+  document.addEventListener('keydown', event => {
+    if (!screen.open || event.defaultPrevented || event.isComposing) return;
     if (frontPanel) {
       if (event.key === 'Escape') {
         event.preventDefault();
         event.stopPropagation();
-        byId(frontPanel.close)?.click();
+        if (frontPanel.close) byId(frontPanel.close)?.click();
       } else if (!aux.contains(event.target)) {
         event.stopPropagation();
       }
@@ -31523,6 +31720,7 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     }
     if(event.key==='Escape'&&!highTiming.hidden){
       event.preventDefault();
+      byId('highTimingSeconds').value = String(selections[focused].seconds);
       toggleHighTiming(false);
       byId('highTimingBtn').focus();
       return;
@@ -31534,6 +31732,11 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       menu.querySelector('summary').focus({preventScroll: true});
       return;
     }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (!event.repeat) back();
+      return;
+    }
     if (match.active) { match.handleKey(event); return; }
     if (!(modeNav.contains(event.target) || wheel.contains(event.target)) ||
         !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
@@ -31543,6 +31746,8 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
   });
   screen.addEventListener('close', () => {
     if (screen.open) return;
+    if (Game.setupOpen && !window.GomokuIntro?.active) InkField.start();
+    if (Game.previewPaused) { Game.previewPaused=false; Game.lastFrameT=0; Game.loop(); }
     resetModeTransition();
     cancelAnimationFrame(wheelFrame);
     clearTimeout(wheelTimer);

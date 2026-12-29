@@ -5,7 +5,7 @@ const D2_LABELS = {
   link2: ['双轴联动','Link both axes','二軸連動','두 축 연동','Связать оси','Lier les axes'],
   spinSummary: ['每落 {n} 子可转动一层','Rotate a layer after {n} placements','{n} 手ごとに一層回転','{n}수마다 한 층 회전','Поворот слоя через {n} ходов','Tourner une couche après {n} poses'],
   spinCompact: ['转动冷却 {n} 手','Rotation cooldown {n}','回転待ち {n} 手','회전 대기 {n}수','Пауза поворота {n}','Délai de rotation {n}'],
-  wrapSummary: ['六面贯通 · 边界相连','Six faces joined · Edges wrap','六面貫通・境界がつながる','여섯 면 연결 · 경계 연결','Грани соединены · Сквозные края','Six faces reliées · Bords connectés'],
+  wrapSummary: ['相对的两面连在一起','Six faces joined · Edges wrap','六面貫通・境界がつながる','여섯 면 연결 · 경계 연결','Грани соединены · Сквозные края','Six faces reliées · Bords connectés'],
   settings: ['二维设置','2D settings','二次元の設定','2D 설정','Настройки 2D','Réglages 2D'],
   holes: ['黑洞奇点','Black holes','ブラックホール','블랙홀','Чёрные дыры','Trous noirs'],
   float: ['浮空连珠','Floating stones','浮遊連珠','공중 오목','Два слоя','Deux couches'],
@@ -36,7 +36,7 @@ const D2_LABELS = {
   waiting: ['等待对方操作','Waiting for the other player','相手の操作を待っています','상대 차례입니다','Ожидание соперника','Au tour de l’adversaire'],
   aiTurn: ['深度思考中…','Deep in thought…','深く考えています…','깊이 생각 중…','Идёт глубокий расчёт…','Réflexion approfondie…'],
   invalid: ['设置超出允许范围','Settings are outside the allowed range','設定が許容範囲外です','설정 범위를 벗어났습니다','Недопустимые настройки','Réglages hors limites'],
-  classicRule: ['横、竖、两斜方向连五。先手必须恰好五连，六连及以上判负；后手五连及以上获胜。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
+  classicRule: ['横、竖、斜着连都算。先手正好连五才赢，连六个或更多就输。后手连五个或更多就赢。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
   swap: ['交换','Swap','交換','교환','Обмен','Échange'],
   base: ['地基','Foundation','土台','기초','Основание','Fondation'],
   top: ['顶层','Top','上層','윗층','Верх','Dessus'],
@@ -126,6 +126,11 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   };
   wrap('syncExtraRow',function(old,...args){old.apply(this,args);this.syncThreeDParams();});
   wrap('setSetupCool',function(old,n){old.call(this,n);this.syncThreeDParams();});
+  Game.closeTwoDSettings = function () {
+    byId('twoDSettings').classList.add('off');
+    this.twoDSettingsNext = false;
+    this.twoDSettingsDraft = null;
+  };
   Game.openTwoDSettings = function (onlineNext) {
     this.twoDSettingsNext = !!onlineNext;
     const v = onlineNext && isSession2(this.session) ? (this.nextConfig && this.nextConfig.variant || this.session.variant2) : this.setupVariant2;
@@ -178,7 +183,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     if (!check.ok) { byId('twoDSettingsError').textContent = d2Text('invalid'); return; }
     if (this.twoDSettingsNext) {
     } else this.setupVariant2 = v;
-    byId('twoDSettings').classList.add('off');
+    this.closeTwoDSettings();
     this.syncTwoDSetup(); this.refreshSetupSummary();
   };
   // 二维→三维切换时，三维的层视图画布可能停在 1×1（二维期间被隐藏后没有重新量尺寸）。
@@ -224,7 +229,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       const step=Math.min((p.w-pad*2)/Math.max(1,w-1),(p.h-pad*2)/Math.max(1,h-1));
       const left=p.x+(p.w-(w-1)*step)/2,bottom=p.y+(p.h+(h-1)*step)/2;
       const px=(x)=>left+x*step,py=(y)=>bottom-y*step;
-      if(game.gridAlpha!==0){
+      if(game.gridVisible!==false && game.gridAlpha!==0){
         ctx.save();ctx.globalAlpha=game.gridAlpha==null?.4:Math.max(0,Math.min(1,game.gridAlpha));
         ctx.strokeStyle=game.flatGridColor||"#566a62";ctx.lineWidth=1;ctx.beginPath();
         for(let x=0;x<w;x++){ctx.moveTo(px(x),py(0));ctx.lineTo(px(x),py(h-1));}
@@ -238,16 +243,12 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
       for(let y=0;y<h;y+=stride)ctx.fillText(String(y),p.x+14,py(y));
       for(let y=0;y<h;y++)for(let x=0;x<w;x++){
         const k=session.index(x,y),cx=px(x),cy=py(y);
-        if(session.hole[k]){
-          if(p.layer==="base"){
-            ctx.strokeStyle="#a35948";ctx.lineWidth=Math.max(1.2,radius*.16);
-            ctx.beginPath();ctx.moveTo(cx-radius*.5,cy-radius*.5);ctx.lineTo(cx+radius*.5,cy+radius*.5);
-            ctx.moveTo(cx+radius*.5,cy-radius*.5);ctx.lineTo(cx-radius*.5,cy+radius*.5);ctx.stroke();
-          }else drawExportHole(ctx,cx,cy,radius);
+        if (session.hole[k] && p.layer !== 'base') {
+          drawExportHole(ctx,cx,cy,radius);
           continue;
         }
         if(p.layer==="base"){
-          if(!session.base[k])continue;
+          if(session.base[k]) {
           ctx.beginPath();ctx.arc(cx,cy,radius*.82,0,Math.PI*2);ctx.fillStyle="#a9afa0";ctx.fill();
           ctx.strokeStyle="#747e70";ctx.lineWidth=1;ctx.stroke();
           drawExportOwnerRing(ctx,cx,cy,radius*.82,session.baseOwner[k]);
@@ -255,20 +256,28 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
           ctx.fillStyle=session.baseOwner[k]===BLACK?"#f5efe0":"#22302e";
           ctx.font=Math.max(9,radius*.8)+"px system-ui,sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
           ctx.fillText(String(life),cx,cy);
+          }
+          if (session.hole[k]) {
+            ctx.strokeStyle="#a35948";ctx.lineWidth=Math.max(1.2,radius*.16);
+            ctx.beginPath();ctx.moveTo(cx-radius*.5,cy-radius*.5);ctx.lineTo(cx+radius*.5,cy+radius*.5);
+            ctx.moveTo(cx+radius*.5,cy-radius*.5);ctx.lineTo(cx-radius*.5,cy+radius*.5);ctx.stroke();
+          }
+          if (!session.base[k]) continue;
         }else{
           const c=session.top[k];if(!c)continue;
           const gray=c===3,fill=gray?"#b2b2a8":c===BLACK?"#293636":"#fbf8eb",edge=gray?"#a28661":c===BLACK?"#182526":"#66736d";
           ctx.beginPath();ctx.arc(cx,cy,radius,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
           ctx.strokeStyle=edge;ctx.lineWidth=Math.max(1,radius*.08);ctx.stroke();
           if(float)drawExportOwnerRing(ctx,cx,cy,radius,session.baseOwner[k]);
-          if(age&&c!==3){const rem=session.remainingOf(x,y),T=v.age.turns;
-            if(T>0){ctx.strokeStyle=rem<=3?"#ad7654":"#4a8076";ctx.lineWidth=Math.max(1,radius*.09);
-              ctx.beginPath();ctx.arc(cx,cy,radius*1.16,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,rem/T)));ctx.stroke();}}
         }
+        if(age){const rem=session.remainingOf(x,y,p.layer),T=v.age.turns;
+            if(T>0 && Number.isFinite(rem)){ctx.strokeStyle=rem<=3?"#ad7654":"#4a8076";ctx.lineWidth=Math.max(1,radius*.09);
+              ctx.beginPath();ctx.arc(cx,cy,radius*1.16,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,Math.min(1,rem/T)));ctx.stroke();}}
       }
-      if(p.layer==="top"){
+      if(p.layer==="top" && session.lastOutcome?.status===MoveStatus.Win && session.lastOutcome.line?.length){
         const lines=RuleEngine.fullScan(session.board,session.rules.winLength);
         for(const line of lines){
+          if (session.top[session.index(line.start[0],line.start[1])] !== session.winner) continue;
           const sx=line.start[0],sy=line.start[1],dx=line.dir[0],dy=line.dir[1];
           ctx.strokeStyle="rgba(220,170,60,.85)";ctx.lineWidth=Math.max(2,radius*.32);ctx.lineCap="round";
           ctx.beginPath();ctx.moveTo(px(sx),py(sy));ctx.lineTo(px(sx+dx*(line.length-1)),py(sy+dy*(line.length-1)));ctx.stroke();
@@ -305,13 +314,23 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     const kind = action.kind === 'swap' ? 'swapLines' : action.kind;
     const payload = Object.assign({},action,{z: s.variant2.float.on && action.layer === 'top' ? 1 : 0});
     if (kind === 'swapLines') { payload.orient = action.axis === 'col' || action.axis === 1 ? 1 : 0; payload.lineA=action.i; payload.lineB=action.j; }
+    if (this.tutActive && kind === 'swapLines') {
+      const trial = s.clone();
+      const outcome = trial.swapLines(payload.orient, payload.lineA, payload.lineB);
+      if (outcome.status !== MoveStatus.Rejected && !ui().tutorial.goal(this.tutIndex,trial)) {
+        const reason = ({zh:'这次交换未达成目标，请重新选两条线。',en:'Goal missed. Pick two other lines.',ja:'目標未達成です。もう一度2本選んでください。',ko:'다른 두 줄을 선택하세요.',ru:'Цель не достигнута. Выберите другие линии.',fr:'Objectif manqué. Choisissez deux autres lignes.'})[LANG];
+        ui().cancelSwap();
+        this.toast(reason,false);
+        return {ok:false,reason};
+      }
+    }
     const result = this.commit(kind,payload);
     if (!result.ok && result.reason) this.toast(result.reason,false);
     return result;
   };
   wrap('bindUi',function (old) {
     old.call(this);
-    byId('twoDSettings').classList.add('off');byId('twoDReplay').classList.add('off');
+    this.closeTwoDSettings();byId('twoDReplay').classList.add('off');
     byId('mode2d').addEventListener('click',()=>{this.setSetupMode(false);this.twoD=true;this.fourD=false;this.syncTwoDSetup();this.refreshSetupSummary();this.syncInscription();});
     const dimension = e => {
       const v=this.setupVariant2;
@@ -325,8 +344,8 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     byId('dim2Link').addEventListener('click',()=>{this.setupLink2=!this.setupLink2;if(this.setupLink2){this.setupVariant2.h=this.setupVariant2.w;this.setupVariant2.holes.randomCount=Math.min(Math.floor(this.setupVariant2.w*this.setupVariant2.h/15),this.setupVariant2.holes.randomCount);}this.syncTwoDSetup();this.refreshSetupSummary();});
     for (const key of ['holes','float','age']) byId('twoDToggle'+key).addEventListener('click',()=>{this.setupVariant2[key].on=!this.setupVariant2[key].on;this.syncTwoDSetup();this.refreshSetupSummary();});
     byId('twoDSettingsBtn').addEventListener('click',()=>this.openTwoDSettings(false));
-    byId('twoDSettingsClose').addEventListener('click',()=>byId('twoDSettings').classList.add('off'));
-    byId('twoDSettings').addEventListener('click',e=>{if(e.target===byId('twoDSettings'))byId('twoDSettings').classList.add('off');});
+    byId('twoDSettingsClose').addEventListener('click',()=>this.closeTwoDSettings());
+    byId('twoDSettings').addEventListener('click',e=>{if(e.target===byId('twoDSettings'))this.closeTwoDSettings();});
     byId('twoDSettingsSave').addEventListener('click',()=>this.saveTwoDSettings());
     byId('twoDAgeMode').addEventListener('change',()=>{byId('twoDTurns').disabled=byId('twoDAgeMode').value==='5';this.syncTwoDSettingsFields();});
     byId('twoDReplayClose').addEventListener('click',()=>{byId('twoDReplay').classList.add('off');this.replayViewing=false;});
@@ -343,7 +362,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
         e.preventDefault();e.stopPropagation();
         panel.classList.add('off');
         if(id==='twoDReplay')this.replayViewing=false;
-        else this.twoDSettingsNext=false;
+        else this.closeTwoDSettings();
         return;
       }
     });
@@ -366,7 +385,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     s.onReset.push(()=>{if(ui()?.session===s)ui().setSession(null);this.onReset();});
     s.onSetupChanged.push(()=>{this.onBoardChanged(false);this.maybeScheduleAi();});
   });
-  wrap('newGame',function (old,dims,first) {
+  wrap('newGame',function (old,dims,first,keepColor) {
     if (!this.twoD) { if(isSession2(this.session))this.session=null;const r=old.call(this,dims,first);this.syncTwoDScene();redraw3DLayers(this);return r; }
     this.cancelAiTimer();this.clearLocalLimitClock();this.hideBanner();
     const v=this.twoDConfig();v.holes.seed=(0x2d2026+this.startCount*2654435761)>>>0;
@@ -375,7 +394,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     this.isOnlineGame=false;this.gameTimed=!!this.setupTiming;
     this.recLimitSec=this.gameTimed&&this.setupLimit?this.clampSetupLimitSec(this.setupLimitSec):0;
     this.recId=null;this.recSession=null;this.recordEndReason=0;this.clockReady=true;
-    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=this.setupMyColor;
+    this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=keepColor ?? this.setupMyColor;
     this.onBoardChanged(true);this.armLocalLimitClock();this.updateClockHud(true);this.maybeScheduleAi();
   });
   wrap('adoptSession',function (old,s) {this.twoD=isSession2(s);const r=old.call(this,s);this.syncTwoDScene();return r;});
@@ -395,7 +414,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   for(const name of ['drawLayerBase','drawLayerOverlay','drawStrip','drawTimeline','uploadGrid','uploadActiveGrid','uploadInstances','uploadHoverLines'])wrap(name,function(old,...a){if(isSession2(this.session))return;return old.apply(this,a);});
   wrap('draw3D',function(old,...a){if(isSession2(this.session)&&!this.setupOpen)return;return old.apply(this,a);});
   wrap('resize',function(old){old.call(this);if(this.twoDMounted&&!this.setupOpen)ui().resize();});
-  for(const name of ['openSetup','closeSetup'])wrap(name,function(old,...a){const r=old.apply(this,a);this.syncTwoDSetup();this.syncTwoDScene();return r;});
+  for(const name of ['enterSetup','closeSetup'])wrap(name,function(old,...a){const r=old.apply(this,a);this.syncTwoDSetup();this.syncTwoDScene();return r;});
   wrap('commitLocal',function(old,kind,payload){
     if(!isSession2(this.session))return old.call(this,kind,payload);
     const s=this.session,p=payload||{};let result;
@@ -408,7 +427,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('tryPlace',function(old,x,y){if(isSession2(this.session))return this.twoDAction({kind:'place',x,y});return old.call(this,x,y);});
   wrap('undo',function(old){if(isSession2(this.session)&&ui().swapPreview){ui().cancelSwap();return;}return old.call(this);});
   wrap('restart',function(old){if(!isSession2(this.session)||this.tutActive)return old.call(this);
-    this.startCount++;this.newGame(this.session.dims,this.session.firstPlayer);
+    this.startCount++;this.newGame(this.session.dims,this.session.firstPlayer,this.aiMyColor);
   });
   // 二维棋盘外观：底部「设置」打开的是同一个格线外观浮窗；setGridColor/Alpha
   // 原来只重画三维。这里补一次二维 setAppearance + render，拖动拉条时实时预览。
@@ -418,7 +437,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('setGridAlphaPercent',function(old,pct,save){const r=old.call(this,pct,save);refreshGrid2D(this);return r;});
   wrap('isAiTurn',function(old){const s=this.session;if(isSession2(s))return !!(this.aiMode&&!this.tutActive&&['Playing','Setup'].includes(s.status)&&s.currentPlayer===this.aiColor);return old.call(this);});
   wrap('runAi',function(old){
-    const s=this.session;if(!isSession2(s))return old.call(this);if(!this.isAiTurn())return;
+    const s=this.session;if(!isSession2(s))return old.call(this);if(!this.isAiTurn()){this.aiThinking=false;this.refreshTexts();return;}
     const action=ai2ChooseMove(s,{level:this.aiLevel,seed:(this.aiSeed+s.actionCount*2654435761+s.setupHoles.length)>>>0});
     if(action.kind==='place')s.place(action.x,action.y,action.layer);
     else if(action.kind==='placeHole')s.placeHole(action.x,action.y);

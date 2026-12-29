@@ -575,12 +575,14 @@ step("三维棋子实例跟着棋盘走 + 切片模式真的不画被切掉的�
   if (Game.ghCount !== 2)
     throw new Error("非当前层的子应成为幽灵子（1 颗幽灵 + 1 个光晕 = 2），实际 " + Game.ghCount);
 
-  // 切片模式：z > 当前层的棋子完全不画，gh 里只剩最后一手的光晕
+  // 被切掉的棋子和最后一手标记必须同步消失，换层后应一同恢复。
   Game.setGhostMode(false);
-  if (Game.opqCount !== 1) throw new Error("切片模式：当前层应仍然不透明，实际 " + Game.opqCount);
-  if (Game.ghCount !== 1)
-    throw new Error("切片模式：被切掉的那一层必须一颗都不画（gh 应只剩光晕 1），实际 " + Game.ghCount);
-
+  if (Game.opqCount !== 1 || Game.ghCount !== 0)
+    throw new Error("切片模式不能留下悬空光晕");
+  Game.setActiveLayer(1);
+  if (Game.opqCount !== 2 || Game.ghCount !== 1)
+    throw new Error("恢复最后一手所在层时必须同时恢复光晕");
+  Game.setActiveLayer(0);
   Game.setGhostMode(true);
 });
 
