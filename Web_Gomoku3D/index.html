@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.3.6">
+<meta name="application-version" content="5.3.7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -4294,6 +4294,142 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
   #introScreen #introCanvas.orbit-mode {touch-action:pan-y pinch-zoom;}
 }
 </style>
+<style id="setup-alignment">
+/* 开局设置。使用蒙版，切换语言更新 textContent 时图标仍然保留。 */
+:is(#setup,#highSetup) {
+  --option-h:40px; --option-r:8px; --option-gap:8px;
+}
+#setup {
+  --setup-gap:12px; --row-space:var(--option-gap);
+  --cool3d-take:calc(var(--option-h) + var(--setup-gap));
+}
+#setup #setupSub {display:none}
+#setup :is(.titleRow,#setupModes) {margin-bottom:4px}
+#setup #setupModes {gap:var(--option-gap)}
+#setup #setupModes #higherDimensions {background:var(--paper-button);color:var(--ink-dark);border-color:var(--paper-line)}
+#setup #setupModes #higherDimensions:hover {background:var(--ink-wash);border-color:var(--accent)}
+#setup :is(#firstRow,#aiRow) button,
+#setup #dimsSlot :is(.dimInput,#dimCube,#dim2Link),
+#setup :is(#extraRow,#twoDOptions) .extraBtn,
+#setup :is(#coolRow,#phaseRow) input.dimInput,
+#setup #ruleActions button, #highSetup :is(.high-rule-actions,.high-choices) button {
+  min-height:var(--option-h); border-radius:var(--option-r); box-sizing:border-box;
+}
+#setup #setupModes button,#setup #startRow button,#setup #orderRow button {border-radius:var(--option-r)}
+#setup #startRow button {min-height:48px}
+#setup #extraRow,#setup #ruleWrap,#setup #startRow {gap:var(--option-gap)}
+#setup .twoDOptionRow + .twoDOptionRow {margin-top:var(--option-gap)}
+#setup :is(#firstRow,#aiRow) button,
+#highSetup .high-choices button,#setup #ruleActions button,#highSetup .high-rule-actions button {
+  display:inline-flex;align-items:center;justify-content:center;gap:var(--option-gap);line-height:1.35;
+}
+#setup #ruleActions,#highSetup .high-rule-actions {
+  width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--option-gap);
+}
+#setup #ruleActions button,#highSetup .high-rule-actions button {
+  width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;padding-inline:6px;
+}
+#setup :is(#ruleNote,#twoDRuleNote) {color:#574d40;text-align:center;text-wrap:balance}
+#setup #sizeSummary {align-content:safe center}
+#setup .extraBtn .extraLabel {display:inline-flex;align-items:center;gap:var(--option-gap);text-align:left}
+#setup :is(#firstRow,#aiRow) button,#setup #ruleActions button,#setup .extraBtn {
+  transition:background-color .16s,border-color .16s,box-shadow .16s;
+}
+#setup button:enabled:active {box-shadow:inset 0 1px 4px #24394730}
+:is(#setup,#highSetup) button:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+@media (max-height:835px),(max-width:560px) {
+  #setup {--setup-gap:8px}
+  #setup :is(.titleRow,#setupModes) {margin-bottom:0}
+}
+@media (pointer:coarse),(max-width:560px) {
+  :is(#setup,#highSetup) {--option-h:44px}
+}
+@media (max-width:560px),(max-height:700px) {
+  #setup #setupModes {gap:6px}
+  #setup .extraBtn .extraLabel,#setup #ruleActions button {gap:5px}
+  #setup :is(#ruleNote,#twoDRuleNote) {text-align:left;text-wrap:pretty}
+}
+@media (prefers-reduced-motion:reduce) {
+  #setup :is(#firstRow,#aiRow) button,#setup #ruleActions button,#setup .extraBtn {transition:none}
+}
+#aiHuman,[data-high-value="human"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M16 20v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M14 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M17 4a3.5 3.5 0 0 1 0 6.5M18 14a4 4 0 0 1 3 4v2'/%3E%3C/svg%3E")}
+#aiCpu,[data-high-value="cpu"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 3v4M10 3h2M5 7h14q2 0 2 2v9q0 2-2 2H5q-2 0-2-2V9q0-2 2-2ZM8 12v2m8-2v2M10 17h4'/%3E%3C/svg%3E")}
+#optSpinBtn,[data-demo3="spin"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 10a9 9 0 0 1 16-4l2 3m0-5v5h-5M21 14a9 9 0 0 1-16 4l-2-3m0 5v-5h5M9 9h6v6H9z'/%3E%3C/svg%3E")}
+#optWrapBtn,[data-demo3="wrap"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M6 8V4h12v4M6 16v4h12v-4M2 12h20M5 9l-3 3 3 3M19 9l3 3-3 3'/%3E%3C/svg%3E")}
+#twoDToggleholes,[data-demo2="hole"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M21 12a9 9 0 1 1-9-9 6 6 0 1 1-6 6 4 4 0 1 1 4 4'/%3E%3C/svg%3E")}
+#twoDTogglefloat,[data-demo2="float"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 3 2 8l10 5 10-5zM2 13l10 5 10-5M2 17l10 5 10-5'/%3E%3C/svg%3E")}
+#twoDToggleage,[data-demo2="age"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M5 3h14M5 21h14M7 3v4c0 3 4 3 5 5-1 2-5 2-5 5v4M17 3v4c0 3-4 3-5 5 1 2 5 2 5 5v4M9 18h6'/%3E%3C/svg%3E")}
+#timingBtn,#highTimingBtn {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0M10 2h4m-2 0v4m6 2 2-2M12 14l3-4'/%3E%3C/svg%3E")}
+#confirmMoveBtn,#highConfirmMove {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M2 12l5 5L17 7M11 16l2 2 9-10'/%3E%3C/svg%3E")}
+
+#setup .extraBtn .extraLabel::before,#setup #aiRow button::before,
+#highSetup [data-high-field="opponent"]::before,
+#setup #ruleActions button::before,#highSetup .high-rule-actions button::before {
+  content:"";flex:none;width:18px;height:18px;background:currentColor;mask:var(--choice-icon) center/contain no-repeat;
+}
+
+/* 玩法介绍与开局选项共用图标。焦点返回讲解入口时用文字下划线。 */
+#introScreen .journey-knowledge-button:focus {
+  outline:none;box-shadow:none;
+}
+html.keyboard-nav #introScreen .journey-knowledge-button:focus-visible {
+  color:var(--rouge);text-decoration:underline;text-underline-offset:4px;
+}
+#introScreen .journey-knowledge-button {-webkit-tap-highlight-color:transparent}
+#introScreen .story-actions {gap:12px}
+#introScreen .story-actions button,#introScreen .intro-topnav #introTopEnter {border-radius:6px}
+#introScreen .journey-tabs button {min-width:0;gap:6px;padding-block:5px}
+#introScreen .journey-tabs button::before {
+  content:"";width:17px;height:17px;flex:none;background:currentColor;mask:var(--choice-icon) center/contain no-repeat;
+}
+@media(max-width:760px) {
+  #introScreen .story-actions {gap:10px}
+  #introScreen .journey-tabs button {gap:4px;font-size:clamp(12px,3.3vw,14px)}
+  #introScreen .journey-tabs button::before {width:15px;height:15px}
+  #introScreen #intro2D .journey-tabs button {font-size:clamp(11px,3.1vw,13px)}
+}
+@media(max-width:374px) {
+  #introScreen #intro2D .journey-tabs button {flex-direction:column;gap:3px}
+}
+@media(max-width:760px) {
+  #introScreen .journey-section:not(:lang(zh)) .journey-tabs button {flex-direction:column;gap:2px}
+}
+@media(max-width:760px) and (max-height:740px) {
+  #introScreen .journey-section:not(:lang(zh)) .journey-tabs button::before {display:none}
+}
+#setup #twoDOptions .twoDOptionRow {height:var(--option-h)}
+#setup #opponentSlot:has(#aiLevelRow.hide) {
+  height:20px;min-height:20px;grid-template-rows:20px;overflow:hidden;
+}
+#setup .titleRow .seal {margin-top:0;align-self:center;transform:translateY(-10px)}
+#setup #setupModes #higherDimensions:not(:hover) {color:inherit}
+#setup #setupModes button {line-height:1.35}
+#setup #extraRow .extraBtn .extraLabel {transform:none}
+#setup #startBtn:focus-visible,#highSetup #highBack:focus-visible {outline:none}
+html.keyboard-nav :is(#setup #startBtn,#highSetup #highBack):focus-visible {text-decoration:underline;text-underline-offset:4px}
+html:not(.keyboard-nav) #introScreen button:focus-visible {outline:none}
+#highSetup .high-choices [data-high-field="first"]::before {
+  content:"";flex:none;width:13px;height:13px;border:1px solid #948772;border-radius:50%;background:#fffdf8;
+}
+#highSetup .high-choices [data-high-field="first"][data-high-value="1"]::before {background:#292723}
+#highSetup .high-choices {gap:var(--option-gap)}
+#highSetup .high-rule-actions :is(#highTimingBtn,#highConfirmMove) {border-radius:var(--option-r)}
+#introScreen #intro7D .journey-scene-status:lang(zh) {font-variant-numeric:tabular-nums}
+@media(min-width:561px) {
+  #topRight > button,#topRight #compactNav > summary,#introReopen {min-height:38px;box-sizing:border-box}
+}
+[data-demo2="combo"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M14 3a9 9 0 1 0 7 10M10 7a5 5 0 1 0 5 8M17 4v6m-3-3h6'/%3E%3C/svg%3E")}
+[data-demo3="line"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 21 21 3M3 16v5h5M16 3h5v5M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'/%3E%3C/svg%3E")}
+[data-tempo="normal"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M6 4v16l13-8z'/%3E%3C/svg%3E")}
+[data-tempo="slow"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 5 3 12l9 7zM21 5l-9 7 9 7z'/%3E%3C/svg%3E")}
+[data-tempo="fast"] {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 5v14l9-7zM12 5v14l9-7z'/%3E%3C/svg%3E")}
+#intro5D .journey-tabs button:first-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M3 12h17m-6-6 6 6-6 6M4 6v12'/%3E%3C/svg%3E")}
+#intro5D .journey-tabs button:last-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6'/%3E%3C/svg%3E")}
+#intro6D .journey-tabs button:first-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 2v20M9 8H3v8h6zM15 8h6v8h-6z'/%3E%3C/svg%3E")}
+#intro6D .journey-tabs button:last-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M12 2v20M9 4H3v6h6zM15 14h6v6h-6z'/%3E%3C/svg%3E")}
+#intro7D .journey-tabs button:first-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M4 12h16M10 6v12m4-12v12'/%3E%3C/svg%3E")}
+#intro7D .journey-tabs button:last-child {--choice-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round' d='M4 12h16M12 6v12'/%3E%3C/svg%3E")}
+</style>
 </head>
 <body class="paper">
 <!-- INTRO-SURFACE-BEGIN -->
@@ -4386,8 +4522,8 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
       <p class="journey-lead" data-j="twoLead">黑洞改变落点，地基托起棋子，时间改变局势。二维，也可以步步意外。</p></div>
       <div class="study-text">
         <div class="journey-tabs" role="group" aria-label="二维附加玩法"><button type="button" data-demo2="hole" aria-pressed="true" data-j="hole">黑洞奇点</button><button type="button" data-demo2="float" aria-pressed="false" data-j="float">浮空连珠</button><button type="button" data-demo2="age" aria-pressed="false" data-j="age">刹那昙花</button><button type="button" data-demo2="combo">黑洞＋昙花</button></div>
-      <h3 id="journey2Name">把黑洞，移到下一处。</h3>
-      <p id="journey2Desc" class="journey-description">交换两行，只移动黑洞。移入黑洞的顶子被吞掉，其余棋子留在原位。</p>
+      <h3 id="journey2Name">黑洞能吞掉棋子</h3>
+      <p id="journey2Desc" class="journey-description">交换两行时，只有黑洞会移动。它会吞掉新位置上的顶子。</p>
       <div class="story-actions"><button id="journey2Action" type="button" class="journey-action"><span>交换两行</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></button><button type="button" class="story-choose" data-pick-dim="2d"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
       <p class="journey-rule-note" id="journey2Note">正式对局中，交换需要完成落子冷却。</p>
       <button type="button" data-knowledge="two" class="journey-knowledge-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg><span data-j="learn2">什么是黑洞？</span></button>
@@ -4407,14 +4543,14 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
       <p class="journey-lead" data-j="threeLead">沿着十三个方向寻找五连。还可以转动一层棋盘，或者把相对的边界接起来。</p></div>
       <div class="study-text">
         <div class="journey-tabs journey-feature-choices" role="group" aria-label="三维玩法"><button type="button" data-demo3="line" aria-pressed="true"><span data-j="spaceLine">十三向连五</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-demo3="spin" aria-pressed="false"><span data-j="spin">魔方旋转</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" data-demo3="wrap" aria-pressed="false"><span data-j="wrap">空间贯通</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button></div>
-        <h3 id="journey3Name">一条线，可以穿过不同层。</h3><p id="journey3Desc" class="journey-description">轴向、面对角与体对角，共十三个成线方向。换个角度，找出藏在空间里的联系。</p>
-        <div class="story-actions"><button id="journey3Action" type="button" class="journey-action"><span>追踪空间五连</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" class="story-choose" data-pick-dim="3d"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
+        <h3 id="journey3Name">为什么有十三个方向？</h3><p id="journey3Desc" class="journey-description">沿边有 3 个方向，沿面的对角线有 6 个，穿过立方体的对角线还有 4 个。</p>
+        <div class="story-actions"><button id="journey3Action" type="button" class="journey-action"><span>连线看看</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg></button><button type="button" class="story-choose" data-pick-dim="3d"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div>
         <p id="journey3Status" class="journey-rule-note" role="status">局部规则演示，不计入正式对局。</p>
         <button type="button" data-knowledge="three" class="journey-knowledge-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg><span data-j="learn3">打开空间讲解</span></button>
 
       </div>
     </div>
-    <div class="journey-scene journey-space-scene"><span class="journey-dimension" aria-hidden="true">3D</span><canvas id="journey3Canvas" tabindex="0" aria-label="三维玩法示意，拖动改变视角"></canvas><span class="journey-canvas-hint" data-j="orbitHint">拖动旋转 · 方向键调整</span></div>
+    <div class="journey-scene journey-space-scene"><span class="journey-dimension" aria-hidden="true">3D</span><canvas id="journey3Canvas" tabindex="0" aria-label="三维玩法示意，拖动改变视角"></canvas><span class="journey-canvas-hint" data-j="orbitHint">拖动棋盘或按方向键旋转</span></div>
   </section>
   <section id="intro4D" hidden inert class="journey-section journey-time" aria-labelledby="journey4Title">
     <div class="study-reading">
@@ -4429,7 +4565,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
         <div class="journey-time-copy"><h3 class="intro-a11y" data-j="phaseTitle">同一盘棋，两种时刻。</h3><p class="journey-description" data-j="phaseDesc">棋子保留落下时的相位。异相位的棋子仍然占位，只有当前相位的连线参与结算。</p>
       <label for="journeyTimeRange" class="journey-time-label" data-j="timeDrag">拖动时间轴，切换相位</label><input id="journeyTimeRange" type="range" min="0" max="100" step="1" value="25" aria-label="时间与相位"><div class="journey-time-track"><span data-j="dawn">黎明</span><span data-j="night">永夜</span></div>
       <h3 class="journey-tempo-title intro-a11y" data-j="tempoTitle">落子，也能改变节奏。</h3><div class="journey-tabs" role="group" aria-label="时间操作"><button type="button" data-tempo="normal" aria-pressed="true" data-j="normal">正常</button><button type="button" data-tempo="slow" aria-pressed="false" data-j="slow">缓</button><button type="button" data-tempo="fast" aria-pressed="false" data-j="fast">催</button></div>
-      <p id="journeyTempoDesc" class="journey-description">正常落子，时间前进一格。</p><div class="story-actions"><button id="journey4Action" type="button" class="journey-action"><span data-j="showMove">演示一手</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></button><button type="button" class="story-choose" data-pick-dim="4d"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p id="journey4Status" class="journey-rule-note" role="status"></p>
+      <p id="journeyTempoDesc" class="journey-description">下完这手，时间往前走一格。</p><div class="story-actions"><button id="journey4Action" type="button" class="journey-action"><span data-j="showMove">演示一手</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-5-5 5 5 5-5"/></svg></button><button type="button" class="story-choose" data-pick-dim="4d"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-6-6 6 6-6 6"/></svg></button></div><p id="journey4Status" class="journey-rule-note" role="status"></p>
       <button type="button" data-knowledge="four" class="journey-knowledge-button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.1"/></svg><span data-j="learn4">这里的“四维”是什么？</span></button></div>
         <p class="journey-four-note" data-j="phaseNote">相位切换不会自动判胜。成五仍须由落子或转动触发；异相位棋子不会凭空消失。</p>
       </div>
@@ -4542,7 +4678,7 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
       </section>
     </div>
     <footer class="intro-footer">
-      <label class="intro-skip"><input id="introSkip" type="checkbox"><span data-intro="skip">下次直接进入初始界面</span></label>
+      <label class="intro-skip"><input id="introSkip" type="checkbox"><span data-intro="skip">下次跳过介绍</span></label>
       <div class="story-paging">
         <button type="button" id="storyPrevious" aria-label="上一幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>
         <button type="button" id="storyNext">
@@ -4576,6 +4712,11 @@ html.intro-active body > :not(#introScreen):not(script):not(style) { visibility:
 
 </script>
 <script id="intro-runtime">
+// 关闭讲解后焦点会回到入口。只在键盘导航时标出位置。
+document.addEventListener('keydown',event=>{
+  if(event.key==='Tab'||event.key?.startsWith('Arrow'))document.documentElement.classList.add('keyboard-nav');
+},true);
+document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('keyboard-nav'),true);
 (() => {
 // 浏览器在 pointerdown 之前就已决定是否接管滚动。用独立命中层贴合八角投影，
 // 避免将画布空白、说明、时间轴和视角按钮当作旋转区域。
@@ -4634,9 +4775,9 @@ function boardGestureRegion(canvas) {
       goal:'同一界内五连得一界，先赢两界获胜。',
       worlds:[
         ['落下一颗黑子，再选一座界门。对手走完下一手，回响就会在目标界落下。','送出回响','抢先拦截','下一手怎么接？','在目标界应手，还能继续开门。留在别界抢攻，这一手只落实子。','守住预告点','白棋先占预告点，黑棋的回响就会落空。','黑子穿过界门，在另一界落下。','白子抢先占位，回响被拦下。'],
-        ['你在另一界投下两道镜影。对手替你选定一处，再走自己的棋。','选择 A','选择 B','原位投影','A 在另一界的相同坐标。对手选中它，黑子就在 A 落下。','同层对称','B 是同一层中心对称的位置。选中 B，A 仍然空着。','A 成为黑子，轮到白棋落子。','B 成为黑子，轮到白棋落子。'],
-        ['把三界的坐标叠在一起。前两子、正中一子、末两子来自不同的世界。','第二界居中','第一界居中','两子，一子，再两子','把三界合在一起，看看五颗同色棋子怎样接成一条直线。','换一界架桥','中间的一子可以来自任意一界。换个顺序也能连成五。','三个世界，五子连线。','中间换成第一界，五连依然成立。']
-      ],weave:'同色按 2＋1＋2 横跨三界连五获胜。',align:'叠合三界',worldsLabel:['第一界','第二界','第三界']
+        ['你在另一界留下两个落点。对手帮你选一个，再下自己的棋。','选择 A','选择 B','原位投影','A 在另一界的相同坐标。对手选中它，黑子就在 A 落下。','同层对称','B 是同一层中心对称的位置。选中 B，A 仍然空着。','A 成为黑子，轮到白棋落子。','B 成为黑子，轮到白棋落子。'],
+        ['把三张棋盘叠起来，看看不同世界的棋子怎么连成一条线。','第二界居中','第一界居中','中间还差一颗','第一界和第三界各有两颗黑棋。第二界的黑棋正好补上中间的空位。','换个世界补空位','这次让第二界的两颗黑棋排在前面，第一界的黑棋补在中间。','三个世界，五子连线。','中间换成第一界，五连依然成立。']
+      ],weave:'五颗棋子必须同色，三界各占一段。',align:'叠合三界',worldsLabel:['第一界','第二界','第三界']
     },
     en:{
       nav:['Start','2D','3D','4D','5D','6D','7D','Film'],
@@ -4801,7 +4942,7 @@ function boardGestureRegion(canvas) {
   }
   /* INTRO-POSITION-END */
   const text = {
-    zh: {enter:'进入游戏',back:'返回初始界面',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次直接进入初始界面',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['15 × 15 的棋盘上，黑白各二十五子。','黑白相持的交点，换个角度看会怎样？','五十个落点同时展开，显出一百零一颗棋子。']},
+    zh: {enter:'进入游戏',back:'返回开局',play:'自动演示',pause:'暂停演示',again:'重新演示',skip:'下次跳过介绍',flat:'平面',turn:'转身',unfold:'展开',line:'成线',demo:'玩法演示',progress:'展开进度',gesture:'滚动，展开棋局',touch:'上滑，展开棋局',reverse:'反向操作，可收回棋局',reopen:'游戏介绍',loading:'正在准备棋局…',slow:'准备时间较长，可继续等待或重试。',retry:'重新加载',failure:'棋局未能启动，请重新加载。',stages:['十五路 · 平面棋局','十五路 · 看见纵深','十五层 · 空间展开','五子一线 · 空间成局'],titles:['一面棋盘，<br>纵横成线。','换个角度，<br>看见纵深。','层层展开，<br>空间成局。','五子相连，<br>不止于平面。'],desc:['15 × 15 的棋盘上，黑白各二十五子。','黑白相持的交点，换个角度看会怎样？','五十个落点同时展开，显出一百零一颗棋子。']},
     en: {enter:'Enter game',back:'Back to setup',play:'Auto demo',pause:'Pause demo',again:'Replay demo',skip:'Skip introduction next time',flat:'Plane',turn:'Perspective',unfold:'Unfold',line:'Connect',demo:'Illustrative position',progress:'Unfold progress',gesture:'Scroll to unfold',touch:'Swipe up to unfold',reverse:'Reverse to fold back',reopen:'Introduction',loading:'Preparing the board…',slow:'This is taking longer. You can wait or retry.',retry:'Reload',failure:'The game could not start. Please reload.',stages:['15 × 15 · A familiar board','15 × 15 · A new perspective','15 layers · Into space','Five in a line · Across layers'],titles:['A familiar board.<br>A different horizon.','A new angle.<br>A sense of depth.','Layer by layer.<br>Space unfolds.','Five in a line.<br>Beyond the plane.'],desc:['A 15 × 15 board with 25 stones on each side.','Tilt the board. Each stone keeps its point.','Fifty points unfold into 101 stones.']},
     ja: {enter:'ゲームへ',back:'設定に戻る',play:'自動デモ',pause:'一時停止',again:'もう一度',skip:'次回は紹介をスキップ',flat:'平面',turn:'視点',unfold:'展開',line:'連結',demo:'ルールのデモ',progress:'展開の進度',gesture:'スクロールして展開',touch:'上にスワイプして展開',reverse:'逆方向で元に戻す',reopen:'ゲーム紹介',loading:'対局を準備中…',slow:'時間がかかっています。待機または再試行できます。',retry:'再読み込み',failure:'起動できませんでした。再読み込みしてください。',stages:['十五路 · 平面','十五路 · 奥行き','十五層 · 空間','五つの石 · 一直線'],titles:['一枚の盤面。<br>広がる棋路。','視点を変えて、<br>奥行きを知る。','層を重ねて、<br>空間へ。','五つをつなぐ。<br>平面の先へ。'],desc:['15 × 15 の盤に、黒と白が二十五石ずつ。','盤を傾けても石の位置は変わりません。','50の交点が一斉に広がり、101個の石が現れます。']},
     ko: {enter:'게임 입장',back:'설정으로',play:'자동 시연',pause:'시연 일시 정지',again:'다시 보기',skip:'다음에는 소개 건너뛰기',flat:'평면',turn:'시점',unfold:'펼치기',line:'연결',demo:'규칙 시연',progress:'펼치기 진행',gesture:'스크롤하여 펼치기',touch:'위로 밀어 펼치기',reverse:'반대 방향으로 되돌리기',reopen:'게임 소개',loading:'대국 준비 중…',slow:'시간이 더 필요합니다. 기다리거나 다시 시도하세요.',retry:'새로고침',failure:'시작할 수 없습니다. 새로고침하세요.',stages:['15 × 15 · 평면','15 × 15 · 깊이','15개 층 · 공간','다섯 돌 · 하나의 선'],titles:['하나의 평면,<br>새로운 수읽기.','시점을 바꾸면,<br>깊이가 보입니다.','층층이 펼쳐지는<br>입체의 대국.','다섯 돌의 연결,<br>평면 너머로.'],desc:['15 × 15 바둑판에 흑돌과 백돌이 25개씩 놓였습니다.','판을 기울여도 돌은 원래 교점에 있습니다.','50개의 교점이 함께 펼쳐지며 돌 101개가 드러납니다.']},
@@ -5290,7 +5431,7 @@ function boardGestureRegion(canvas) {
   const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
   const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
   const mix=(a,b,t)=>a+(b-a)*t;
-  const ZH={nav0:'入局',nav2:'二维',nav3:'三维',nav4:'四维',scroll:'向下探索玩法',twoTitle1:'一方棋盘，',twoTitle2:'三种变化',twoLead:'黑洞会吞掉棋子，地基能托起上层棋子。开启寿命后，落下的棋子还会随时间消失。',hole:'黑洞奇点',float:'浮空连珠',age:'刹那昙花',localDemo:'局部规则演示',comboTitle:'三种玩法可以叠加',comboDesc:'同时开启黑洞和寿命时，离黑洞越近，棋子老化得越慢。',choose2:'选择二维玩法',threeTitle1:'藏在纵深里的',threeTitle2:'五连',threeLead:'三维棋盘有十三个连五方向。拖动棋盘，看看这五颗棋子分别落在哪一层。',spaceLine:'十三向连五',spin:'魔方旋转',wrap:'空间贯通',orbitHint:'拖动旋转 · 方向键调整',fourTitle1:'棋局也有',fourTitle2:'晨昏',fourLead:'在立体棋盘上，每一手都带着落子时的相位。拖动时间轴，看看黎明和永夜如何交替。',phaseTitle:'这一刻，哪些棋子能成线？',phaseDesc:'只有相位与当前时刻相同的棋子才能连五。另一相位的棋子仍占据原来的位置。',timeDrag:'拖动时间轴，切换相位',dawn:'黎明',night:'永夜',tempoTitle:'改变一手的节奏',normal:'正常',slow:'缓',fast:'催',showMove:'演示一手',phaseNote:'相位切换不会自动判胜。落子或转动棋盘后才会判定胜负。',endTitle1:'下一手，',endTitle2:'由你落子',endLead:'选一个维度，再到开局页设置棋盘和对手。',end2:'黑洞 · 浮空 · 寿命',end3:'空间五连 · 层旋转 · 贯通',end4:'棋局变化 · 黎明永夜',learn2:'什么是黑洞？',learn3:'打开空间讲解',learn4:'相位怎样影响连五？',knowledge:'知识讲解',back:'上一页',backDemo:'返回演示',reset:'重置演示',close:'关闭知识讲解',phasePrefix:'当前相位 · ',period:'示意周期：8格，非正式默认参数。'};
+  const ZH={nav0:'入局',nav2:'二维',nav3:'三维',nav4:'四维',scroll:'向下探索玩法',twoTitle1:'一方棋盘，',twoTitle2:'三种变化',twoLead:'在平面棋盘上试试这三种玩法，也可以组合使用。',hole:'黑洞奇点',float:'浮空连珠',age:'刹那昙花',localDemo:'局部规则演示',comboTitle:'三种玩法可以叠加',comboDesc:'同时开启黑洞和寿命时，离黑洞越近，棋子老化得越慢。',choose2:'选择二维玩法',threeTitle1:'藏在纵深里的',threeTitle2:'五连',threeLead:'除了横、竖、斜着连，还可以跨层连五。',spaceLine:'十三向连五',spin:'魔方旋转',wrap:'空间贯通',orbitHint:'拖动棋盘或按方向键旋转',fourTitle1:'棋局也有',fourTitle2:'晨昏',fourLead:'黎明和永夜轮流出现。每颗棋子都带着落子时的昼夜标记。',phaseTitle:'这一刻，哪些棋子能成线？',phaseDesc:'黎明只算黎明的棋子，永夜只算永夜的棋子。其他棋子仍占着格子。',timeDrag:'拖动时间轴，切换相位',dawn:'黎明',night:'永夜',tempoTitle:'改变一手的节奏',normal:'正常',slow:'缓',fast:'催',showMove:'演示一手',phaseNote:'相位切换不会自动判胜。落子或转动棋盘后才会判定胜负。',endTitle1:'下一手，',endTitle2:'由你落子',endLead:'选一个维度，再到开局页设置棋盘和对手。',end2:'黑洞 · 浮空 · 寿命',end3:'空间五连 · 层旋转 · 贯通',end4:'棋局变化 · 黎明永夜',learn2:'什么是黑洞？',learn3:'打开空间讲解',learn4:'相位怎样影响连五？',knowledge:'知识讲解',back:'上一页',backDemo:'返回演示',reset:'重置演示',close:'关闭知识讲解',phasePrefix:'当前相位 · ',period:'示意周期：8格，非正式默认参数。'};
   const EN={nav0:'Begin',nav2:'2D',nav3:'3D',nav4:'4D',scroll:'Keep scrolling. There is more to this board.',twoTitle1:'A familiar board.',twoTitle2:'Unexpected possibilities.',twoLead:'Holes swallow stones. Foundations hold them up. Older stones fade away.',hole:'Black holes',float:'Floating stones',age:'Fading stones',localDemo:'Illustrative rule demo',comboTitle:'Combine them. Discover more.',comboDesc:'Combine black holes, foundations and lifetimes. With black holes and lifetimes enabled, stones near a hole age more slowly.',choose2:'Choose 2D',threeTitle1:'See the depth.',threeTitle2:'Find another line.',threeLead:'Find five in thirteen directions. Rotate a layer, or connect opposite boundaries to open new paths.',spaceLine:'Thirteen directions',spin:'Layer rotation',wrap:'Connected edges',orbitHint:'Drag to orbit · Arrow keys to adjust',fourTitle1:'The next dimension',fourTitle2:'is time.',fourLead:'4D combines rotation, connected boundaries and dawn/night phases on a spatial board. There are still three coordinate axes; actions change the game over time.',phaseTitle:'One board. Two phases.',phaseDesc:'Stones keep their phase. Only the active phase can make five. Other stones still block the line.',timeDrag:'Move the timeline to explore phases',dawn:'Dawn',night:'Night',tempoTitle:'A move can change the rhythm.',normal:'Normal',slow:'Delay',fast:'Hasten',showMove:'Demonstrate a move',phaseNote:'Complete the line by placing a stone or turning a layer. Watch the red and blue rings as you move the slider.',endTitle1:'Your next move.',endTitle2:'Your dimension.',endLead:'Choose a dimension, then configure your game in setup.',end2:'Black holes · Foundations · Lifetimes',end3:'Spatial lines · Rotation · Connected edges',end4:'Changing positions · Dawn and night',learn2:'What is a black hole?',learn3:'Explore the spatial concept',learn4:'How do phases affect a line?',knowledge:'Behind the idea',back:'Back',backDemo:'Back to the demo',reset:'Reset demo',close:'Close explanation',phasePrefix:'Current phase · ',period:'Illustrative cycle: 8 steps, not the game default.'};
   const localized={
     ja:{nav0:'はじめに',nav2:'二次元',nav3:'三次元',nav4:'四次元',twoTitle1:'なじみの盤面。',twoTitle2:'新たな可能性。',hole:'ブラックホール',float:'浮遊する石',age:'石の寿命',threeTitle1:'奥行きを見て、',threeTitle2:'新しい棋路を探す。',spaceLine:'十三方向の五連',spin:'層の回転',wrap:'境界の接続',fourTitle1:'次の次元は、',fourTitle2:'時間。',dawn:'黎明',night:'永夜',normal:'通常',slow:'遅延',fast:'加速',knowledge:'概念を知る',back:'前のページ',backDemo:'デモに戻る',reset:'リセット',endTitle1:'次の一手は、',endTitle2:'あなたから。'},
@@ -5386,15 +5527,15 @@ function boardGestureRegion(canvas) {
     if(window.gsap){gsap.killTweensOf(scene);gsap.to(scene,{...values,duration:reduced.matches?0:duration,ease:'power2.inOut',onUpdate:()=>{updateState();invalidate(scene);},onComplete:()=>{updateState();invalidate(scene);}});}else{Object.assign(scene,values);updateState();invalidate(scene);}
   }
   const modes2={
-    combo:{zh:['同一手，时间走得不一样。','黑洞与昙花同时开启，棋子在黑洞内圈每手只老化 0.25 手，外圈 0.5 手，远处 1 手。','多个黑洞光环重叠时取最慢速度，不叠加；移动黑洞不会重置已经损耗的寿命。'],en:['One move. Different rates of aging.','With black holes and lifetimes enabled, stones age by 0.25 moves in the inner ring, 0.5 in the outer ring and 1 farther away.','Overlapping halos use the slowest rate, not a sum. Moving a hole never resets previous aging.']},
-    hole:{zh:['把黑洞，移到下一处。','交换两行，只移动黑洞。移入黑洞的顶子被吞掉，其余棋子留在原位。','正式对局中，交换需要完成落子冷却。网格弯曲仅是引力的视觉类比。'],en:['Move the hole. Change the position.','Swap two rows of black holes. A hole consumes a stone at its destination; other stones stay where they are.','In the game, swapping requires a move cooldown. The curved grid is a gravity metaphor.']},
-    float:{zh:['棋子之下，还有地基。','先铺地基，再放顶子。对方顶子触发排斥倒计时；归零时，顶子坠落成为新地基。','仅顶层有色棋子参与五连。本演示从已铺好地基的局面开始。'],en:['A foundation beneath every stone.','Build a foundation, then place a top stone. An opposing top stone starts a countdown; at zero it falls and becomes a new foundation.','Only colored top stones count toward five. This example begins after foundations are placed.']},
-    age:{zh:['每一颗子，都有它的时刻。','拖住一段局势，也要看住棋子的寿命。灰期仍然占位，寿命耗尽才留下空点。','落子先判胜，再推进老化。棋子消失不会让两段棋子隔空成五。'],en:['Every stone has its time.','Watch the remaining lifetime. A gray stone still occupies its point; only when its lifetime ends does it disappear.','Evaluate a placed move before aging. A vacant point never joins separated lines.']}
+    combo:{zh:['越靠近黑洞，棋子消失得越慢','黑洞与昙花同时开启，棋子在黑洞内圈每手只老化 0.25 手，外圈 0.5 手，远处 1 手。','多个黑洞光环重叠时取最慢速度，不叠加；移动黑洞不会重置已经损耗的寿命。'],en:['One move. Different rates of aging.','With black holes and lifetimes enabled, stones age by 0.25 moves in the inner ring, 0.5 in the outer ring and 1 farther away.','Overlapping halos use the slowest rate, not a sum. Moving a hole never resets previous aging.']},
+    hole:{zh:['黑洞能吞掉棋子','交换两行时，只有黑洞会移动。它会吞掉新位置上的顶子。','正式对局中，交换需要完成落子冷却。网格弯曲仅是引力的视觉类比。'],en:['Move the hole. Change the position.','Swap two rows of black holes. A hole consumes a stone at its destination; other stones stay where they are.','In the game, swapping requires a move cooldown. The curved grid is a gravity metaphor.']},
+    float:{zh:['只有顶层的棋子能连五','先铺地基，再放顶子。对方顶子触发排斥倒计时；归零时，顶子坠落成为新地基。','仅顶层有色棋子参与五连。本演示从已铺好地基的局面开始。'],en:['A foundation beneath every stone.','Build a foundation, then place a top stone. An opposing top stone starts a countdown; at zero it falls and becomes a new foundation.','Only colored top stones count toward five. This example begins after foundations are placed.']},
+    age:{zh:['棋子有寿命','棋子变灰后还占着格子，等它消失了才能再下。','落子先判胜，再推进老化。棋子消失不会让两段棋子隔空成五。'],en:['Every stone has its time.','Watch the remaining lifetime. A gray stone still occupies its point; only when its lifetime ends does it disappear.','Evaluate a placed move before aging. A vacant point never joins separated lines.']}
   };
   const modes3={
-    line:{zh:['一条线，可以穿过不同层。','轴向、面对角与体对角，共十三个成线方向。换个角度，找出藏在空间里的联系。','追踪空间五连'],en:['One line can cross several layers.','Axes, face diagonals and body diagonals give thirteen directions. Turn the board to reveal a spatial line.','Trace the spatial line']},
-    spin:{zh:['转一层，局势随之改变。','选定一层，转动九十度。层内棋子随之搬移，层外棋子保持原位。','转动这一层'],en:['Rotate a layer. Change the position.','Turn a selected layer by ninety degrees. Its stones move with it; stones outside the layer stay in place.','Rotate this layer']},
-    wrap:{zh:['走出边界，从另一侧继续。','棋盘相对的面彼此连通。沿同一方向跨过边界，五连仍然可以继续。','显示贯通路径'],en:['Past the edge. Back on the other side.','Opposite faces connect. A line can keep going in the same direction across the boundary.','Trace the connected path']}
+    line:{zh:['为什么有十三个方向？','沿边有 3 个方向，沿面的对角线有 6 个，穿过立方体的对角线还有 4 个。','连线看看'],en:['One line can cross several layers.','Axes, face diagonals and body diagonals give thirteen directions. Turn the board to reveal a spatial line.','Trace the spatial line']},
+    spin:{zh:['转动一层，哪些棋子会动？','选中的这一层转 90°，其他层的棋子不动。','转动这一层'],en:['Rotate a layer. Change the position.','Turn a selected layer by ninety degrees. Its stones move with it; stones outside the layer stay in place.','Rotate this layer']},
+    wrap:{zh:['到了边上还能接着连吗？','打开空间贯通后，直线从棋盘的一面穿出，再从对面接上。','显示贯通路径'],en:['Past the edge. Back on the other side.','Opposite faces connect. A line can keep going in the same direction across the boundary.','Trace the connected path']}
   };
   const demoDetails = {
     zh:{
@@ -5404,7 +5545,7 @@ function boardGestureRegion(canvas) {
       life:['剩余寿命','手；灰期仍占位。','留下空交点','灰子仍占位','寿命环随行动减少'],
       combo:['黑洞＋昙花','同样推进四手：内圈减少1，外圈减少2，远处减少4。','内圈','外圈','远处'],
       demo:['层转动为规则示意；正式对局还需满足冷却与合法性检查。','局部规则演示，不计入正式对局。','重置时间与视角'],
-      tempo:['正常落子，时间前进一格。','时间停一手，向下一相位借一格。','时间前进两格，归还借来的一格。'],
+      tempo:['下完这手，时间往前走一格。','时间停一手，向下一相位借一格。','时间前进两格，归还借来的一格。'],
       learn:['什么是黑洞？','什么是地基与排斥？','为什么棋子会变灰？','黑洞附近为什么老化更慢？'],
       aria:['二维玩法互动示意，点击体验','三维玩法示意，拖动改变视角','时间和相位演示']
     },
@@ -9633,8 +9774,8 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
          【容器上不能带 data-i18n】applyStatic 是拿 innerHTML 覆写的，挂在容器上会把这两个
          span 一起冲掉 —— 那一冲是静默的：切一次语言就变回中文原样。 -->
     <div id="previewTag">
-      <span id="previewTagRight" data-i18n-html="previewTagRight">演示棋盘 · 10 × 10 × 10<br>与右侧设置无关，也不参与对局</span>
-      <span id="previewTagBelow" data-i18n-html="previewTagBelow">演示棋盘 · 10 × 10 × 10<br>与下方设置无关，也不参与对局</span>
+      <span id="previewTagRight" data-i18n-html="previewTagRight">棋盘演示 · 10 × 10 × 10</span>
+      <span id="previewTagBelow" data-i18n-html="previewTagBelow">棋盘演示 · 10 × 10 × 10</span>
     </div>
     </div>
     <div id="viewNotes">
@@ -9698,7 +9839,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
     <div id="compactNavItems">
   <!-- title 用双语写死：整个文件只有这一个 title 属性，
        为它单独搭一套 i18n 不值当，而双语反而是两种语言下都对的信息。 -->
-  <button id="rulesBtn" title="查看完整规则 / Full rules" data-i18n="rulesBtn">具体规则</button>
+  <button id="rulesBtn" title="查看完整规则 / Full rules" data-i18n="rulesBtn">规则</button>
 
   <!-- 对局记录。语言键仍是第一个孩子：
        点开是一个浮层（与规则浮层互斥），里面是最近 50 局的一句话摘要。 -->
@@ -10041,9 +10182,9 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
   </div>
 
   <div class="row" id="firstRow" role="group" aria-labelledby="rowLabelFirst">
-    <div class="rowLabel" id="rowLabelFirst" data-i18n="rowLabelFirst">谁先手</div>
-    <button id="firstBlack" class="sel" data-first="1" data-i18n="firstBlack">黑棋先手</button>
-    <button id="firstWhite" data-first="2" data-i18n="firstWhite">白棋先手</button>
+    <div class="rowLabel" id="rowLabelFirst" data-i18n="rowLabelFirst">先手颜色</div>
+    <button id="firstBlack" class="sel" data-first="1" data-i18n="firstBlack">黑棋</button>
+    <button id="firstWhite" data-first="2" data-i18n="firstWhite">白棋</button>
   </div>
 
   <!-- 对手：人类 / 人机。**这一行只有两个键**，强度拉条在下面单独一行。
@@ -10252,8 +10393,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
       </div>
     </div>
     <div id="ruleNote" data-i18n-html="ruleNote">
-      规则：任意空格可落子，无重力约束。先手必须【恰好 5 连】，连成 6 个及以上判长连负；后手 ≥5 连即胜。<br>
-      获胜方向为 13 个：3 轴向 + 6 面对角 + 4 体对角。右侧面板可以逐层查看与落子。
+      任意空格都能下，跨层也算，共有 13 个连线方向。<br>先手恰好 5 连才赢，长连（6 个起）就输。后手连五或更多就赢。
     </div>
   </div>
 
@@ -10369,7 +10509,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
           <p id="highPresetPlain" class="high-preset-plain"></p>
         </div>
         <div class="high-setting-row" role="group" aria-labelledby="highFirstLabel">
-          <span class="high-setting-label" id="highFirstLabel" data-high-copy="rowLabelFirst">谁先手</span>
+          <span class="high-setting-label" id="highFirstLabel" data-high-copy="rowLabelFirst">先手颜色</span>
           <div class="high-choices">
             <button type="button" data-high-field="first" data-high-value="1" data-high-copy="firstBlack" aria-pressed="true">黑棋先手</button>
             <button type="button" data-high-field="first" data-high-value="2" data-high-copy="firstWhite" aria-pressed="false">白棋先手</button>
@@ -10548,6 +10688,7 @@ function restoreDeep(packet) {
   s.board.stoneCount = packet.cells.reduce((n, value) => n + Number(!!value), 0);
   Object.assign(s.inner, packet.state);
   s.inner.history = new Array(packet.moves);
+  if (packet.moves) s.inner.history[packet.moves-1] = {phase:packet.lastPhase};
   s.rotations = packet.rotations.map(placementsBefore => ({placementsBefore}));
   return s;
 }
@@ -10936,7 +11077,8 @@ function eval2DVariant(s, mover) {
   const ownWins = ai2ValidatePoints(s,mover,ownPoints).length;
   const foeWins = ai2ValidatePoints(s,foe,foePoints).length;
   let score = ownScore - foeScore * 1.12;
-  if (ownWins > 0) score += 6e6 + ownWins * 1e5;
+  // Side to move wins before a hostile double threat can be completed.
+  if (ownWins > 0) return DEEP_WIN*.9;
   if (foeWins >= 2) score -= 5e6 * foeWins;
   else if (foeWins === 1) score -= 1.8e6;
   if (floatOn) {
@@ -10961,9 +11103,10 @@ function order2DVariant(s, width, root) {
   const fRes = s.rules.isRestricted(foe, s.firstPlayer);
   const cx = (s.w - 1) * 0.5, cy = (s.h - 1) * 0.5;
   const raw = cands2DVariant(s);
-  const scored = [], playableTop = s.top.slice();
+  const scored = [], playableTop = s.top.slice(), potential = s.top.slice();
   for (let k=0; k<playableTop.length; k++)
-    if (s.hole[k] || (s.variant2.float.on && !s.base[k])) playableTop[k]=3;
+    if (s.hole[k]) potential[k]=playableTop[k]=3;
+    else if (s.variant2.float.on && !s.base[k]) playableTop[k]=3;
   for (let i = 0; i < raw.length; i++) {
     const a = raw[i];
     const x = a.x, y = a.y;
@@ -10974,10 +11117,10 @@ function order2DVariant(s, width, root) {
       const fv = threat2DPoint(playableTop, s.w, s.h, x, y, foe, fRes);
       score = mv + (fv > 0 ? fv * 1.1 : 0);
     } else {
-      // Base placement: value proximity to existing stones & center
-      const mv = threat2DPoint(playableTop, s.w, s.h, x, y, mover, mRes);
-      const fv = threat2DPoint(playableTop, s.w, s.h, x, y, foe, fRes);
-      score = 0.12 * (Math.max(0, mv) + Math.max(0, fv) * 1.1);
+      // A base enables BOTH players to use its top, with the opponent first.
+      const mv = threat2DPoint(potential, s.w, s.h, x, y, mover, mRes);
+      const fv = threat2DPoint(potential, s.w, s.h, x, y, foe, fRes);
+      score = .12 * Math.min(500,Math.max(0,mv)) - .08 * Math.min(500,Math.max(0,fv));
     }
     const d = Math.abs(x - cx) + Math.abs(y - cy);
     a.v = score + 2 / (1 + d);
@@ -10997,8 +11140,9 @@ function order2DVariant(s, width, root) {
           const j = axis === 'row' ? s.index(z, b) : s.index(b, z);
           if (s.hole[i] === s.hole[j]) continue;
           const dest = s.hole[i] ? j : i;
-          if (s.top[dest] === foe) sc += 5;
-          else if (s.top[dest] === mover) sc -= 3;
+          const x=dest%s.w, y=(dest/s.w)|0;
+          if (s.top[dest] === foe) sc += 5+Math.max(0,threat2DPoint(playableTop,s.w,s.h,x,y,foe,fRes));
+          else if (s.top[dest] === mover) sc -= 3+Math.max(0,threat2DPoint(playableTop,s.w,s.h,x,y,mover,mRes));
           else sc += 1;
         }
         if (sc > 0) swaps.push({ kind: 'swap', axis, i: a, j: b, v: sc });
@@ -11289,8 +11433,7 @@ function* negamax2DVariant(s, job, depth, alpha, beta, ply) {
 function* examine2DVariant(job) {
   const s = ai2UseScratch(job.s.clone());
   if (s.status === 'Setup') {
-    const moves = deepRank(s, 8, true);
-    job.best = moves[0] || null;
+    job.best = ai2ChooseMove(s,{level:'ultra',deep:true});
     job.depth = 1; job.done = true;
     return;
   }
@@ -11304,15 +11447,31 @@ function* examine2DVariant(job) {
       return;
     }
   }
-  let moves = order2DVariant(s, 8, true);
+  // Include the ordinary expert's best continuation, even if it lies
+  // outside the worker neighbourhood (remote base, expiry or hole swap).
+  const baseline = ai2ChooseMove(s,{level:'ultra'});
+  let moves = order2DVariant(s, 10, true).filter(m=>m.kind!==baseline.kind ||
+    (m.kind==='swap' ? m.axis!==baseline.axis || m.i!==baseline.i || m.j!==baseline.j :
+     m.x!==baseline.x || m.y!==baseline.y));
+  if (baseline.kind!=='none') moves.unshift(baseline);
   // Include opponent's immediate win points at front if not already present
   for (const { x, y } of ai2WinPoints(s, foe)) {
     if (!moves.some(m => m.kind === 'place' && m.x === x && m.y === y)) {
       moves.unshift({ kind: 'place', x, y, layer: 'top', v: 1e7 });
     }
   }
+  // A disappearing stone or newly exposed base can change the answer
+  // after the tick. Test this on the resulting board before pruning.
+  const safe=moves.filter(a=>{
+    const child=s.clone();
+    return applyDeep(child,a) && (child.status==='Decided' ? child.winner!==foe :
+      ai2WinPoints(child,child.currentPlayer).length===0);
+  });
+  if(safe.length) moves=safe;
   if (!moves.length) { job.done = true; return; }
-  job.best = moves[0];
+  const fragile=s.variant2.holes.on && s.variant2.float.on;
+  const fallback=moves[0];
+  job.best = fallback;
   job.depth = 1;
   yield;
 
@@ -11339,9 +11498,18 @@ function* examine2DVariant(job) {
     }
     if (!ranked.length) break;
     ranked.sort((a, b) => b.score - a.score);
-    job.best = ranked[0].action;
+    // A swap can destroy a top while leaving its base intact. Short
+    // horizons tend to overvalue the transient hole pattern. Retain the
+    // expert continuation until a completed search shows a tactical gain.
+    const prior=ranked.find(r=>r.action===fallback);
+    const leader=ranked[0];
+    job.best = fragile && prior && leader.score<DEEP_WIN-100 &&
+      (depth<5 || leader.score-prior.score<1200) ? fallback : leader.action;
     job.depth = depth;
-    moves = ranked.map(r => r.action);
+    // Evaluate the reference first to obtain an exact score, not a
+    // fail-low bound, when testing the improvement margin.
+    moves = fragile ? [fallback,...ranked.map(r=>r.action).filter(a=>a!==fallback)] :
+      ranked.map(r => r.action);
     yield;
     if (alpha >= DEEP_WIN - 100) break;
   }
@@ -11374,14 +11542,14 @@ function hash3Board(board) {
 
 // ---- Fast Top-K move selector for 3D/4D with forced-defense detection ----
 const _o3Meta = { mineWin: false, foeWins: [] };
-function order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, k, ttMove) {
+function order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, k, ttMove, replyPhase) {
   const top = [];
   const nx = board.nx, ny = board.ny;
   let ttItem = null;
   let mineWin = false;
   const foeWins = _o3Meta.foeWins;
   foeWins.length = 0;
-  const mTag = aiTag(mover), fTag = aiTag(foe);
+  const mTag = aiTag(mover), fTag = cellOf(foe,replyPhase);
   for (let i = 0; i < cands.length; i += 3) {
     const x = cands[i], y = cands[i + 1], z = cands[i + 2];
     const idx = x + nx * (y + ny * z);
@@ -11416,7 +11584,7 @@ function order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, k, ttMove) {
 function* negamax3D(board, fp, rules, job, depth, alpha, beta, mover, ply, hash, phase, useE1) {
   if ((++job.nodes & 31) === 0) yield;
   const alpha0 = alpha;
-  const ttKey = (hash ^ (mover === BLACK ? 0x51a7c3d1 : 0x29e4b8f3) ^ (phase ? 0x6b2f19a5 : 0)) | 0;
+  const ttKey = (hash ^ (mover === BLACK ? 0x51a7c3d1 : 0x29e4b8f3) ^ Math.imul(job.advance||0,0x2e1b213d) ^ (phase ? 0x6b2f19a5 : 0)) | 0;
   const probe = job.probe;
   probe.move = -1;
   if (dttProbe(job.table, ttKey, depth, alpha, beta, probe, ply)) return probe.value;
@@ -11436,7 +11604,16 @@ function* negamax3D(board, fp, rules, job, depth, alpha, beta, mover, ply, hash,
   }
 
   const width = ply <= 1 ? 5 : 4;
-  let sc = order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, width, ttMove);
+  // Project normal clock advances from the root, including outstanding
+  // debt on the first boundary, then full periods thereafter.
+  const s=job.s, period=rules.phasePeriod|0;
+  const shift=job.advance || 0;
+  let replyPhase=phase;
+  if(period && ply+1+shift>=s.handsUntilFlip) {
+    const after=ply+1-s.handsUntilFlip-(period-s.phaseDebt);
+    replyPhase=after<0 ? 1-s.phase : s.phase ^ (Math.floor(after/period)&1);
+  }
+  let sc = order3DTopK(board, cands, mover, foe, winLen, mRes, fRes, width, ttMove, replyPhase);
   if (!sc.length) return 0;
 
   // Forced-defense pruning & extension:
@@ -11469,11 +11646,11 @@ function* negamax3D(board, fp, rules, job, depth, alpha, beta, mover, ply, hash,
       const nextHash = (hash ^ z[(idx << 3) | (stoneVal & 7)]) | 0;
       const nextDepth = depth - 1 + ext;
       if (i === 0) {
-        score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -beta, -alpha, foe, ply + 1, nextHash, phase, useE1));
+        score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -beta, -alpha, foe, ply + 1, nextHash, replyPhase, useE1));
       } else {
-        score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -alpha - 1, -alpha, foe, ply + 1, nextHash, phase, useE1));
+        score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -alpha - 1, -alpha, foe, ply + 1, nextHash, replyPhase, useE1));
         if (score > alpha && score < beta) {
-          score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -beta, -alpha, foe, ply + 1, nextHash, phase, useE1));
+          score = -(yield* negamax3D(board, fp, rules, job, nextDepth, -beta, -alpha, foe, ply + 1, nextHash, replyPhase, useE1));
         }
       }
     }
@@ -11560,6 +11737,10 @@ function* examine3D(job) {
     return;
   }
 
+  const defense = aiClockDefense(s, foeWin, cands);
+  if (defense) {
+    job.best = defense; job.depth = 1; job.done = true; return;
+  }
   // If opponent has immediate win and we cannot rotate: forced block!
   if (foeWin.length > 0 && !s.canRotate) {
     if (foeWin.length === 3) {
@@ -11576,8 +11757,33 @@ function* examine3D(job) {
   job.depth = 1;
   yield;
 
-  // 4. Attacker VCF & VCT (forced win by continuous fours / threats)
-  if (!foeWin.length) {
+  // The cooldown may expire on this placement. Test the opponent's
+  // resulting rotation rights, phase and overline restrictions on a copy.
+  const rotationLosses = new Set();
+  if (s.rotationEnabled && s.placementsUntilRotation<=1 && s.moveCount>=9) {
+    for (const a of moves) {
+      const next=copyPosition(s);
+      if (!applyDeep(next,a) || !next.canRotate) continue;
+      for (const rc of aiRotationCandidates(next,deepRotationLimit(next))) {
+        const spin=RotationMove.fromClockwiseTurns(rc.axis,rc.layer,rc.turns);
+        const result=next.probeRotate(spin);
+        if (!result.accepted || !result.lines) continue;
+        const verify=copyPosition(next);
+        if (verify.rotate(spin).accepted && verify.winner===foe) {
+          rotationLosses.add(a.x+','+a.y+','+a.z);
+          break;
+        }
+      }
+      yield;
+    }
+    const viable=moves.filter(a=>!rotationLosses.has(a.x+','+a.y+','+a.z));
+    if (viable.length) moves=viable;
+  }
+
+  // VCF / VCT do not model an intervening clock flip. Near a boundary,
+  // leave the continuation to the phase-aware search below.
+  const stablePhase = !rules.phasePeriod || s.handsUntilFlip>=5;
+  if (!foeWin.length && stablePhase && !rotationLosses.size) {
     aiPointsUsed = 0;
     aiVcfBudgetReset();
     const vcf = aiVcf(s, side, AI_VCF_DEPTH);
@@ -11598,7 +11804,7 @@ function* examine3D(job) {
 
   // 5. Filter placements that allow a known opposing VCF.
   const foeBest = aiThreatBest(board, cands, foe, winLen, fRes);
-  if (!foeWin.length && foeBest >= AI_W.THREE) {
+  if (stablePhase && !foeWin.length && foeBest >= AI_W.THREE) {
     const alive = [];
     const checkN = Math.min(moves.length, 6);
     const sv = cellOf(side, s.phase | 0);
@@ -11643,6 +11849,24 @@ function* examine3D(job) {
   }
   if (moves.length === 1) { job.done = true; return; }
 
+  // Search alternate declarations on the same board. The real rule
+  // engine checks debt, the phase-opening exception and the new reply phase.
+  if (rules.phasePeriod && s.handsUntilFlip<=5) {
+    const timed=[];
+    for(const a of moves.slice(0,4)) for(const mode of [MoveMode.Slow, MoveMode.Fast]) {
+      const alt={...a,mode}, child=copyPosition(s);
+      if (!applyDeep(child,alt) || child.status!=='Playing') continue;
+      const pts=aiCandidates(child.board,Infinity);
+      let unsafe=false;
+      for(let i=0;i<pts.length;i+=3) {
+        if (aiOutcomeAt(child,pts[i],pts[i+1],pts[i+2],foe)?.status===MoveStatus.Win) {
+          unsafe=true;break;
+        }
+      }
+      if(!unsafe) timed.push(alt);
+    }
+    moves.push(...timed);
+  }
   // 7. Iterative deepening in-place negamax + PVS (odd-depth stepping: 3 -> 5 -> 7)
   const z = ensureZob3(board.cells.length);
   job.table = createDeepTable();
@@ -11659,16 +11883,18 @@ function* examine3D(job) {
     for (let i = 0; i < moves.length; i++) {
       const a = moves[i];
       const idx = a.x + nx * (a.y + ny * a.z);
+      job.advance=a.mode===MoveMode.Slow?-1:a.mode===MoveMode.Fast?1:0;
+      const nextPhase=rules.phasePeriod && s.handsUntilFlip<=1+job.advance ? 1-curPhase : curPhase;
       board.cells[idx] = stoneVal;
       board.stoneCount++;
       const nextHash = (rootHash ^ z[(idx << 3) | (stoneVal & 7)]) | 0;
       let score;
       if (i === 0) {
-        score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -Infinity, -alpha, foe, 1, nextHash, aiReplyPhase(s), useE1));
+        score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -Infinity, -alpha, foe, 1, nextHash, nextPhase, useE1));
       } else {
-        score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -alpha - 1, -alpha, foe, 1, nextHash, aiReplyPhase(s), useE1));
+        score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -alpha - 1, -alpha, foe, 1, nextHash, nextPhase, useE1));
         if (score > alpha) {
-          score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -Infinity, -alpha, foe, 1, nextHash, aiReplyPhase(s), useE1));
+          score = -(yield* negamax3D(board, fp, rules, job, depth - 1, -Infinity, -alpha, foe, 1, nextHash, nextPhase, useE1));
         }
       }
       board.cells[idx] = EMPTY;
@@ -13724,16 +13950,16 @@ const AI_PARAMS = {
          searchDepth: 0, depth4d: 0, branch: 4, vcf: false, idMax: 0, tt: false },
   medium: { topK: 2, topProb: 0.72, noise: 0.28, defWeight: 0.80,
             pOpenThree: 0.70, rotChance: 1.00, rotProbe: 8,
-            searchDepth: 1, depth4d: 3, branch: 4, vcf: false, idMax: 0, tt: false },
+            searchDepth: 1, depth4d: 3, branch: 2, vcf: false, idMax: 0, tt: false },
   high: { topK: 1, topProb: 1.00, noise: 0.08, defWeight: 0.90,
           pOpenThree: 1.00, rotChance: 1.00, rotProbe: 10,
-          searchDepth: 3, depth4d: 5, branch: 4, vcf: false, idMax: 0, tt: false },
+          searchDepth: 3, depth4d: 5, branch: 3, vcf: false, idMax: 0, tt: false },
   xhigh: { topK: 1, topProb: 1.00, noise: 0.08, defWeight: 1.00,
            pOpenThree: 1.00, rotChance: 1.00, rotProbe: 12,
            searchDepth: 5, depth4d: 5, branch: 4, vcf: false, idMax: 0, tt: true, foeFilter: 0 },
   ultra: { topK: 1, topProb: 1.00, noise: 0.00, defWeight: 1.00,
            pOpenThree: 1.00, rotChance: 1.00, rotProbe: 14,
-           searchDepth: 5, depth4d: 5, branch: 4, vcf: true, vct: true, idMax: 6, tt: true, foeFilter: 0 },
+           searchDepth: 5, depth4d: 5, branch: 4, rootWidth: 6, vcf: true, vct: true, idMax: 6, tt: true, foeFilter: 0 },
 };
 
 /**
@@ -14260,6 +14486,24 @@ function aiThreatValue(t, restricted) {
  * 任何 `run >= winLength → 赢` 的写法在这里都是错的，而且错得很隐蔽：
  * 电脑会主动走一手自尽的长连，而玩家一眼就看得出来。
  */
+// On a phase boundary, compare the live opponent wins after either legal clock
+// advance. A double-ended four can require a phase change as well as a block.
+function aiClockDefense(s, wins, candidates) {
+  const mode = s.handsUntilFlip === 2 ? MoveMode.Fast : MoveMode.Slow;
+  if (!s.rules.phasePeriod || s.handsUntilFlip > 2 || !wins.length) return null;
+  if (mode === MoveMode.Fast ? (!s.rules.canFast(s.phaseDebt) ||
+      s.inner.history.at(-1)?.phase !== s.phase) : !s.rules.canSlow(s.phaseDebt)) return null;
+  const foe = opponentOf(s.currentPlayer), alternate = 1 - aiReplyPhase(s);
+  let target = wins, count = 0;
+  for (let i = 0; i < candidates.length; i += 3) {
+    const [x,y,z] = candidates.slice(i,i+3);
+    if (aiOutcomeAt(s,x,y,z,foe,null,alternate)?.status !== MoveStatus.Win) continue;
+    if (++count > 1 || aiOutcomeAt(s,x,y,z,s.currentPlayer)?.status === MoveStatus.LoseByOverline) return null;
+    target = [x,y,z];
+  }
+  if (count >= wins.length / 3 || wins.length <= 3) return null;
+  return {kind:'place', x:target[0], y:target[1], z:target[2], mode};
+}
 function aiReplyPhase(s) {
   return s.rules.phasePeriod && s.handsUntilFlip === 1 ? 1 - s.phase : s.phase | 0;
 }
@@ -15170,7 +15414,7 @@ function aiSearchMove(session, safe, params, stats, moverOverride) {
   // 根节点的整盘哈希。**一手只算一次** —— 往下走靠 aiZobristMove 增量维护。
   // 这里必须调 aiZobristBoard（它顺带按尺寸把表建好），不能直接调 aiZobristMove。
   const rootHash = aiZobristBoard(board);
-  const k = params.branch < sc.length ? params.branch : sc.length;
+  const k = Math.min(params.rootWidth || params.branch, sc.length);
   if (k === 0) return null;
   // 【返回值必须永远带 v】已退回的转动比价路径（rotSearch）要拿它和转动候选的估值比大小。
   // 拿不到 v 就没法比，所以先按排序首位给一个兜底，搜完再覆盖。
@@ -15412,6 +15656,8 @@ function aiChooseMoveInner(session, opts) {
   // 他反而判负 —— judge 会返回 LoseByOverline，那种点根本不会进 foeWin。
   // 自己数连子的写法永远发现不了这件事，会白白去堵一个对方根本不敢下的点。
   if (foeWin.length > 0) {
+    const defense = aiClockDefense(session, foeWin, cand);
+    if (defense) return defense;
     let bi = 0, bd = Infinity;
     for (let i = 0; i < foeWin.length; i += 3) {
       const d = aiCenterDist(board, foeWin[i], foeWin[i + 1], foeWin[i + 2]);
@@ -15847,7 +16093,12 @@ function fingerprint2(s){
   for(let i=0;i<text.length;i++){integer(text.charCodeAt(i));}for(const key of TWO_D_ARRAYS)for(const v of s[key])integer(v);
   return h.toString(16).padStart(8,'0');
 }
-const AI_PARAMS2={low:{depth:1,branch:5,budget:20000,swaps:4},medium:{depth:2,branch:6,budget:80000,swaps:8},high:{depth:3,branch:6,budget:300000,swaps:12},xhigh:{depth:4,branch:6,budget:500000,swaps:16},ultra:{depth:5,branch:6,budget:800000,swaps:16,vcf:true,vcfDepth:8,vcfBudget:30000,vcfDefDepth:6,vcfDefBudget:10000,feat:true}};
+const AI_PARAMS2={
+  low:{depth:1,branch:5,budget:20000,swaps:1},
+  medium:{depth:2,branch:4,budget:80000,swaps:2},
+  high:{depth:3,branch:4,budget:300000,swaps:4},
+  xhigh:{depth:3,branch:7,budget:500000,swaps:10,feat:true,vcf:true,vcfDepth:4,vcfBudget:8000,vcfDefDepth:4,vcfDefBudget:4000},
+  ultra:{depth:5,branch:6,budget:800000,swaps:16,vcf:true,vcfDepth:8,vcfBudget:30000,vcfDefDepth:6,vcfDefBudget:10000,feat:true}};
 const TWO_D_DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 
 /* ------------------------------------------------------------------
@@ -16063,10 +16314,23 @@ function AI2ScratchSession(s){
 AI2ScratchSession.prototype=Session2D.prototype;
 
 function ai2ChooseMove(session,opts={}){
-  const config=AI_PARAMS2[opts.level]||AI_PARAMS2.medium,random=twoDRng(opts.seed||1),stats=opts.stats||{};
+  const plain=!session.variant2.holes.on && !(session.variant2.age.on && session.variant2.float.on);
+  const config=opts.level==='high' && plain ? {...AI_PARAMS2.high,branch:5,feat:true} :
+    AI_PARAMS2[opts.level]||AI_PARAMS2.medium,random=twoDRng(opts.seed||1),stats=opts.stats||{};
   stats.points=0;stats.nodes=0;const budget=config.budget*Math.max(1,session.w*session.h/225),me=session.currentPlayer;
   if(session.status==='Setup'){
-    const legal=[];for(let y=0;y<session.h;y++)for(let x=0;x<session.w;x++)if(session.canPlaceHole(x,y))legal.push({kind:'placeHole',x,y,score:-Math.abs(x-(session.w-1)/2)-Math.abs(y-(session.h-1)/2)+random()*3});
+    const legal=[], tier=opts.deep?5:Math.max(0,AI_LEVELS.indexOf(opts.level));
+    // Prefer separate obstructions cutting several still-open five-cell paths.
+    const coverage=new Float64Array(session.w*session.h);
+    if(tier>=2)ai2Windows(session,(a,b,c,d,e)=>{
+      if([a,b,c,d,e].some(k=>session.hole[k]))return;
+      for(const i of [a,b,c,d,e])coverage[i]++;
+    });
+    for(let y=0;y<session.h;y++)for(let x=0;x<session.w;x++)if(session.canPlaceHole(x,y)){
+      const dist=Math.abs(x-(session.w-1)/2)+Math.abs(y-(session.h-1)/2);
+      const score=coverage[session.index(x,y)]*Math.max(0,tier-1)-dist+random()*[18,6,4,2,1,0][tier];
+      legal.push({kind:'placeHole',x,y,score});
+    }
     legal.sort((a,b)=>b.score-a.score);return legal[0]||{kind:'none'};
   }
   if(session.status!=='Playing')return {kind:'none'};
@@ -16199,6 +16463,12 @@ function ai2ChooseMove(session,opts={}){
   };
   const initial=ai2UseScratch(session.clone()),moves=candidates(initial,true);if(!moves.length)return legal(initial)[0]||{kind:'none'};
   if(moves[0].score===1e9)return moves[0];
+  // Keep all immediate wins and blocks. Beginners choose among plausible
+  // local continuations, without using the full positional evaluator.
+  if(config===AI_PARAMS2.low && moves[0].score<5e7){
+    const local=moves.filter(a=>a.kind==='place' && a.score>=moves[0].score*.38);
+    if(local.length)return local[Math.floor(random()*local.length)];
+  }
   // 先算自己的 VCF：有必胜强制链就直接走，不再进启发式搜索。
   // 对方有强制链时，把“走完之后对方仍有 VCF”的候选剔掉；剔完一个不剩就保留原表
   //（那说明已经防不住，交给搜索去选最能拖的一手）。
@@ -16229,8 +16499,8 @@ function ai2ChooseMove(session,opts={}){
   for(const a of ordered){const copy=initial.clone();apply(copy,a);let score;
     if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-1e8:0;
     else {
-      const enemyWins=legal(copy).some(b=>{const o=outcome(copy,b,copy.currentPlayer);return o&&o.status===MoveStatus.Win;});
-      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,Infinity):evalRoot(copy));
+      const enemyWins=ai2WinPoints(copy,copy.currentPlayer).length>0;
+      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
     }
     score+=opts.level==='low'?random()*5:0;if(score>bestValue){bestValue=score;best=a;}
   }
@@ -18771,7 +19041,7 @@ const DeepThink = (() => {
   function snapshot(s) {
     if(s instanceof Session2D) return {flat:true,data:JSON.parse(JSON.stringify(s.serialize()))};
     return {dims:s.dims.slice(),first:s.firstPlayer,rules:{...s.rules},cells:s.board.cells.slice(),
-      moves:s.moveCount,rotations:s.rotations.map(r=>r.placementsBefore),state:{
+      moves:s.moveCount,lastPhase:s.inner.history.at(-1)?.phase,rotations:s.rotations.map(r=>r.placementsBefore),state:{
         currentPlayer:s.currentPlayer,status:s.status,winner:s.winner,isDraw:s.isDraw,
         phase:s.phase,elapsedInPhase:s.elapsedInPhase,phaseTarget:s.phaseTarget,phaseDebt:s.phaseDebt,
       }};
@@ -24498,7 +24768,7 @@ const Game = {
   /** 开关只影响本机点击，AI 和联机收包仍走原有落子通路。 */
   syncMoveControls() {
     const i = Math.max(0, ["zh","en","ja","ko","ru","fr"].indexOf(LANG));
-    const label = ["二次确认","Confirm move","着手確認","착수 확인","Подтверждение","Confirmation"][i];
+    const label = ["双击落子","Confirm move","着手確認","착수 확인","Подтверждение","Confirmation"][i];
     const restore = ["恢复大小","Restore size","サイズを戻す","크기 복원","Сброс масштаба","Rétablir la taille"][i];
     const help = ["开启后，在同一格双击确认落子；再次点击关闭", "When enabled, double-click the same point to place; click again to disable", "有効時は同じ点をダブルタップして着手", "켜면 같은 점을 두 번 눌러 착수", "Двойной щелчок по одной точке подтверждает ход", "Double-cliquez au même point pour jouer"][i];
     const b = this.el.confirmMoveBtn;
@@ -24519,11 +24789,11 @@ const Game = {
     const lim = on && !!this.setupLimit;
     if (this.el.timingBtn) {
       this.el.timingBtn.textContent = !on
-        ? say(() => "计时：关", "timing.off")
+        ? say(() => "不计时", "timing.off")
         : lim
-          ? say(() => "计时：开 · 每步 " + this.setupLimitSec + " 秒", "timing.limited",
+          ? say(() => "每步 " + this.setupLimitSec + " 秒", "timing.limited",
                 { n: this.setupLimitSec })
-          : say(() => "计时：开 · 不限时", "timing.unlimited");
+          : say(() => "计时 · 不限时", "timing.unlimited");
     }
     if (this.el.timingOn) this.el.timingOn.classList.toggle("sel", on);
     if (this.el.timingOff) this.el.timingOff.classList.toggle("sel", !on);
@@ -24912,7 +25182,7 @@ const Game = {
     if (act.kind === "rotate") {
       done = s.rotate(RotationMove.fromClockwiseTurns(act.axis, act.layer, act.turns), this.lang).accepted;
     } else if (act.kind === "place") {
-      done = s.place(act.x, act.y, act.z, this.lang).status !== MoveStatus.Rejected;
+      done = s.place(act.x, act.y, act.z, this.lang, act.mode || MoveMode.Normal).status !== MoveStatus.Rejected;
       if (done) this.toastAiPlace(act);
     }
 
@@ -24920,7 +25190,7 @@ const Game = {
     if (!done && act.kind === "rotate") {
       const a2 = aiChooseMove(s, { level: this.aiLevel, seed: seed, noRotation: true });
       if (a2.kind === "place") {
-        done = s.place(a2.x, a2.y, a2.z, this.lang).status !== MoveStatus.Rejected;
+        done = s.place(a2.x, a2.y, a2.z, this.lang, a2.mode || MoveMode.Normal).status !== MoveStatus.Rejected;
         if (done) this.toastAiPlace(a2);
       }
     }
@@ -24972,7 +25242,7 @@ const Game = {
       const perLayer = meas ? say(() => meas[1] + " 颗", "setup.perLayer", { n: meas[1] })
                             : say(() => "全盘子数 ÷ " + n, "setup.perLayerEst", { n: n });
       let line = sayN(
-        () => "\n四维：每落 " + this.setupCool + " 手可转动一层（占掉整个回合，转动本身不算一手）。",
+        () => "\n每落 " + this.setupCool + " 子可转一层。转动占一回合，不算落子。",
         "setup.fourD.every", this.setupCool,
         { cool: this.setupCool }) +
         say(() => "\n一层 = " + n + "×" + n + " 格，占全盘 1/" + n + "；一局结束时一层里平均 " + perLayer + "。",
@@ -24982,7 +25252,7 @@ const Game = {
         // 选复数的是 times（最多转几次），不是 meas[0]（中位手数）—— 两者都进参数，
         // 但占位符分开命名，理由见 TEXT 里 setup.fourD.times.* 的注释。
         line += sayN(
-          () => "\n按实测中位 " + meas[0] + " 手算，这一局最多转 " + times + " 次（实际通常更少，棋局常在那之前就结束了）。",
+          () => "\n按实测中位数 " + meas[0] + " 手估算，最多可转 " + times + " 次。",
           "setup.fourD.times", times,
           { median: meas[0], times: times });
       }
@@ -24998,8 +25268,8 @@ const Game = {
       // 【英文那份不是逐字对译】：中文里"测试向量"是准确的，英文读者看到
       // "consistency vectors" 只会一头雾水，所以写的是同一件事的白话说法。
       warn = say(
-        () => "\n长方体棋盘（三轴不等）是网页版独有的扩展：" +
-              "现有的一致性测试向量只覆盖立方，不覆盖它。",
+        () => "\n长方体棋盘是网页版独有玩法。" +
+              "目前只对正方体棋盘做过一致性测试。",
         "setup.rect");
       if (big >= 40) {
         warn += say(() => "\n" + big + " 那条边很大时，三维视图里的格线会非常密（关掉格线，或用幽灵层模式，都可以缓解）。",
@@ -25028,12 +25298,12 @@ const Game = {
     // 上面那句"某某先手"已经在说哪个颜色先走了，所以这一句只要把两个人各执什么色说清。
     if (this.setupAi !== "human") {
       const mine = this.setupMyColor, theirs = opponentOf(mine);
-      warn += say(() => "\n人机对战：你执" + cnOf(mine) + "，电脑执" + cnOf(theirs) + "。",
+      warn += say(() => "\n你执" + cnOf(mine) + "，电脑执" + cnOf(theirs) + "。",
                   "setup.aiSummary", { mine: sideName(mine, LANG), theirs: sideName(theirs, LANG) });
     }
 
     this.el.sizeSummary.textContent = say(
-      () => nx + " × " + ny + " × " + nz + "（" + cellsText + " 格）· " + cnOf(this.setupFirst) + "先手" + warn,
+      () => nx + " × " + ny + " × " + nz + " · 共 " + cellsText + " 格" + warn,
       "setup.summary", { x: nx, y: ny, z: nz, cells: cellsText, who: sideName(this.setupFirst, LANG), rest: warn });
   },
 
@@ -25398,7 +25668,7 @@ const D2_LABELS = {
   link2: ['双轴联动','Link both axes','二軸連動','두 축 연동','Связать оси','Lier les axes'],
   spinSummary: ['每落 {n} 子可转动一层','Rotate a layer after {n} placements','{n} 手ごとに一層回転','{n}수마다 한 층 회전','Поворот слоя через {n} ходов','Tourner une couche après {n} poses'],
   spinCompact: ['转动冷却 {n} 手','Rotation cooldown {n}','回転待ち {n} 手','회전 대기 {n}수','Пауза поворота {n}','Délai de rotation {n}'],
-  wrapSummary: ['六面贯通 · 边界相连','Six faces joined · Edges wrap','六面貫通・境界がつながる','여섯 면 연결 · 경계 연결','Грани соединены · Сквозные края','Six faces reliées · Bords connectés'],
+  wrapSummary: ['相对的两面连在一起','Six faces joined · Edges wrap','六面貫通・境界がつながる','여섯 면 연결 · 경계 연결','Грани соединены · Сквозные края','Six faces reliées · Bords connectés'],
   settings: ['二维设置','2D settings','二次元の設定','2D 설정','Настройки 2D','Réglages 2D'],
   holes: ['黑洞奇点','Black holes','ブラックホール','블랙홀','Чёрные дыры','Trous noirs'],
   float: ['浮空连珠','Floating stones','浮遊連珠','공중 오목','Два слоя','Deux couches'],
@@ -25429,7 +25699,7 @@ const D2_LABELS = {
   waiting: ['等待对方操作','Waiting for the other player','相手の操作を待っています','상대 차례입니다','Ожидание соперника','Au tour de l’adversaire'],
   aiTurn: ['深度思考中…','Deep in thought…','深く考えています…','깊이 생각 중…','Идёт глубокий расчёт…','Réflexion approfondie…'],
   invalid: ['设置超出允许范围','Settings are outside the allowed range','設定が許容範囲外です','설정 범위를 벗어났습니다','Недопустимые настройки','Réglages hors limites'],
-  classicRule: ['横、竖、两斜方向连五。先手必须恰好五连，六连及以上判负；后手五连及以上获胜。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
+  classicRule: ['横、竖、斜着连都算。先手正好连五才赢，连六个或更多就输。后手连五个或更多就赢。','Five along a row, column or diagonal. The first player needs exactly five and loses with six or more; the second wins with five or more.','横・縦・斜めで五連。先手はちょうど五連で勝ち、六連以上は負け。後手は五連以上で勝ち。','가로·세로·대각선 오목. 선수는 정확히 5개면 승리, 6개 이상이면 패배. 후수는 5개 이상이면 승리.','Пять по прямой или диагонали. Первый игрок побеждает ровно с пятью, а с шестью и более проигрывает; второму достаточно пяти или более.','Cinq en ligne, colonne ou diagonale. Le premier joueur doit en aligner exactement cinq et perd avec six ou plus ; le second gagne dès cinq.'],
   swap: ['交换','Swap','交換','교환','Обмен','Échange'],
   base: ['地基','Foundation','土台','기초','Основание','Fondation'],
   top: ['顶层','Top','上層','윗층','Верх','Dessus'],
@@ -27836,260 +28106,350 @@ const HigherGame = (() => {
     return best.map(({refs, color, count}) => ({refs: refs.slice(), color, count}));
   }
 
-  function* weaveSearch(s, level, deep) {
-    if (s.result != null) return null;
-    const {N, local} = s.geometry, cells = weaveCells(s), n = cells.length;
-    const me = s.turn, foe = opponentOf(me), center = (N - 1) / 2;
-    const action = main => ({kind: 'solid', main, gate: null});
-    const score = new Float64Array(n), blocks = new Uint8Array(n);
-    const forks = [null, new Map(), new Map()];
-    // For each potential four, record distinct winning replies. Multiple lines
-    // sharing the same final empty space can still be stopped in a single turn.
-    const connect = (color, a, b) => {
-      const map = forks[color];
-      if (!map.has(a)) map.set(a, new Set());
-      map.get(a).add(b);
-    };
-    let pick = -1, value = -Infinity;
-    for (let p = 0; p < n; p++) if (!cells[p]) {
-      score[p] = -local(p).reduce((sum, v) => sum + (v - center)**2, 0) * 0.002;
-      if (score[p] > value) { value = score[p]; pick = p; }
-    }
-    if (pick < 0) return null;
-    yield action(pick);
-    const {lines, through} = weaveIndex(s);
-    const attack = [0.02, 4, 130, 20000, 0], defend = [0, 2, 100, 15000, 0];
-    const gaps = new Int32Array(5);
-    let block = -1, iteration = 0;
-    for (const row of lines) {
-      if (++iteration % 4096 === 0) yield action(block >= 0 ? block : pick);
-      let color = 0, k = 0;
-      for (const p of row) {
-        if (cells[p]) color |= cells[p];
-        else gaps[k++] = p;
-      }
-      if (color === (BLACK | WHITE) || k === 0) continue;
-      if (k === 1) {
-        if (color === me) return action(gaps[0]);
-        block = gaps[0];
-        blocks[block]++;
-        continue;
-      }
-      if (k === 2) {
-        connect(color, gaps[0], gaps[1]);
-        connect(color, gaps[1], gaps[0]);
-      }
-      const weight = (color === foe ? defend : attack)[5 - k];
-      for (let i = 0; i < k; i++) {
-        const p = gaps[i];
-        score[p] += weight;
-        if (score[p] > value) { value = score[p]; pick = p; }
-      }
-    }
-    // Taking a fork's root always defuses it. Taking one tip only works when
-    // exactly two tips exist. A single defensive stone may cut several forks.
-    for (const [p, tips] of forks[foe]) if (tips.size >= 2) {
-      score[p] += 1e6;
-      if (tips.size === 2) for (const q of tips) score[q] += 1e6;
-    }
-    for (const [p, tips] of forks[me]) if (tips.size >= 2) score[p] += 1e9;
-    const ranked = [];
-    for (let p = 0; p < n; p++) if (!cells[p] && (block < 0 || blocks[p])) ranked.push(p);
-    ranked.sort((a,b) => score[b] - score[a]);
-    pick = ranked[0];
-    if (block >= 0 || forks[me].get(pick)?.size >= 2 || (!deep && level < 2)) return action(pick);
-    yield action(pick);
-
-    // Probe forcing sequences: create a four, let the opponent occupy its
-    // unique gap, then look for a new fork without overlooking a counter-four.
-    for (const [p, tips] of forks[me]) {
-      const reply = tips.values().next().value;
-      if (forks[foe].has(reply)) continue;
-      const edges = new Map();
-      for (const row of through[p]) {
-        let k = 0, blocked = false;
-        for (const q of row) {
-          if (q === reply || (cells[q] && cells[q] !== me)) { blocked = true; break; }
-          if (!cells[q] && q !== p) gaps[k++] = q;
-        }
-        if (blocked || k !== 2) continue;
-        for (let j = 0; j < 2; j++) {
-          const a = gaps[j], b = gaps[1-j];
-          if (!edges.has(a)) {
-            const other = new Set(forks[me].get(a));
-            other.delete(reply);
-            edges.set(a, other);
-          }
-          edges.get(a).add(b);
-          if (edges.get(a).size >= 2) return action(p);
+  // A ply is a complete placement. In mirror play the hostile free choice
+  // belongs to the next mover and does not consume a ply.
+  const searchProfiles = [
+    {root:4, width:1, depth:1, seeds:0, defense:.18, projection:0},
+    {root:5, width:1, depth:1, seeds:1, defense:.55, projection:.22},
+    {root:6, width:2, depth:1, seeds:2, defense:.82, projection:.65},
+    {root:6, width:2, depth:2, seeds:3, defense:.92, projection:.76},
+    {root:7, width:2, depth:3, seeds:5, defense:.95, projection:.85},
+    {root:8, width:3, depth:5, seeds:8, defense:.95, projection:.85},
+  ];
+  const raceCache = new Map();
+  const MATCH = 1e9, WORLD = 1e6;
+  function raceIndex(s) {
+    if (s.strategy && s.dimension === 7) return weaveIndex(s).through;
+    const {N, AREA, VOLUME, mod} = s.geometry;
+    const wrap = s.options.includes('wrap'), key = 2*N + Number(wrap);
+    if (raceCache.has(key)) return raceCache.get(key);
+    const through = Array.from({length:3*VOLUME}, () => []);
+    for (const [dx,dy,dz] of DIRS13) {
+      for (let z=0;z<N;z++) for (let y=0;y<N;y++) for (let x=0;x<N;x++) {
+        if (!wrap && (x+4*dx<0 || x+4*dx>=N || y+4*dy<0 || y+4*dy>=N ||
+            z+4*dz<0 || z+4*dz>=N)) continue;
+        for (let w=0;w<3;w++) {
+          const line=[];
+          for(let j=0;j<5;j++) line.push(w*VOLUME + mod(x+j*dx)+N*mod(y+j*dy)+AREA*mod(z+j*dz));
+          for (const p of line) through[p].push(line);
         }
       }
-      yield action(pick);
     }
-    return action(pick);
+    if (raceCache.size>=2) raceCache.delete(raceCache.keys().next().value);
+    raceCache.set(key,through);
+    return through;
   }
 
-  function* search(s, level, deep) {
-    const {N, VOLUME, local, world, point} = s.geometry;
-    const center = (N - 1) * .5;
-    if (s.opening === 'swap') {
-      const first = s.history.find(entry => entry.action.kind === 'solid')?.action.main;
-      return {kind: 'swap', swap: first != null && local(first).every(v => Math.abs(v - center) <= 1)};
+  // Score a live five-space window once, at the first stone in it. Two
+  // overlapping fours with a common final gap count as one winning reply.
+  function racePosition(s,ctx) {
+    const {VOLUME,world}=s.geometry, cells=weaveCells(s), n=cells.length;
+    const attack=[null,new Float64Array(n),new Float64Array(n)];
+    const wins=[null,new Set(),new Set()], forks=[null,new Set(),new Set()];
+    const tips=[null,new Map(),new Map()], total=[0,0,0], seals=[0,0,0];
+    const through=ctx.through, holes=new Int32Array(5);
+    const weights=[0,2,62,2200,1000000], shapes=[0,1,35,950,11000];
+    for (let w=0;w<3;w++) {
+      if (!s.isOpen(w)) { seals[s.boards[w].status]++; cells.fill(3,w*VOLUME,(w+1)*VOLUME); continue; }
+      for (let p=w*VOLUME;p<(w+1)*VOLUME;p++) {
+        const side=cells[p];
+        if (!side || side===3) continue;
+        const a=attack[side], links=tips[side];
+        lines: for (const row of through[p]) {
+          let k=0, seen=false;
+          for (let i=0;i<5;i++) {
+            const q=row[i], v=cells[q];
+            if (!v) holes[k++]=q;
+            else if (v!==side || (!seen && q!==p)) continue lines;
+            else seen=true;
+          }
+          if (!k) continue;
+          total[side]+=shapes[5-k];
+          if (k===1) wins[side].add(holes[0]);
+          if (k===2) for (let j=0;j<2;j++) {
+            const x=holes[j], y=holes[1-j];
+            if (!links.has(x)) links.set(x,y);
+            else if (links.get(x)!==y) forks[side].add(x);
+          }
+          for (let i=0;i<k;i++) a[holes[i]]+=weights[5-k];
+        }
+      }
     }
-    if (s.strategy && s.dimension === 7) return yield* weaveSearch(s, level, deep);
-    const threatBoards = s.boards.map(({board,holes}) => {
-      if (!holes.size) return board;
-      const copy = Object.create(board);
-      copy.cells = board.cells.slice();
-      for (const index of holes) copy.cells[index] = 3;
-      return copy;
+    const pending=[null,new Set(),new Set()];
+    for (const e of s.echoes) if (!cells[e.ref]) {
+      if (e.due<=s.time+1) pending[e.color].add(e.ref);
+      total[e.color]+=Math.min(25000,attack[e.color][e.ref])*.65/(e.due-s.time);
+    }
+    for (const c of s.clouds) c.branches.forEach((branch,i)=>{
+      for (const p of branch) total[c.color]+=Math.min(25000,attack[c.color][p])*(i?4-c.weight:c.weight)/5;
     });
-    if (s.offer) {
-      let safest, risk = Infinity;
-      for (const ref of s.offer.refs) {
-        const action = {kind: 'choose', main: ref}, fork = s.fork();
-        fork.commit(action);
-        const board = threatBoards[world(ref)];
-        const score = (fork.result === s.offer.color ? 1e10 : 0) +
-          (fork.boards[world(ref)].status === s.offer.color ? 2e8 : 0) +
-          aiThreatValue(aiThreatAt(board, ...local(ref), s.offer.color, 5, false), false) +
-          aiThreatValue(aiThreatAt(board, ...local(ref), s.turn, 5, false), false) * .9;
-        if (score < risk) { risk = score; safest = action; }
-      }
-      return safest;
+    const side=s.turn, other=opponentOf(side);
+    const ends=(c,p)=>ctx.weave || seals[c] || s.boards.every((b,w)=>b.status!==null || w===world(p));
+    // Distinguish taking a world from taking the match. At the horizon
+    // forcing threats are worth less than an actual terminal result.
+    function danger(c) {
+      let best=0;
+      for (const p of wins[c]) best=Math.max(best,ends(c,p)?MATCH*.78:WORLD*.8);
+      if (best) return best;
+      if (ctx.tier>=2 && forks[c].size) return ctx.weave?WORLD*5:WORLD*.38;
+      return 0;
     }
-    const color = s.turn, foe = opponentOf(color), shadows = s.shadows();
-    const best = [], cloudSeeds = [];
-    const threat = (ref, side) => {
-      const b = threatBoards[world(ref)];
-      return aiThreatValue(aiThreatAt(b, ...local(ref), side, 5, false), false);
-    };
-    const pending = new Set(s.echoes.filter(e => e.color === foe && e.due <= s.time + 1).map(e => e.ref));
-    const keep = (action, value) => {
-      let i = best.findIndex(candidate => candidate.value < value);
-      if (i < 0) i = best.length;
-      if (i < 45) best.splice(i, 0, {action, value});
-      if (best.length > 45) best.pop();
-    };
-    const closest = ref => local(ref).reduce((total, v) => total + Math.abs(v - center), 0);
-    for (let ref = 0; ref < 3 * VOLUME; ref++) {
-      if (!s.empty(ref) || shadows.has(ref)) continue;
-      const mine = threat(ref, color), other = threat(ref, foe);
-      const value = mine * (s.strategy ? 1.52 : 1.12) + other * (level >= 2 ? 1.35 : 0.95) +
-        (pending.has(ref) ? other * 1.3 : 0) - closest(ref) * 0.1;
-      for (const {gate, targets} of s.gateChoices([ref])) {
-        const echo = targets[0];
-        let bonus = s.empty(echo) ? threat(echo, color) * .67 : 0;
-        if (s.strategy && s.dimension === 5 && pending.has(ref)) bonus += 700;
-        if (s.strategy && targets.length) {
-          // The chooser is hostile. Value the weaker mirror, never the mean of the two.
-          if (s.dimension === 6) bonus = Math.min(...targets.map(r => threat(r, color))) * .84;
-          bonus += s.dimension === 5 ? 1200 : 2.5;
-        }
-        keep({kind: 'solid', main: ref, gate}, value + bonus);
-      }
-      if (mine > 0) cloudSeeds.push({ref, value: mine});
-      if (ref % 32 === 0) yield best[0]?.action;
-    }
-    const resources = s.resources[color];
-    if (!s.opening && best.length && level >= 1) {
-      const safe = [];
-      const used = new Set();
-      for (const {action} of best) {
-        if (used.has(action.main)) continue;
-        used.add(action.main);
-        safe.push(action);
-        if (safe.length === 3) break;
-      }
-      for (const [ref] of shadows) {
-        if (!s.empty(ref)) continue;
-        const value = threat(ref, color) * 1.12 + threat(ref, foe) * 1.25;
-        const backup = safe[0];
-        for (const {gate} of s.gateChoices([ref])) {
-          keep({kind: 'solid', main: ref, gate, backup: backup.main, backupGate: backup.gate}, value);
+    const value=(seals[side]-seals[other])*WORLD+total[side]-total[other]+danger(side)
+      -(wins[side].size?0:danger(other)*(wins[other].size>1 ? .68 : .015));
+    return {attack,wins,forks,pending,cells,seals,ends,value};
+  }
+
+  function raceMoves(s,ctx,pos,root) {
+    const {N,VOLUME,world,local,point,mod}=s.geometry, mid=(N-1)/2;
+    const {attack,wins,forks,pending,cells,ends}=pos;
+    const {tier,profile}=ctx, us=s.turn, them=opponentOf(us);
+    const mine=attack[us], foe=attack[them], resources=s.resources[us];
+    const shadows=s.shadows();
+    // Mirror play gives the defender both a free choice and a placement.
+    // Reserve more of the reply beam for hostile continuations.
+    const width=s.strategy && s.dimension===6 && tier===5 ? (s.turn===ctx.me ? 2 : 5) : profile.width;
+    const limit=root?profile.root:width;
+    const mirror=s.strategy && s.dimension===6 && tier===5;
+    const points=[], list=[], forced=[], wrap=s.options.includes('wrap');
+    const add=(a,v)=>list.push({a,v});
+    const rng=aiRng(s.seed ^ Math.imul(s.time+1,2654435761));
+    for (let p=0;p<cells.length;p++) if (!cells[p]) {
+      if (!(root && mirror) && !mine[p] && !foe[p] && !pending[them].has(p) && s.time && !shadows.has(p)) continue;
+      const dist=local(p).reduce((t,x)=>t+(x-mid)**2,0);
+      let v=mine[p]+profile.defense*foe[p]-dist*.04;
+      if (tier===0) v*=.15+rng()*1.7;
+      if (tier===1) v*=.8+rng()*.4;
+      if (tier>=2 && forks[us].has(p)) v+=52000;
+      if (tier>=2 && forks[them].has(p)) v+=39000;
+      if (pending[them].has(p)) v+=foe[p]*.7+100;
+      if (wins[us].has(p)) v+=ends(us,p)?1e8:3e6;
+      if (wins[them].has(p)) v+=ends(them,p)?6e7:1e6;
+      // Inverse mirror images can be good attacks even on an otherwise
+      // quiet board. Rank the less favourable of the offered cells.
+      if(mirror && root && s.lead===null) {
+        const [x,y,z]=local(p);
+        for(let gate=0;gate<3;gate++) if(gate!==world(p) && s.isOpen(gate)){
+          const a=point(gate,x,y,z), b=point(gate,N-1-x,N-1-y,z);
+          if(a===b || cells[a] || cells[b]) continue;
+          const pressure=Math.min(mine[a],mine[b]);
+          v+=Math.min(60000,pressure)*.48;
         }
       }
-      if (resources.observe) for (const c of s.clouds) for (const a of safe) {
-        const backup = safe.find(other => other.main !== a.main);
-        if (backup) keep({...a, kind: 'observe', target: c.id, backup: backup.main, backupGate: backup.gate}, threat(a.main, color));
-      }
-      yield best[0]?.action;
+      points.push({p,v});
     }
-    if (!s.opening && resources.cloud && level >= 1) {
-      const old = s.clouds.find(c => !c.pair && (c.color === color || resources.rival) && resources.link);
-      const existing = old?.branches.map(branch => branch.reduce((score, ref) => score + threat(ref, old.color), 0) * (old.color === color ? 1 : -1));
-      const seeds = cloudSeeds.sort((a, b) => b.value - a.value).slice(0, deep ? 22 : 10);
-      for (const {ref} of seeds) {
-        for (const [dx, dy, dz] of axes) {
-          const p = local(ref).map((v, i) => v + [dx, dy, dz][i]);
-          if (p.some(v => v < 0 || v >= N)) continue;
-          const second = point(world(ref), ...p);
-          for (const {gate, targets} of s.gateChoices([ref, second], true, shadows)) {
-            const action = {kind: 'cloud', main: ref, second, gate};
-            if (!s.validate(action, shadows)) continue;
-            const a = threat(ref, color) + (targets[0] == null ? 0 : threat(targets[0], color));
-            const b = threat(second, color) + (targets[1] == null ? 0 : threat(targets[1], color));
-            // Reward clouds with two useful branches. A lone threat is usually better played solid.
-            const value = (a + b) * 0.56 + Math.min(a, b) * 0.22;
-            keep(action, value);
-            if (resources.bias && a !== b) keep({...action, weight: a > b ? 3 : 1},
-              value + Math.abs(a - b) * 0.17);
-            if (old) {
-              const incoming = [a, b];
-              for (const mode of ['opposite', 'same']) {
-                const score = jointWeights(old.weight, 2, mode).reduce((total, count, i) =>
-                  total + count * Math.max(existing[i >> 1], incoming[i & 1]), 0) / 4;
-                keep({...action, link: old.id, mode}, value + score * 0.14);
-                if (resources.anchor) {
-                  const anchor = a > b ? 0 : 1;
-                  keep({...action, link: old.id, mode, anchor}, value + score * 0.16);
-                }
-              }
+    if (!points.length || points.every(x=>shadows.has(x.p))) {
+      for(let p=0;p<cells.length;p++) if (!cells[p] && !shadows.has(p)) {
+        points.push({p,v:-local(p).reduce((t,x)=>t+(x-mid)**2,0)});
+      }
+    }
+    points.sort((a,b)=>b.v-a.v);
+    const safe=[], touches=[];
+    for (const {p,v} of points) {
+      if (safe.length>limit*2+4 && v<1e6) break;
+      if (shadows.has(p)) {touches.push({p,v});continue;}
+      for (const {gate,targets} of s.gateChoices([p],false,shadows)) {
+        let gain=0;
+        if (targets.length) {
+          gain=Infinity;
+          for(const t of targets) gain=Math.min(gain,cells[t]?0:
+            5+Math.min(mine[t],30000)+.22*Math.min(foe[t],20000));
+        }
+        add({kind:'solid',main:p,gate},v+gain*profile.projection);
+      }
+      safe.push(p);
+    }
+    list.sort((a,b)=>b.v-a.v);
+    const backup=list[0]?.a;
+    if (backup) for (const {p,v} of touches) {
+      for (const {gate} of s.gateChoices([p])) add({kind:'solid',main:p,gate,backup:backup.main,backupGate:backup.gate},v);
+    }
+    if (!s.opening && !s.strategy) {
+      for (const c of s.clouds) {
+        if (c.color===us && resources.anchor && c.pair) for(const outcome of [0,1]) {
+          const a={kind:'anchor',target:c.id,outcome};
+          if (s.validate(a,shadows)) forced.push({a,v:0});
+        }
+        if (!root) continue;
+        if (resources.observe && safe.length>1) {
+          const alt=list.find(t=>t.a.main!==backup.main).a;
+          add({...backup,kind:'observe',target:c.id,backup:alt.main,backupGate:alt.gate},list[0].v*.96);
+        }
+        if (c.color===us && resources.drift) {
+          for(let w=0;w<3;w++) for(let direction=0;direction<6;direction++) {
+            const a={kind:'drift',target:c.id,w,direction}, plan=s.validate(a,shadows);
+            if (!plan) continue;
+            let gain=0;
+            for (const [from,to] of plan) gain+=mine[to]+foe[to]*.6-mine[from];
+            add(a,gain*.6);
+          }
+        }
+      }
+      if (root && resources.cloud && profile.seeds && s.clouds.filter(c=>c.color===us).length<2) {
+        const olds=s.clouds.filter(c=>!c.pair && resources.link && (c.color===us || resources.rival));
+        const clouds=[];
+        for (const p of safe.slice(0,profile.seeds)) {
+          const xyz=local(p);
+          for(const dir of DIRS13) for(const step of [-2,-1,1,2]) {
+            let coords=xyz.map((v,i)=>v+dir[i]*step);
+            if (wrap) coords=coords.map(mod);
+            if (coords.some(v=>v<0||v>=N)) continue;
+            const q=point(world(p),...coords);
+            if (cells[q]||shadows.has(q)) continue;
+            for(const {gate,targets} of s.gateChoices([p,q],true,shadows)) {
+              const a={kind:'cloud',main:p,second:q,gate};
+              const val=(ref,t)=>mine[ref]+.3*foe[ref]+(t==null?0:mine[t]+.28*foe[t]+4);
+              const x=val(p,targets[0]), y=val(q,targets[1]);
+              if(resources.bias && x!==y) a.weight=x>y?3:1;
+              const v=(x+y)*.43+Math.min(x,y)*.18+(a.weight ? .19 : 0)*Math.abs(x-y);
+              clouds.push({a,v,x,y});
             }
           }
         }
-        yield best[0]?.action;
-      }
-    }
-    // A fully crowded position may have legal resource actions without a solid drop.
-    for (const c of s.clouds.filter(item => item.color === color)) {
-      for (const outcome of [0, 1]) {
-        const action = {kind: 'anchor', target: c.id, outcome};
-        if (s.validate(action, shadows)) keep(action, 1);
-      }
-      for (let w = 0; w < 3; w++) for (let direction = 0; direction < axes.length; direction++) {
-        const action = {kind: 'drift', target: c.id, w, direction};
-        if (s.validate(action, shadows)) keep(action, 0);
-      }
-    }
-    if (!s.opening && s.resources[color].rotation && (!best.length || level >= 2)) {
-      for (let w = 0; w < 3; w++) for (let axis = 0; axis < 3; axis++) {
-        for (let layer = 0; layer < N; layer++) for (let turns = 1; turns <= 3; turns++) {
-          const action = {kind: 'rotation', w, axis, layer, turns};
-          if (!s.validate(action, shadows)) continue;
-          const fork = s.fork();
-          fork.commit(action);
-          const shift = fork.boards[w].status;
-          if (shift === color || !best.length) keep(action, shift === color ? 2e8 : -1);
+        clouds.sort((a,b)=>b.v-a.v);
+        for(const {a,v,x,y} of clouds.slice(0,3)) {
+          add(a,v);
+          for (const old of olds) for (const mode of ['same','opposite']) {
+            const linked={...a,link:old.id,mode};
+            add(linked,v*.98);
+            if (resources.anchor) add({...linked,anchor:x>=y?0:1},v*1.1);
+          }
         }
-        yield best[0]?.action;
+      }
+      if(root && resources.rotation) {
+        for(let w=0;w<3;w++) {
+          const b=s.boards[w];
+          if(!s.isOpen(w) || (list.length && b.board.stoneCount<5)) continue;
+          for(let axis=0;axis<3;axis++) for(let layer=0;layer<N;layer++) for(let turns=1;turns<=3;turns++) {
+            const a={kind:'rotation',w,axis,layer,turns}, plan=s.validate(a,shadows);
+            if(!plan) continue;
+            let v=0;
+            for(let i=0;i<VOLUME;i++) {
+              const side=plan.next[i];
+              if(!side || side===b.board.cells[i]) continue;
+              const p=i+w*VOLUME;
+              v+=(side===us?1:-1)*Math.min(attack[side][p],5000);
+              if(ctx.through[p].some(row=>row.every(t=>plan.next[t-w*VOLUME]===side)))
+                v+=(side===us?1:-1)*(ends(side,p)?1e8:4e6);
+            }
+            add(a,v);
+          }
+        }
       }
     }
-    if (!best.length) return null;
-    if (level < 2 && !deep && !s.strategy) return best[Math.min(best.length - 1, level === 0 ? 3 : 0)].action;
-    let pick = best[0].action, max = -Infinity;
-    for (const candidate of best.slice(0, deep ? 24 : 5 + level * 2)) {
-      let value = candidate.value;
-      for (const {state, chance} of s.outcomes(candidate.action)) {
-        value += chance * ((state.result === color ? 1e10 : state.result === foe ? -1e10 : 0) +
-          state.boards.reduce((score, b) => score + (b.status === color ? 2e8 : b.status === foe ? -2e8 : 0), 0));
-        yield pick;
-      }
-      if (value > max) { max = value; pick = candidate.action; }
-      yield pick;
+    list.sort((a,b)=>b.v-a.v);
+    // Keep different primary moves in the beam. Repeated gates or alternate
+    // cloud weights must not crowd out an emergency solid block.
+    const selected=[], rest=[], used=new Set();
+    for(const entry of list) {
+      const {kind,main}=entry.a, key=kind+':'+main;
+      if (used.has(key)) {rest.push(entry); continue;}
+      used.add(key); selected.push(entry);
+      if (selected.length>=limit) break;
     }
-    return pick;
+    if (root && tier>=2) selected.push(...rest.slice(0,tier>=4?2:1));
+    // Reserve a slot for an alternative observation or relocation when
+    // high-scoring cloud variants would otherwise exclude both.
+    if(root && tier===5 && s.clouds.length) {
+      for(const kind of ['observe','drift']) {
+        const option=list.find(t=>t.a.kind===kind);
+        if(option && !selected.includes(option)) selected.push(option);
+      }
+    }
+    if (backup && !selected.some(entry=>entry.a.kind==='solid')) selected.push({a:backup,v:0});
+    return forced.concat(selected);
   }
+
+  // Values are from the root player's perspective. A random branch gets a
+  // fresh window: a cut bound cannot be averaged into an expectation.
+  function* raceNode(s,ctx,depth,alpha,beta,extension) {
+    if (s.result!==null) return s.result===0?0:(s.result===ctx.me?1:-1)*(MATCH+depth*1000);
+    if ((++ctx.nodes & 7)===0) yield ctx.best;
+    const max=s.turn===ctx.me;
+    if (s.opening==='swap') return 0;
+    if (s.offer) {
+      let result=max?-Infinity:Infinity;
+      for (const main of s.offer.refs) {
+        const child=s.fork();
+        if (!child.commit({kind:'choose',main})) continue;
+        const score=yield* raceNode(child,ctx,depth,alpha,beta,extension);
+        if (max) { result=Math.max(result,score); alpha=Math.max(alpha,result); }
+        else { result=Math.min(result,score); beta=Math.min(beta,result); }
+        if (alpha>=beta) break;
+      }
+      return result;
+    }
+    const pos=racePosition(s,ctx), us=s.turn, them=opponentOf(us);
+    const leaf=max?pos.value:-pos.value;
+    if (ctx.nodes>ctx.cap) return leaf;
+    if(depth<=0) {
+      const imminent=pos.wins[us].size || pos.wins[them].size ||
+        (ctx.tier>=4 && pos.forks[us].size);
+      if (!(extension && imminent) && !(depth===0 && ctx.tier===2 && pos.wins[us].size)) return leaf;
+      extension=Math.max(0,extension-1);
+    }
+    const moves=raceMoves(s,ctx,pos,false);
+    if (!moves.length) return leaf;
+    let best=max?-Infinity:Infinity;
+    for(const {a} of moves) {
+      const score=yield* raceAction(s,a,ctx,depth-1,alpha,beta,extension);
+      if(max) {best=Math.max(best,score);alpha=Math.max(alpha,best);}
+      else {best=Math.min(best,score);beta=Math.min(beta,best);}
+      if(alpha>=beta) break;
+    }
+    return best;
+  }
+  function* raceAction(s,a,ctx,depth,alpha,beta,extension) {
+    let value=0;
+    for (const {state,chance} of s.outcomes(a)) {
+      const score=yield* raceNode(state,ctx,depth,chance===1?alpha:-Infinity,chance===1?beta:Infinity,extension);
+      value+=chance*score;
+    }
+    return value;
+  }
+
+  function* search(s,level,deep) {
+    if(s.result!==null) return null;
+    const tier=deep?5:Math.max(0,Math.min(4,level|0)), profile=searchProfiles[tier];
+    const {N,local}=s.geometry;
+    if (s.opening==='swap') {
+      const first=s.history.find(e=>e.action.kind==='solid')?.action.main;
+      return {kind:'swap',swap:first!=null && local(first).every(v=>Math.abs(v-(N-1)/2)<=[0,.5,1,1,1.5,1.5][tier])};
+    }
+    const ctx={tier,profile,me:s.turn,weave:s.strategy&&s.dimension===7,through:raceIndex(s),nodes:0,best:null};
+    if (s.opening==='first') {
+      // The swap decision precedes the next placement. No speculative
+      // placement can legally be committed until it is resolved.
+      return raceMoves(s,ctx,racePosition(s,ctx),true)[0]?.a ?? null;
+    }
+    const choices=s.offer?s.offer.refs.map(main=>({a:{kind:'choose',main},v:0})):
+      raceMoves(s,ctx,racePosition(s,ctx),true);
+    if (!choices.length) return null;
+    ctx.best=choices[0].a;
+    yield ctx.best;
+    let top=-Infinity;
+    for(const {a,v} of choices) {
+      // A mirror can double every ply. Use a balanced four-ply beam
+      // and spend the rest on forcing lines and hostile mirror choices.
+      const mirror=s.strategy && s.dimension===6;
+      const horizon=mirror && tier===5 ? 4 : profile.depth;
+      const depth=s.offer && !tier ? 0 : s.offer ? horizon : horizon-1;
+      const extension=tier===5?(mirror?1:3):0;
+      // Split work evenly across root candidates, including random outcomes.
+      ctx.cap=ctx.nodes+[8,12,24,48,144,440][tier];
+      const floor = tier>=3 ? top : -Infinity;
+      const score=yield* raceAction(s,a,ctx,depth,floor,Infinity,extension);
+      // Beginners use a local pattern preference after filtering direct losses.
+      // Keep actual wins, forced blocks and certain anchors above stylistic terms.
+      const bonus=Math.min(50000,Math.max(-50000,v))*[12,3,.32,0,0,0][tier];
+      const rating=score+(Math.abs(score)<MATCH*.5?bonus:0);
+      if(rating>top) {top=rating;ctx.best=a;}
+      if(score>=MATCH+depth*1000) break;
+      yield ctx.best;
+    }
+    return ctx.best;
+  }
+
+
 
   return {...defaultGeometry, version, axes, limits, defaults, optionValue, jointWeights, Session, lesson, tacticalLesson, search,
     strategyLesson, weaveLines, weaveFocus, weaveWin};
@@ -30235,9 +30595,9 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
 
   function renderHighRuleFooter(selection) {
     const timing = byId('highTimingBtn');
-    timing.textContent = !selection.timed ? say(() => "计时：关", "timing.off") : selection.limit ?
-      say(() => "计时：开 · 每步 " + selection.seconds + " 秒", "timing.limited", {n:selection.seconds}) :
-      say(() => "计时：开 · 不限时", "timing.unlimited");
+    timing.textContent = !selection.timed ? say(() => "不计时", "timing.off") : selection.limit ?
+      say(() => "每步 " + selection.seconds + " 秒", "timing.limited", {n:selection.seconds}) :
+      say(() => "计时 · 不限时", "timing.unlimited");
     byId('highConfirmMove').setAttribute('aria-pressed', String(selection.confirm));
     byId('highTimingLimitRow').hidden = !selection.timed;
     byId('highTimingSecondsRow').hidden = !selection.timed || !selection.limit;

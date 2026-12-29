@@ -1,6 +1,6 @@
 # 五子魔方 · Gomokucube
 
-**中文** · [English](README.en.md)　｜　**v5.3.6** · 2026.12.29
+**中文** · [English](README.en.md)　｜　**v5.3.7** · 2026.12.29
 
 [单机试玩](https://awua-dcm.github.io/gomoku-3d-4d/) · [联机对弈](https://www.gomokucube.com/) · [观看《破局》](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
@@ -33,7 +33,7 @@
 
 ## 离线游玩与规则
 
-下载[公开仓库的单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.6.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
+下载[公开仓库的单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.7.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
 
 游戏支持中文、英语、日语、韩语、俄语和法语。可在游戏内打开「规则」，或查阅[中文规则](Web_Gomoku3D/RULES_SPEC.md)和[英文规则](Web_Gomoku3D/RULES_SPEC.en.md)。
 
@@ -54,6 +54,7 @@
 
 ### 2026.12.29
 
+- **v5.3.7** 调整开局设置界面，更新二维至七维的电脑对手。单机版继续支持本地双人和人机对局。
 - 🛠️ **v5.3.6** 修改若干问题。
 
 ### 2026.12.28

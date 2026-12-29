@@ -1,6 +1,6 @@
 # Gomokucube · 五子魔方
 
-[中文](README.md) · **English**　|　**v5.3.6** · 2026.12.29
+[中文](README.md) · **English**　|　**v5.3.7** · 2026.12.29
 
 [Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
@@ -33,7 +33,7 @@ Underlined terms open a second explanation. Go back and the slider will be right
 
 ## Offline play and rules
 
-[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.6.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
+[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.7.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
 Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
@@ -54,6 +54,7 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 ### 2026.12.29
 
+- **v5.3.7** Updated the setup screen and computer opponents across 2D–7D. This edition supports local two-player and computer games.
 - 🛠️ **v5.3.6** Fixed several issues.
 
 ### 2026.12.28

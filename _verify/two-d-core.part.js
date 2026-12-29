@@ -252,7 +252,12 @@ function fingerprint2(s){
   for(let i=0;i<text.length;i++){integer(text.charCodeAt(i));}for(const key of TWO_D_ARRAYS)for(const v of s[key])integer(v);
   return h.toString(16).padStart(8,'0');
 }
-const AI_PARAMS2={low:{depth:1,branch:5,budget:20000,swaps:4},medium:{depth:2,branch:6,budget:80000,swaps:8},high:{depth:3,branch:6,budget:300000,swaps:12},xhigh:{depth:4,branch:6,budget:500000,swaps:16},ultra:{depth:5,branch:6,budget:800000,swaps:16,vcf:true,vcfDepth:8,vcfBudget:30000,vcfDefDepth:6,vcfDefBudget:10000,feat:true}};
+const AI_PARAMS2={
+  low:{depth:1,branch:5,budget:20000,swaps:1},
+  medium:{depth:2,branch:4,budget:80000,swaps:2},
+  high:{depth:3,branch:4,budget:300000,swaps:4},
+  xhigh:{depth:3,branch:7,budget:500000,swaps:10,feat:true,vcf:true,vcfDepth:4,vcfBudget:8000,vcfDefDepth:4,vcfDefBudget:4000},
+  ultra:{depth:5,branch:6,budget:800000,swaps:16,vcf:true,vcfDepth:8,vcfBudget:30000,vcfDefDepth:6,vcfDefBudget:10000,feat:true}};
 const TWO_D_DIRS=[[1,0],[0,1],[1,1],[1,-1]];
 
 /* ------------------------------------------------------------------
@@ -468,10 +473,23 @@ function AI2ScratchSession(s){
 AI2ScratchSession.prototype=Session2D.prototype;
 
 function ai2ChooseMove(session,opts={}){
-  const config=AI_PARAMS2[opts.level]||AI_PARAMS2.medium,random=twoDRng(opts.seed||1),stats=opts.stats||{};
+  const plain=!session.variant2.holes.on && !(session.variant2.age.on && session.variant2.float.on);
+  const config=opts.level==='high' && plain ? {...AI_PARAMS2.high,branch:5,feat:true} :
+    AI_PARAMS2[opts.level]||AI_PARAMS2.medium,random=twoDRng(opts.seed||1),stats=opts.stats||{};
   stats.points=0;stats.nodes=0;const budget=config.budget*Math.max(1,session.w*session.h/225),me=session.currentPlayer;
   if(session.status==='Setup'){
-    const legal=[];for(let y=0;y<session.h;y++)for(let x=0;x<session.w;x++)if(session.canPlaceHole(x,y))legal.push({kind:'placeHole',x,y,score:-Math.abs(x-(session.w-1)/2)-Math.abs(y-(session.h-1)/2)+random()*3});
+    const legal=[], tier=opts.deep?5:Math.max(0,AI_LEVELS.indexOf(opts.level));
+    // Prefer separate obstructions cutting several still-open five-cell paths.
+    const coverage=new Float64Array(session.w*session.h);
+    if(tier>=2)ai2Windows(session,(a,b,c,d,e)=>{
+      if([a,b,c,d,e].some(k=>session.hole[k]))return;
+      for(const i of [a,b,c,d,e])coverage[i]++;
+    });
+    for(let y=0;y<session.h;y++)for(let x=0;x<session.w;x++)if(session.canPlaceHole(x,y)){
+      const dist=Math.abs(x-(session.w-1)/2)+Math.abs(y-(session.h-1)/2);
+      const score=coverage[session.index(x,y)]*Math.max(0,tier-1)-dist+random()*[18,6,4,2,1,0][tier];
+      legal.push({kind:'placeHole',x,y,score});
+    }
     legal.sort((a,b)=>b.score-a.score);return legal[0]||{kind:'none'};
   }
   if(session.status!=='Playing')return {kind:'none'};
@@ -604,6 +622,12 @@ function ai2ChooseMove(session,opts={}){
   };
   const initial=ai2UseScratch(session.clone()),moves=candidates(initial,true);if(!moves.length)return legal(initial)[0]||{kind:'none'};
   if(moves[0].score===1e9)return moves[0];
+  // Keep all immediate wins and blocks. Beginners choose among plausible
+  // local continuations, without using the full positional evaluator.
+  if(config===AI_PARAMS2.low && moves[0].score<5e7){
+    const local=moves.filter(a=>a.kind==='place' && a.score>=moves[0].score*.38);
+    if(local.length)return local[Math.floor(random()*local.length)];
+  }
   // 先算自己的 VCF：有必胜强制链就直接走，不再进启发式搜索。
   // 对方有强制链时，把“走完之后对方仍有 VCF”的候选剔掉；剔完一个不剩就保留原表
   //（那说明已经防不住，交给搜索去选最能拖的一手）。
@@ -634,8 +658,8 @@ function ai2ChooseMove(session,opts={}){
   for(const a of ordered){const copy=initial.clone();apply(copy,a);let score;
     if(copy.status==='Decided')score=copy.winner===me?1e8:copy.winner?-1e8:0;
     else {
-      const enemyWins=legal(copy).some(b=>{const o=outcome(copy,b,copy.currentPlayer);return o&&o.status===MoveStatus.Win;});
-      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,Infinity):evalRoot(copy));
+      const enemyWins=ai2WinPoints(copy,copy.currentPlayer).length>0;
+      score=enemyWins?-9e7:(stats.points<budget?-search(copy,config.depth-1,-Infinity,-bestValue):evalRoot(copy));
     }
     score+=opts.level==='low'?random()*5:0;if(score>bestValue){bestValue=score;best=a;}
   }
