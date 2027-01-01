@@ -1,12 +1,18 @@
 # Gomokucube · 五子魔方
 
-[中文](README.md) · **English**　|　**v5.3.8** · 2026.12.30
+[中文](README.md) · **English**　|　**v5.4.0** · 2027.01.01
 
 [Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
 A 15 × 15 board shows 25 black stones and 25 white. Press **Auto demo** to unfold those fifty points into a cube of 101 stones. Follow the winning diagonal through five layers, then switch to **Top view** to see the original position again.
 
 **Gomokucube** takes five in a row from a flat board into a cube, then brings time and parallel worlds into play. Share a screen with a friend, challenge the computer, or meet an opponent online.
+
+## Rules and clocks
+
+Start with Original or choose Freestyle, Standard, Renju, Swap, Swap2, Pro or Caro. The first and second sides keep their rules regardless of stone color. In 7D Weave, Original uses 2 + 1 + 2. Other rules let you set three positive segment lengths. Without wrapping the total cannot exceed the side length. With wrapping each segment may use up to one full circuit.
+
+Set a time bank per player, a move limit or both. An increment adds time after a completed turn. Open Rules to resume or replay games from the new panel.
 
 ## Six ways to play
 
@@ -33,7 +39,7 @@ Underlined terms open a second explanation. Go back and the slider will be right
 
 ## Offline play and rules
 
-[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.3.8.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
+[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.4.0.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
 Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
@@ -51,6 +57,10 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 </table>
 
 ## 📋 Changelog
+
+### 2027.01.01
+
+- **v5.4.0** Choose from eight rule sets, customize the three segments in 7D Weave, and combine a time bank, move limit and increment. The setup controls share one row.
 
 ### 2026.12.30
 
