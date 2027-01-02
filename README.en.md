@@ -60,10 +60,7 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 ### 2027.01.02
 
-- 📱 **v5.4.1** In landscape on small phones, the 5D–7D board, layer selector and move controls now fit side by side. Tap to enlarge the active slice in 3D and 4D.
-- 🎞️ Open a 2D replay from the results screen. Rotating your phone keeps the board in proportion and the replay on the same move.
-- ⏱️ Original games again offer a stopwatch and a per-move timer. Resuming a game, keeping your color or undoing a mirror choice no longer resets the move clock.
-- 🧩 Fixed foul checks after layer rotations, open threes in 7D Weave and three-stone wins in Swap2. Winning lines now appear after phase changes. The computer can use legal points in the second row when placing black holes.
+- 📱 **v5.4.1** In landscape on phones, the 5D–7D board, layer selector and move controls now fit on one screen. Tap to enlarge a 3D or 4D slice. Open a 2D replay from the results screen and rotate your phone without stretching the board or losing your place. Original games regain stopwatch and per-move timing. Resuming, keeping your color or undoing a mirror choice no longer resets the move timer. Fixes cover rotation fouls, open threes in 7D Weave, three-stone wins in Swap2, winning lines after phase changes and AI black hole placement in the second row.
 
 ### 2027.01.01
 
