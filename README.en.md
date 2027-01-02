@@ -1,6 +1,6 @@
 # Gomokucube · 五子魔方
 
-[中文](README.md) · **English**　|　**v5.4.0** · 2027.01.01
+[中文](README.md) · **English**　|　**v5.4.1** · 2027.01.02
 
 [Play solo or locally](https://awua-dcm.github.io/gomoku-3d-4d/) · [Play online](https://www.gomokucube.com/) · [Watch *Breakthrough*](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
@@ -39,7 +39,7 @@ Underlined terms open a second explanation. Go back and the slider will be right
 
 ## Offline play and rules
 
-[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.4.0.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
+[Download the public offline source](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.4.1.zip), unzip it and open `index.html` at the top level. The game itself lives in [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html). Keep `trailer-720p.mp4` beside that file to watch *Breakthrough* offline.
 
 Choose Chinese, English, Japanese, Korean, Russian or French in the game. Open **Rules** while playing or read the [English rules](Web_Gomoku3D/RULES_SPEC.en.md) and [Chinese rules](Web_Gomoku3D/RULES_SPEC.md).
 
@@ -58,9 +58,16 @@ If you enjoyed a game of Gomokucube, you can support the author on [Afdian](http
 
 ## 📋 Changelog
 
+### 2027.01.02
+
+- 📱 **v5.4.1** In landscape on small phones, the 5D–7D board, layer selector and move controls now fit side by side. Tap to enlarge the active slice in 3D and 4D.
+- 🎞️ Open a 2D replay from the results screen. Rotating your phone keeps the board in proportion and the replay on the same move.
+- ⏱️ Original games again offer a stopwatch and a per-move timer. Resuming a game, keeping your color or undoing a mirror choice no longer resets the move clock.
+- 🧩 Fixed foul checks after layer rotations, open threes in 7D Weave and three-stone wins in Swap2. Winning lines now appear after phase changes. The computer can use legal points in the second row when placing black holes.
+
 ### 2027.01.01
 
-- **v5.4.0** Choose from eight rule sets, customize the three segments in 7D Weave, and combine a time bank, move limit and increment. The setup controls share one row.
+- 🎯 **v5.4.0** Choose from eight rule sets, customize the three segments in 7D Weave, and combine a time bank, move limit and increment. The setup controls share one row.
 
 ### 2026.12.30
 

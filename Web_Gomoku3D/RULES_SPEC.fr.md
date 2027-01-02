@@ -1,5 +1,15 @@
 # Gomokucube · Règles
 
+## Règles et pendule · v5.4.1
+
+Les sections suivantes décrivent le mode original. Choisissez une règle disponible avant de jouer.
+
+- Le mode libre accepte les lignes plus longues. Le mode standard exige la longueur exacte. Caro refuse aussi les lignes bloquées aux deux bouts.
+- Au renju, la victoire exacte du premier joueur prime. Sinon, une ligne trop longue, un double quatre ou un double trois ouvert fait perdre. Le second peut dépasser la cible. Pour trois pierres, seule la longueur excessive est interdite.
+- En Swap, on pose trois pierres puis l’adversaire choisit sa couleur. Swap2 permet d’ajouter deux pierres et de rendre le choix. En Pro, le premier coup occupe le centre et le troisième doit sortir de la zone centrale commune aux trois mondes.
+- En 7D, fixez trois longueurs positives pour trois mondes distincts, par exemple 2+1+2. Le premier délai atteint, total ou par coup, s’applique. L’incrément exige un temps total.
+- En ligne, l’adversaire choisit une des trois propositions puis les deux joueurs confirment. Si seul le mode original est disponible, la confirmation est directe.
+
 Du gomoku (cinq en ligne) sur un plateau en volume N×N×N : **le premier à aligner 5 pions de même couleur sur toute une ligne droite gagne**.
 
 Par rapport au gomoku à plat, la grande différence est qu'il y a bien plus de « lignes droites » — **13 directions** en tout.
@@ -353,8 +363,8 @@ ramène à l'écran de départ.
 
 ## 12. Ce que ce jeu ne fait pas
 
-- **Pas de double-trois ni de double-quatre.** Dans le renju traditionnel, le premier joueur a aussi des interdits comme
-  « un coup qui forme à la fois deux trois ouverts / deux quatre » ; ce jeu n'implémente que la défaite pour alignement trop long. La sanction tombe après la pose du pion : il n'existe pas de « cette case est interdite ».
+- **Original · Pas de double-trois ni de double-quatre.** Dans le renju traditionnel, le premier joueur a aussi des interdits comme
+  « un coup qui forme à la fois deux trois ouverts / deux quatre » ; le mode original n'implémente que la défaite pour alignement trop long. La sanction tombe après la pose du pion : il n'existe pas de « cette case est interdite ».
 - **L'ordinateur n'est pas un moteur d'échecs.** Son comptage de menaces utilise une fenêtre
   glissante : **il reconnaît donc les formes trouées**, ainsi que le double-trois et le quatre-trois
   **sur une même case** ; **deux menaces séparées** à des endroits différents ne sont prises en compte
@@ -370,7 +380,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 ### 13.1 Classique 2D
 
 - Largeur et hauteur vont chacune de 10 à 30, par défaut 15×15. Les pierres se placent aux **intersections**. Alignez 5 pierres dans l’une des 4 directions : horizontale, verticale ou diagonales.
-- Le premier joueur doit toujours faire exactement 5 ; une ligne de 6 ou plus lui fait perdre. Le second gagne avec 5 ou plus. Si un coup crée cinq et une ligne trop longue, la défaite pour surligne prime. Cette règle ne peut être désactivée dans aucun mode 2D ni aucune combinaison.
+- **Original** · Le premier joueur doit toujours faire exactement 5 ; une ligne de 6 ou plus lui fait perdre. Le second gagne avec 5 ou plus. Si un coup crée cinq et une ligne trop longue, la défaite pour surligne prime.
 - Sans point jouable ni gagnant, la partie est nulle. Les points vides et les pierres grises interrompent les lignes. Les pierres ne glissent pas automatiquement pour combler un espace.
 
 ### 13.2 Trous noirs (H)

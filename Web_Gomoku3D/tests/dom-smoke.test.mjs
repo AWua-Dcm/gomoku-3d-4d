@@ -118,6 +118,8 @@ function makeElement(tag, id) {
       }
       return this._ctxs[kind];
     },
+    append(...items){for(const child of items)if(child.id)elementsById.set(child.id,child)},
+    prepend(...items){this.append(...items)},before(...items){this.append(...items)},after(...items){this.append(...items)},
     dispatch(type, ev) {
       for (const fn of (this._listeners[type] || [])) fn(ev);
     },
@@ -295,7 +297,11 @@ const documentStub = {
   readyState: "complete",
   documentElement: htmlEl,
   getElementById(id) { return elementsById.has(id) ? elementsById.get(id) : null; },
-  createElement(tag) { return makeElement(tag); },
+  createElement(tag) {
+    const e=makeElement(tag);
+    if(tag==='dialog'){e.showModal=()=>e.open=true;e.close=()=>e.open=false}
+    return e;
+  },
   querySelectorAll(sel) {
     if (sel === ".rotAxis") return rotAxisEls;
     if (sel === ".rotTurns") return rotTurnEls;
@@ -305,7 +311,7 @@ const documentStub = {
     return [];
   },
   addEventListener() {},
-  body: makeElement("body"),
+  head: makeElement("head"),body: makeElement("body"),
 };
 
 // window 要【记录】监听器：规则浮层那条"开着时不吃快捷键"的断言必须真的按键，
@@ -377,7 +383,8 @@ const camConst = (name) => {
 step("script 能在 DOM 桩环境里加载并完成 Game.init()", () => {
   const runner = new Function(
     "document", "window", "requestAnimationFrame", "console", "Set", "Map",
-    fullScript + "\nreturn { Game: (typeof Game !== 'undefined') ? Game : null," +
+    "HTMLDialogElement","setInterval",
+    fullScript + "\nreturn { RuleDesk, Game: (typeof Game !== 'undefined') ? Game : null," +
       " Palette: Palette, FALLBACK_COLORS: FALLBACK_COLORS, cellSize: cellSize," +
       " BoardLimits: BoardLimits," +
       " renderRulesMarkdown: renderRulesMarkdown, escapeHtml: escapeHtml," +
@@ -417,7 +424,8 @@ step("script 能在 DOM 桩环境里加载并完成 Game.init()", () => {
       " wrapShadowOffsets: wrapShadowOffsets, wrapImages: wrapImages };"
   );
   // requestAnimationFrame 故意做成空实现：render loop 不能无限递归
-  const NS = runner(documentStub, windowStub, () => 0, console, Set, Map);
+  const NS = runner(documentStub, windowStub, () => 0, console, Set, Map, class HTMLDialogElement {},()=>0);
+  if(!NS.RuleDesk||!documentStub.getElementById('gdEntry'))throw Error('global UI missing');
   Game = NS.Game;
   PALETTE = NS.Palette; FALLBACK_COLORS = NS.FALLBACK_COLORS;
   cellSize = NS.cellSize; BoardLimits = NS.BoardLimits; CoreNS = NS.CoreNS;

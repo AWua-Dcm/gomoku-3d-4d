@@ -1,6 +1,6 @@
 # 五子魔方 · Gomokucube
 
-**中文** · [English](README.en.md)　｜　**v5.4.0** · 2027.01.01
+**中文** · [English](README.en.md)　｜　**v5.4.1** · 2027.01.02
 
 [单机试玩](https://awua-dcm.github.io/gomoku-3d-4d/) · [联机对弈](https://www.gomokucube.com/) · [观看《破局》](https://awua-dcm.github.io/gomoku-3d-4d/trailer-720p.mp4)
 
@@ -39,7 +39,7 @@
 
 ## 离线游玩与规则
 
-下载[公开仓库的单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.4.0.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
+下载[公开仓库的单机版源码包](https://github.com/AWua-Dcm/gomoku-3d-4d/archive/refs/tags/v5.4.1.zip)并解压，双击根目录的 `index.html` 即可开局。游戏本体在 [Web_Gomoku3D/index.html](Web_Gomoku3D/index.html)。把同目录的 `trailer-720p.mp4` 一起保存，就可以离线观看《破局》。
 
 游戏支持中文、英语、日语、韩语、俄语和法语。可在游戏内打开「规则」，或查阅[中文规则](Web_Gomoku3D/RULES_SPEC.md)和[英文规则](Web_Gomoku3D/RULES_SPEC.en.md)。
 
@@ -58,9 +58,16 @@
 
 ## 📋 更新日志
 
+### 2027.01.02
+
+- 📱 **v5.4.1** 手机横屏玩五至七维时，棋盘、切层和本手操作可以同屏查看。三维、四维可一键放大切片。
+- 🎞️ 二维结算可直接查看棋谱。回放时转动手机，棋盘会按新尺寸重绘，并停在原来那一手。
+- ⏱️ 恢复原版正计时和每步限时入口。修复续局、保留执色和选影悔棋时步时被重置的问题。
+- 🧩 修正转层后的禁手判定、七维织线活三和 Swap2 三连结算，补上晨昏翻转后的胜线。电脑手放黑洞时也能选择合法的第二行落点。
+
 ### 2027.01.01
 
-- **v5.4.0** 新增七种棋规，原版仍为默认。七维织线支持自定义三段长度。可组合使用总时、步时与加时，棋规、计时和双击落子按钮同排显示。
+- 🎯 **v5.4.0** 新增七种棋规，原版仍为默认。七维织线支持自定义三段长度。可组合使用总时、步时与加时，棋规、计时和双击落子按钮同排显示。
 
 ### 2026.12.30
 

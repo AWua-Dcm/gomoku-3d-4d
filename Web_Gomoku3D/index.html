@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="app-loading">
 <head>
-<meta name="application-version" content="5.4.0">
+<meta name="application-version" content="5.4.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>五子魔方</title>
@@ -1974,6 +1974,72 @@ html.app-loading body { visibility: hidden; }
 #twoDReplay .twoDCard { width:min(920px,100%); }
 #twoDReplayCanvas { width:100%; height:min(64vh,580px); display:block; }
 #twoDReplayRange { flex:1; min-width:80px; }
+/* Keep the active slice and the current action in separate, visible tracks. */
+#highMatch .hm-footer:has(#gdHighYield:not([hidden])) {grid-template-columns:repeat(6,minmax(0,1fr))}
+#highSetup .hm-active #highMatch .hm-footer button {padding:4px 1px;min-width:0;font-size:12px;min-height:32px;overflow-wrap:anywhere}
+#highMatch .hm-panel-body,#highMatch .hm-dock{scrollbar-gutter:auto}
+@media (orientation:landscape) and (max-height:580px), (orientation:landscape) and (max-width:940px){
+  #highMatch.high-match{grid-template-columns:29% minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+  #highMatch .hm-perspective{display:flex;flex-direction:column;overflow:auto}
+  #highMatch .hm-perspective>canvas{flex:1 0 94px;height:0;width:100%;min-height:0}
+  #highMatch .hm-view-controls{flex-direction:row;padding:3px;justify-content:center;gap:2px}
+  #highMatch .hm-view-options{padding:2px}
+  #highMatch .hm-view-options>div{display:grid;grid-template-columns:repeat(3,1fr)}
+  #highSetup .hm-active #highMatch .hm-view-options button{min-height:24px;font-size:11px;padding:2px}
+  #highMatch .hm-panel{padding:4px 6px;gap:4px;border-top:0}
+  #highMatch .hm-match-head{align-items:center;gap:3px}
+  #highMatch .hm-match-head strong{padding:0;font-size:13px}
+  #highMatch .hm-panel-body{grid-template:32px minmax(0,1fr) / 50% minmax(0,1fr);gap:5px}
+  #highMatch .hm-board{grid-area:1/1/3/2;gap:0}
+  #highMatch .hm-worlds{grid-area:1/2;gap:3px}
+  #highMatch .hm-dock{grid-area:2/2}
+  #highMatch .hm-layer{gap:1px}
+  #highMatch .hm-worlds small{display:none}
+  #highMatch .hm-actions{display:flex;flex-direction:column;gap:5px;align-items:stretch}
+  #highMatch .hm-preview{font-size:12px;line-height:1.35}
+  #highSetup .hm-active #highMatch :is(.hm-worlds,.hm-layer,.hm-actions) button{font-size:12px;min-height:28px;padding:3px}
+  #highMatch .hm-grid{inline-size:min(100cqw - 16px,100cqh - 16px)}
+  .gd.match .layout{display:grid;grid-template-columns:minmax(0,1fr) min(44vw,330px);height:100%}
+  .gd.match .surface{height:100%}
+  .gd.match aside{overflow:auto;padding:9px}
+}
+@media (orientation:portrait) and (max-height:900px){
+  #highMatch.high-match{grid-template-rows:clamp(100px,calc(100dvh - 500px),30dvh) minmax(0,1fr)}
+  #highMatch .hm-panel-body{grid-template-rows:32px minmax(126px,1fr) clamp(110px,15dvh,132px)}
+  #highMatch .hm-panel{gap:3px;padding:4px 6px}
+  #highMatch .hm-layer{gap:1px}
+  #highMatch .hm-perspective{grid-template-rows:minmax(86px,1fr) auto auto}
+  #highSetup .hm-active #highMatch .hm-footer button{font-size:11px}
+  #highMatch .hm-footer{gap:2px}
+  #highMatch .hm-preview{font-size:12px;line-height:1.3}
+}
+@media(orientation:portrait) and (max-height:650px){
+  #highMatch.high-match{grid-template-rows:138px minmax(0,1fr)}
+  #highMatch .hm-tactic-strip{display:none}
+  #highMatch .hm-tactics{margin:1px 6px;padding:2px 6px}
+  #highMatch .hm-tactic-head{flex-wrap:nowrap;overflow:auto}
+  #highMatch .hm-layer strong{display:none}
+}
+#stage:not(.preview) #buttons:has(#gdYield) button{min-width:0;flex:1 1 0;padding-inline:2px}
+#sliceZoom {display:none}
+@media(max-width:960px),(max-height:540px){
+  #stage:not(.preview):not(.twod) #sliceZoom {display:block;position:absolute;right:4px;top:4px;z-index:3;min-height:34px;background:var(--panel)}
+  #stage:not(.preview):not(.twod) #panel.slice-large {position:fixed;inset:0;z-index:45;width:100%;height:100dvh;max-height:none;background:var(--panel);padding:6px;overflow:auto;display:flex;flex-direction:column}
+  #panel.slice-large>:not(#boardWrap,#navRow){display:none!important}
+  #stage:not(.preview) #panel.slice-large #boardWrap{flex:1;min-height:0}
+  #stage:not(.preview) #panel.slice-large #sliceZoom{top:auto;bottom:5px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #twoDReplay{padding:5px}
+  #twoDReplay .twoDCard{padding:6px 14px;max-height:98dvh}
+  #twoDReplay :is(header,.twoDField){margin:2px 0}
+  #twoDReplay h2{font-size:15px}
+  #twoDReplayCanvas{height:calc(96dvh - 104px)}
+  #stage:not(.preview) #banner.on{position:fixed;inset:50% auto auto 50%;transform:translate(-50%,-50%)!important;z-index:55;max-height:94dvh;overflow:auto;touch-action:pan-y;width:min(94vw,440px)}
+  #banner.on #bannerExports{margin-top:5px}
+}
+#gdNotice{position:fixed;top:8%;left:50%;transform:translateX(-50%);width:max-content;max-width:85vw;padding:9px 15px;background:#183f37;color:white;border-radius:8px;z-index:10;pointer-events:none}
+
 @media (max-width:600px) {
   #stage.twod:not(.preview) #panel { padding:6px 8px; }
   .twoDCard { padding:14px; }
@@ -4433,6 +4499,7 @@ html:not(.keyboard-nav) #introScreen button:focus-visible {outline:none}
 @media (max-width:365px), (max-width:520px) and (orientation:landscape) {
   .high-picker-footer .high-scene-help {display:none}
 }
+
 [data-high-dimension="0"] { --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' d='M9 4H4v16h5 M15 4h5v16h-5 M7 12h10m-4-4 4 4-4 4'/%3E%3C/svg%3E"); }
 [data-high-dimension="1"] { --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' d='M12 2v20 M8 5 2 12l6 7z M16 5l6 7-6 7z'/%3E%3C/svg%3E"); }
 [data-high-dimension="2"] { --mode-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round' d='M2 6h5l10 12h5M2 18h5L17 6h5M2 12h20'/%3E%3C/svg%3E"); }
@@ -7317,6 +7384,16 @@ function boardGestureRegion(canvas) {
 <script type="text/plain" id="rulesSrc">
 # 五子魔方 · 规则
 
+## 棋规与计时 · v5.4.1
+
+下文各维度的基础判定适用于原版。开局前可在「棋规」中选择一种规则，具体可用项随维度和玩法变化。
+
+- 自由允许超过目标长度。标准要求恰好达到目标。Caro 还要求两端没有同时被堵住。
+- 连珠先手恰好达标优先，否则长连、双四或双活三判负。后手达到或超过目标即胜。三连档只限制先手长连。
+- Swap 由一方摆三子、另一方选色。Swap2 允许后者追加两子交回选色权。Pro 首手占中心，第三手必须在禁区外，三界共用禁区。
+- 七维织线按三个不同世界的连续分段计算。自定义配额每段至少一子，例如 2+1+2。每方可设置总时、步时和每手加时，先到期的限制生效，加时需要开启总时。
+- 联机版快速匹配通常由一方提三项，对方选一项，双方确认后开局。仅有原版可用时直接确认。
+
 在 N×N×N 的立体棋盘上下五子棋：**先在一整条直线上连成 5 颗同色棋子的一方获胜**。
 
 和平面的五子棋相比，最大的不同是"直线"变多了 —— 一共 **13 个方向**。
@@ -7637,8 +7714,8 @@ function boardGestureRegion(canvas) {
 
 ## 12. 本作没有做的事
 
-- **没有双三、双四禁手。** 传统连珠（Renju）里，先手还有"一手同时形成两个活三 / 两个四"
-  这类禁手，本作只实现了长连判负这一条。判罚发生在落子之后，不存在"这个点不能落"。
+- **原版 · 没有双三、双四禁手。** 传统连珠（Renju）里，先手还有"一手同时形成两个活三 / 两个四"
+  这类禁手，原版只采用长连判负这一条。判罚发生在落子之后，不存在"这个点不能落"。
 - **电脑对手不是棋力引擎。** 它的威胁计数用的是滑窗，所以**跳子形状**、以及
   **同一个点上**的双三 / 四三是认得的；**散在棋盘两处**的双威胁只在叶子评估里
   按四分之一折价算进去 —— 看得见，但看得很轻。它没有开局库、没有定式，也不做静止搜索。
@@ -7653,7 +7730,7 @@ function boardGestureRegion(canvas) {
 ### 13.1 经典二维
 
 - 棋盘为宽 × 高，两个方向均为 10–30，默认 15×15；棋子落在**格线交点**。横、竖、两条斜线共 4 个方向连续 5 子获胜。
-- 先手始终必须恰好 5 连，6 连及以上判先手负；后手 5 连及以上获胜。一手兼有五连和长连时，长连负优先。所有二维玩法及组合均不可关闭此规则。
+- **原版** · 先手始终必须恰好 5 连，6 连及以上判先手负；后手 5 连及以上获胜。一手兼有五连和长连时，长连负优先。
 - 棋盘没有可落点且无人获胜时和棋。空点和灰子都会打断连线；棋子不自动滑动或压紧。
 
 ### 13.2 黑洞奇点（H）
@@ -7709,6 +7786,16 @@ function boardGestureRegion(canvas) {
      改了 Web_Gomoku3D/RULES_SPEC.en.md 之后跑：node _verify/embed-rules.mjs -->
 <script type="text/plain" id="rulesSrcEn">
 # Gomokucube · Rules
+
+## Rules and clocks · v5.4.1
+
+The base rules below describe Original. Choose one available rule set before play.
+
+- Freestyle allows longer lines. Standard needs the exact target. Caro also rejects a line blocked at both ends.
+- In Renju an exact win takes priority for the first player. Otherwise an overline, double four or double open three loses. The second player may exceed the target. At length three only overlines are restricted.
+- In Swap one player places three stones and the other chooses sides. Swap2 permits adding two stones and handing back the choice. Pro starts at the center and move three must leave the central zone across all worlds.
+- A 7D weave uses three distinct worlds with positive segment lengths such as 2+1+2. Set a total per player, a move limit or both. The earlier limit applies. Increment requires a total.
+- Online quick matches use three proposals, one choice and two confirmations. When only Original is available, go straight to confirmation.
 
 Gomoku (five in a row) played on a solid N×N×N board: **whoever first lines up five stones of one color along a single straight line wins**.
 
@@ -8053,8 +8140,8 @@ well. The last level simply waits there once cleared — the row's Setup button 
 
 ## 12. What this game does not do
 
-- **No double-three or double-four restrictions.** In traditional Renju (Gomoku's competitive form) the first player is also
-  barred from "one move making two open threes / two fours" and the like; this game implements the overline loss only. The
+- **Original · No double-three or double-four restrictions.** In traditional Renju (Gomoku's competitive form) the first player is also
+  barred from "one move making two open threes / two fours" and the like; the original rules apply the overline loss only. The
   penalty falls after the move — there is no cell you are forbidden to play.
 - **The computer opponent is not an engine.** Its threat counting uses a sliding window, so **it does
   recognise gapped shapes**, and a double three or four-three **on a single square**; **two separate**
@@ -8071,7 +8158,7 @@ This mode uses its own flat board. **Black holes (H), floating stones (F), and f
 ### 13.1 Classic 2D
 
 - Width and height each range from 10–30, default 15×15. Stones sit on **grid intersections**. Connect 5 in any of the 4 directions: horizontal, vertical, or either diagonal.
-- The first player always needs exactly 5; a line of 6 or more loses. The second player wins with 5 or more. If one move makes both five and an overline, the overline loss takes precedence. This restriction cannot be disabled in any 2D variant or combination.
+- **Original** · The first player always needs exactly 5; a line of 6 or more loses. The second player wins with 5 or more. If one move makes both five and an overline, the overline loss takes precedence.
 - With no playable intersection and no winner, the game is drawn. Empty points and gray stones break lines; stones never slide together or compress across a gap.
 
 ### 13.2 Black holes (H)
@@ -8127,6 +8214,16 @@ This mode uses its own flat board. **Black holes (H), floating stones (F), and f
      改了 Web_Gomoku3D/RULES_SPEC.ja.md 之后跑：node _verify/embed-rules.mjs -->
 <script type="text/plain" id="rulesSrcJa">
 # ゴモキューブ · ルール
+
+## 棋則と持ち時間 · v5.4.1
+
+以下はオリジナルの基本ルールです。対局前に使用できる棋則から一つ選びます。
+
+- 自由は目標以上、標準は目標と同数で勝ち。Caro は両端を塞がれると無効です。
+- 連珠では先手のちょうどの勝ちが優先。それ以外の長連、四四、三三は負けです。後手は長連も有効。三連では長連のみ禁手です。
+- Swap では三手を置いて相手が色を選びます。Swap2 は二手追加して選択を返せます。Pro は初手が中央で、三手目は全世界共通の中央制限区域外です。
+- 7D は異なる三世界に各一石以上を配分します（例 2+1+2）。持ち時間と一手の制限は先に切れた方を適用し、加算には持ち時間が必要です。
+- オンラインの速配では三案から相手が一つ選び、双方が確認します。オリジナルのみなら確認に進みます。
 
 N×N×N の立体盤で五目並べを打つ：**先に一本の直線上へ同じ色の石を 5 つ並べた方が勝ち**。
 
@@ -8463,8 +8560,8 @@ N×N×N の立体盤で五目並べを打つ：**先に一本の直線上へ同�
 
 ## 12. 本作がやっていないこと
 
-- **三三禁・四四禁はない。** 伝統的な連珠（Renju）では、先手に「1 手で同時に 2 つの活三 / 2 つの四を作る」
-  といった禁手もあるが、本作が実装しているのは長連による負けの 1 つだけ。反則の判定は着手の後に行われ、「この点には打てない」ということはない。
+- **オリジナル · 三三禁・四四禁はない。** 伝統的な連珠（Renju）では、先手に「1 手で同時に 2 つの活三 / 2 つの四を作る」
+  といった禁手もあるが、オリジナルの罰則は長連による負けの 1 つだけ。反則の判定は着手の後に行われ、「この点には打てない」ということはない。
 - **コンピュータは棋力エンジンではありません。** 脅威の計数はスライド窓なので、**跳びの形**と、
   **同じマスに生じる**三三・四四は認識します。**盤の離れた二か所に散った**二重の脅威は
   葉の評価で 4 分の 1 に割り引かれるだけ —— 見えてはいますが、ごく薄くしか見ていません。
@@ -8480,7 +8577,7 @@ N×N×N の立体盤で五目並べを打つ：**先に一本の直線上へ同�
 ### 13.1 基本の二次元
 
 - 幅と高さはそれぞれ10–30、初期値15×15。石は**格子の交点**に置きます。横・縦・二つの斜め、計4方向で5個を連続させます。
-- 先手は常にちょうど5連で勝ち、6連以上は負けです。後手は5連以上で勝ちます。同時に五連と長連ができた場合は長連負けを優先します。すべての二次元モードと組み合わせで、この制限は無効にできません。
+- **オリジナル** · 先手は常にちょうど5連で勝ち、6連以上は負けです。後手は5連以上で勝ちます。同時に五連と長連ができた場合は長連負けを優先します。
 - 置ける点がなく勝者もいなければ引き分けです。空点と灰色の石は連を遮ります。石が勝手に移動して空間を詰めることはありません。
 
 ### 13.2 ブラックホール（H）
@@ -8532,6 +8629,16 @@ N×N×N の立体盤で五目並べを打つ：**先に一本の直線上へ同�
      改了 Web_Gomoku3D/RULES_SPEC.ko.md 之后跑：node _verify/embed-rules.mjs -->
 <script type="text/plain" id="rulesSrcKo">
 # 오목큐브 · 규칙
+
+## 규칙과 시간 · v5.4.1
+
+아래 설명은 기본 규칙에 해당합니다. 시작 전에 가능한 규칙 중 하나를 선택하세요.
+
+- 자유는 목표 이상, 표준은 정확히 목표 길이로 이깁니다. Caro는 양끝이 모두 막히면 무효입니다.
+- 렌주는 선공의 정확한 승리가 우선이고 그 외 장목, 사사, 쌍삼은 패배입니다. 후공은 장목도 이깁니다. 3목에서는 장목만 금지됩니다.
+- Swap은 세 돌을 둔 뒤 상대가 색을 정합니다. Swap2는 두 돌을 추가하고 선택권을 돌려줄 수 있습니다. Pro는 첫 수가 중앙이고 세 번째 수는 모든 세계의 중앙 제한 구역 밖이어야 합니다.
+- 7D는 서로 다른 세 세계에 각각 한 돌 이상 배분합니다(예 2+1+2). 총시간과 수당 제한 중 먼저 만료되는 쪽이 적용됩니다. 시간 추가에는 총시간이 필요합니다.
+- 온라인 빠른 대전에서는 세 제안 중 상대가 하나를 고른 뒤 양쪽이 확인합니다. 기본 규칙만 가능하면 바로 확인합니다.
 
 N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같은 색 돌을 5개 먼저 늘어놓는 쪽이 승리합니다**.
 
@@ -8868,8 +8975,8 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
 
 ## 12. 이 게임이 하지 않은 것
 
-- **쌍삼, 쌍사 금지가 없습니다.** 전통 렌주(Renju)에서는 선수에게 “한 수로 활삼 둘 / 사 둘을 만드는”
-  같은 금지가 더 있지만, 이 게임은 장련 패배 하나만 구현했습니다. 판정은 착수 뒤에 이루어지고, “이 점에는 둘 수 없다”는 것은 없습니다.
+- **기본 · 쌍삼, 쌍사 금지가 없습니다.** 전통 렌주(Renju)에서는 선수에게 “한 수로 활삼 둘 / 사 둘을 만드는”
+  같은 금지가 더 있지만, 기본 규칙은 장련 패배 하나만 구현했습니다. 판정은 착수 뒤에 이루어지고, “이 점에는 둘 수 없다”는 것은 없습니다.
 - **컴퓨터는 기력 엔진이 아닙니다.** 위협 계산은 슬라이딩 윈도라서 **건너뛴 모양**과
   **같은 자리에 생기는** 삼삼·사사는 알아봅니다. **판의 서로 다른 두 곳에 흩어진** 두 겹 위협은
   잎 평가에서 4분의 1로 깎여 들어갈 뿐입니다 — 보이기는 하지만 아주 옅게 봅니다.
@@ -8885,7 +8992,7 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
 ### 13.1 기본 2차원
 
 - 가로와 세로는 각각 10–30, 기본 15×15입니다. 돌은 **격자 교차점**에 놓습니다. 가로, 세로, 두 대각선의 4방향으로 5개를 이으면 승리합니다.
-- 선공은 항상 정확히 5개여야 하며 6개 이상이면 패합니다. 후공은 5개 이상이면 승리합니다. 한 수에 오목과 장목이 동시에 생기면 장목 패배가 우선입니다. 모든 2차원 방식과 조합에서 이 규칙을 끌 수 없습니다.
+- **기본** · 선공은 항상 정확히 5개여야 하며 6개 이상이면 패합니다. 후공은 5개 이상이면 승리합니다. 한 수에 오목과 장목이 동시에 생기면 장목 패배가 우선입니다.
 - 둘 곳이 없고 승자도 없으면 무승부입니다. 빈점과 회색 돌은 연속을 끊습니다. 돌이 자동으로 미끄러지거나 빈틈을 메우지 않습니다.
 
 ### 13.2 블랙홀(H)
@@ -8937,6 +9044,16 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
      改了 Web_Gomoku3D/RULES_SPEC.ru.md 之后跑：node _verify/embed-rules.mjs -->
 <script type="text/plain" id="rulesSrcRu">
 # Гомокуб · Правила
+
+## Правила и часы · v5.4.1
+
+Далее описаны исходные правила. Перед партией выберите один из доступных вариантов.
+
+- В свободной игре можно превысить цель. В стандартной нужна точная длина. В Caro оба конца не могут быть закрыты одновременно.
+- В рэндзю точная победа первого игрока имеет приоритет. Иначе перебор, две четвёрки или две открытые тройки означают поражение. Второй может превысить цель. При цели три запрещён только перебор.
+- В Swap один ставит три камня, другой выбирает цвет. В Swap2 можно добавить два камня и вернуть право выбора. В Pro первый ход в центре, третий за пределами общей для всех миров центральной зоны.
+- В 7D задайте три положительные длины для разных миров, например 2+1+2. Из общего и ходового времени действует первый истёкший лимит. Добавление требует общего времени.
+- В быстрой сетевой партии соперник выбирает один из трёх вариантов, затем оба подтверждают. Если доступен только оригинал, сразу переходите к подтверждению.
 
 Игра в гомоку (пять в ряд) на объёмной доске N×N×N: **побеждает тот, кто первым выстроит 5 камней одного цвета в одну прямую линию**.
 
@@ -9287,8 +9404,8 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
 
 ## 12. Чего в этой игре нет
 
-- **Нет запретов на двойную тройку и двойную четвёрку.** В традиционном рэндзю (Renju) у первого игрока есть ещё такие запреты, как «один ход образует две открытые тройки / две четвёрки»;
-  в этой игре реализовано только поражение за перебор. Наказание наступает после хода — запретных точек, куда нельзя ставить камень, не существует.
+- **Оригинал · Нет запретов на двойную тройку и двойную четвёрку.** В традиционном рэндзю (Renju) у первого игрока есть ещё такие запреты, как «один ход образует две открытые тройки / две четвёрки»;
+  в исходном режиме реализовано только поражение за перебор. Наказание наступает после хода — запретных точек, куда нельзя ставить камень, не существует.
 - **Компьютер — не шахматный движок.** Подсчёт угроз идёт скользящим окном, поэтому **он распознаёт
   разорванные формы**, а также двойную тройку и четвёрку-тройку **в одной точке**; **разбросанные по
   разным местам** двойные угрозы лишь входят в оценку листа с коэффициентом в четверть — видны, но
@@ -9304,7 +9421,7 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
 ### 13.1 Классика
 
 - Ширина и высота — от 10 до 30, по умолчанию 15×15. Камни ставятся на **пересечения линий**. Нужно собрать 5 подряд в одном из 4 направлений: горизонталь, вертикаль или диагонали.
-- Первый игрок всегда должен собрать ровно 5; линия из 6 и более означает поражение. Второму достаточно 5 и более. Если ход одновременно даёт пять и длинный ряд, поражение за длинный ряд важнее. Это ограничение нельзя отключить ни в одном двумерном режиме или сочетании.
+- **Оригинал** · Первый игрок всегда должен собрать ровно 5; линия из 6 и более означает поражение. Второму достаточно 5 и более. Если ход одновременно даёт пять и длинный ряд, поражение за длинный ряд важнее.
 - Если ходов нет и никто не победил, ничья. Пустые точки и серые камни прерывают линию. Камни не сдвигаются автоматически и не заполняют промежутки.
 
 ### 13.2 Чёрные дыры (H)
@@ -9356,6 +9473,16 @@ N×N×N 입체 판 위에서 오목을 둡니다: **하나의 직선 위에 같�
      改了 Web_Gomoku3D/RULES_SPEC.fr.md 之后跑：node _verify/embed-rules.mjs -->
 <script type="text/plain" id="rulesSrcFr">
 # Gomokucube · Règles
+
+## Règles et pendule · v5.4.1
+
+Les sections suivantes décrivent le mode original. Choisissez une règle disponible avant de jouer.
+
+- Le mode libre accepte les lignes plus longues. Le mode standard exige la longueur exacte. Caro refuse aussi les lignes bloquées aux deux bouts.
+- Au renju, la victoire exacte du premier joueur prime. Sinon, une ligne trop longue, un double quatre ou un double trois ouvert fait perdre. Le second peut dépasser la cible. Pour trois pierres, seule la longueur excessive est interdite.
+- En Swap, on pose trois pierres puis l’adversaire choisit sa couleur. Swap2 permet d’ajouter deux pierres et de rendre le choix. En Pro, le premier coup occupe le centre et le troisième doit sortir de la zone centrale commune aux trois mondes.
+- En 7D, fixez trois longueurs positives pour trois mondes distincts, par exemple 2+1+2. Le premier délai atteint, total ou par coup, s’applique. L’incrément exige un temps total.
+- En ligne, l’adversaire choisit une des trois propositions puis les deux joueurs confirment. Si seul le mode original est disponible, la confirmation est directe.
 
 Du gomoku (cinq en ligne) sur un plateau en volume N×N×N : **le premier à aligner 5 pions de même couleur sur toute une ligne droite gagne**.
 
@@ -9710,8 +9837,8 @@ ramène à l'écran de départ.
 
 ## 12. Ce que ce jeu ne fait pas
 
-- **Pas de double-trois ni de double-quatre.** Dans le renju traditionnel, le premier joueur a aussi des interdits comme
-  « un coup qui forme à la fois deux trois ouverts / deux quatre » ; ce jeu n'implémente que la défaite pour alignement trop long. La sanction tombe après la pose du pion : il n'existe pas de « cette case est interdite ».
+- **Original · Pas de double-trois ni de double-quatre.** Dans le renju traditionnel, le premier joueur a aussi des interdits comme
+  « un coup qui forme à la fois deux trois ouverts / deux quatre » ; le mode original n'implémente que la défaite pour alignement trop long. La sanction tombe après la pose du pion : il n'existe pas de « cette case est interdite ».
 - **L'ordinateur n'est pas un moteur d'échecs.** Son comptage de menaces utilise une fenêtre
   glissante : **il reconnaît donc les formes trouées**, ainsi que le double-trois et le quatre-trois
   **sur une même case** ; **deux menaces séparées** à des endroits différents ne sont prises en compte
@@ -9727,7 +9854,7 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
 ### 13.1 Classique 2D
 
 - Largeur et hauteur vont chacune de 10 à 30, par défaut 15×15. Les pierres se placent aux **intersections**. Alignez 5 pierres dans l’une des 4 directions : horizontale, verticale ou diagonales.
-- Le premier joueur doit toujours faire exactement 5 ; une ligne de 6 ou plus lui fait perdre. Le second gagne avec 5 ou plus. Si un coup crée cinq et une ligne trop longue, la défaite pour surligne prime. Cette règle ne peut être désactivée dans aucun mode 2D ni aucune combinaison.
+- **Original** · Le premier joueur doit toujours faire exactement 5 ; une ligne de 6 ou plus lui fait perdre. Le second gagne avec 5 ou plus. Si un coup crée cinq et une ligne trop longue, la défaite pour surligne prime.
 - Sans point jouable ni gagnant, la partie est nulle. Les points vides et les pierres grises interrompent les lignes. Les pierres ne glissent pas automatiquement pour combler un espace.
 
 ### 13.2 Trous noirs (H)
@@ -9878,8 +10005,8 @@ Ce mode utilise un plateau plat indépendant. **Trous noirs (H), fondations comm
          【容器上不能带 data-i18n】applyStatic 是拿 innerHTML 覆写的，挂在容器上会把这两个
          span 一起冲掉 —— 那一冲是静默的：切一次语言就变回中文原样。 -->
     <div id="previewTag">
-      <span id="previewTagRight" data-i18n-html="previewTagRight">棋盘演示 · 10 × 10 × 10</span>
-      <span id="previewTagBelow" data-i18n-html="previewTagBelow">棋盘演示 · 10 × 10 × 10</span>
+      <span id="previewTagRight" data-i18n-html="previewTagRight">示例 · 尺寸以设置为准</span>
+      <span id="previewTagBelow" data-i18n-html="previewTagBelow">示例 · 尺寸以设置为准</span>
     </div>
     </div>
     <div id="viewNotes">
@@ -19234,7 +19361,7 @@ const DeepThink = (() => {
   }
 
   function play(game) {
-    if(!game.aiDeep||game.setupOpen||game.isOnlineGame||!game.isAiTurn())return false;
+    if(!game.aiDeep||game.setupOpen||!game.isAiTurn())return false;
     const current=job&&job.game===game&&job.session===game.session&&job.turn ? job : null;
     if(current?.playing)return false;
     if(current)current.playing=true;
@@ -19298,7 +19425,7 @@ const DeepThink = (() => {
 
   function update(game) {
     const s=game.session;
-    if(!game.aiDeep||!game.aiMode||game.isOnlineGame||game.tutActive||game.setupOpen||
+    if(!game.aiDeep||!game.aiMode||game.tutActive||game.setupOpen||
       !s||!['Playing','Setup'].includes(s.status)){
       stop();
       return false;
@@ -19419,8 +19546,6 @@ const Game = {
   setupLimitSec: 60,
   /** 本局是否计时（newGame 从 setup* 拍下）。false = 无棋钟、不记用时。 */
   gameTimed: true,
-  /** 本局是否联机。联机计时由服务器负责，本地 setInterval/setTimeout 一律不跑。 */
-  isOnlineGame: false,
   /** 本地每步限时的定时器与代号（和服务器 clockGen 同一个防抢跑思路）。 */
   localLimitTimer: 0,
   localLimitGen: 0,
@@ -19482,7 +19607,6 @@ const Game = {
   /** 联机是否可用。联机版由 initOnline() 置真；无联机构建里恒为 false。
    *  通用代码只读这个布尔量，联机专用符号只活在 ONLINE 块里 ——
    *  否则 build-public 的符号自检会把公开版判红。 */
-  onlineReady: false,
   /** 本局开始的墙钟时间。棋谱里每手的 el 都相对它（ms）。
    *  只影响记录/导出，不参与任何规则判定。 */
   recStart: 0,
@@ -19956,7 +20080,6 @@ const Game = {
     this.session = session;
     this.wireSession();
     // 教学不是正式对局：没有计时、没有记录，也不允许本地限时定时器活着。
-    this.isOnlineGame = false;
     this.gameTimed = false;
     this.recLimitSec = 0;
     this.clockStarted = false;
@@ -19987,7 +20110,6 @@ const Game = {
     this.recStart = Date.now();
     // 【本地计时从设置页拍下】v3.2.0 第 7 条：计时开关、每步限时、秒数。
     // 计时真正的起点不是这里 —— 第一颗子落下后才开始（见 onMoveApplied / clockStarted）。
-    this.isOnlineGame = false;
     this.gameTimed = !!this.setupTiming;
     this.recLimitSec = this.gameTimed && this.setupLimit
       ? this.clampSetupLimitSec(this.setupLimitSec) : 0;
@@ -20060,6 +20182,7 @@ const Game = {
    *  终局后冻结在 recEndEl。 */
   clockElapsed() {
     if (!this.clockStarted) return 0;
+    if(this.resignPausedAt&&this.recStart)return Math.max(0,this.resignPausedAt-this.recStart);
     if (this.recEndEl > 0) return this.recEndEl;
     return this.recStart ? Math.max(0, Date.now() - this.recStart) : 0;
   },
@@ -20110,7 +20233,7 @@ const Game = {
     this.pausedRemaining = 0;
     this.clockDeadline = 0;
     this.clockReady = true;
-    this.clockStarted = false;    // 本地要等第一颗子；联机 applyOnlineClock 会覆盖
+    this.clockStarted = false;    // 本地要等第一颗子
     this.clockPaintedAt = 0;
     this.clearLocalLimitClock();
   },
@@ -20123,9 +20246,9 @@ const Game = {
   },
 
   /** 给本地当前这一手挂/重挂限时。**未开始计时（第一颗子之前）或没开限时就直接清掉。** */
-  armLocalLimitClock() {
+  armLocalLimitClock(remaining) {
     this.clearLocalLimitClock();
-    if (this.isOnlineGame || !this.gameTimed || !this.clockStarted || !this.recLimitSec) {
+    if (!this.gameTimed || !this.clockStarted || !this.recLimitSec) {
       this.updateClockHud(true);
       return;
     }
@@ -20133,7 +20256,7 @@ const Game = {
       this.updateClockHud(true);
       return;
     }
-    const ms = Math.max(1, (this.recLimitSec | 0) * 1000);
+    const ms = Math.max(1, remaining??(this.recLimitSec | 0) * 1000);
     this.clockDeadline = Date.now() + ms;
     const gen = this.localLimitGen;
     this.localLimitTimer = setTimeout(() => this.onLocalTimeout(gen), ms);
@@ -20143,7 +20266,7 @@ const Game = {
   /** 本地超时：当前应走的一方判负。和服务器 onTurnTimeout 同一语义，只是不经过网络。 */
   onLocalTimeout(gen) {
     if (gen !== this.localLimitGen) return;
-    if (this.isOnlineGame || !this.gameTimed || !this.clockStarted || !this.recLimitSec) return;
+    if (!this.gameTimed || !this.clockStarted || !this.recLimitSec) return;
     if (!this.session || this.session.status !== "Playing") return;
     const now = Date.now();
     if (this.clockDeadline && now < this.clockDeadline - 2) {
@@ -20170,45 +20293,6 @@ const Game = {
     this.syncWinBanner();
     this.toast(say(() => cnOf(loser) + "棋超时判负", "toast.timeout",
                    { who: sideName(loser, LANG) }), false);
-    this.updateClockHud(true);
-  },
-
-  /** 用服务器时钟快照覆盖本地时钟（联机 state/reset/sync/clock/applied 共用）。
-   *  服务器是唯一权威：客户端掉线/切后台都不影响它继续走；重连时靠 elapsed/lastEl 对齐。
-   *  snap.started=false（还在等对手）时 HUD 收起，但仍在内存里记住限时。 */
-  localDeadline(snap) {
-    if (!snap.deadline) return 0;
-    return snap.serverNow ? Date.now() + Math.max(0, snap.deadline - snap.serverNow) : Number(snap.deadline);
-  },
-  applyOnlineClock(snap) {
-    if (!snap) return;
-    // 这个方法只由联机事件调用；进来就说明本局由服务器管时钟。
-    this.isOnlineGame = true;
-    this.gameTimed = true;
-    this.clearLocalLimitClock();
-    if (typeof snap.moveLimitSec === "number") this.recLimitSec = snap.moveLimitSec | 0;
-    this.clockStarted = !!snap.startedAt;
-    const decided = !!(this.session && this.session.status === "Decided");
-    if (decided) {
-      // 重连到一盘已结束的棋：重放事件已经把 recEndEl 钉在胜负那一手；sync 不能
-      // 再把它清掉（服务器 snapshot 的 elapsed 会随墙钟继续涨），否则棋钟会在终局后
-      // 继续走、记录里的总时长也会变。
-      if (!this.recEndEl) this.recEndEl = Math.max(0, snap.elapsed | 0);
-    } else if (snap.startedAt) {
-      const elapsed = Math.max(0, snap.elapsed | 0);
-      this.recStart = Date.now() - elapsed;
-      this.recLastEl = Math.max(0, snap.lastEl | 0);
-      this.recEndEl = 0;
-    }
-    // state/reset 事件没有 `started` 布尔量（只有 startedAt/deadline）。它们和
-    // clock/sync 的 clockSnapshot 不同，所以不能只看 `snap.started`：
-    // 有 startedAt 且没有被明确标成"已结束"（started:false）就认 deadline。
-    this.pausedRemaining = snap.pausedMs || 0;
-    this.clockDeadline = (snap.startedAt && snap.started !== false)
-      ? this.localDeadline(snap) : 0;
-    // 只要这局开始过就显示（终局冻结最终用时）；还在等对手（startedAt=0）才收起。
-    this.clockReady = !!snap.startedAt;
-    this.clockPaintedAt = 0;
     this.updateClockHud(true);
   },
 
@@ -20265,15 +20349,13 @@ const Game = {
     else this.hideBanner();
     // 获胜状态和"这局下完了"是同一件事的两个面，同步点并在一起 ——
     // 分开写的话，将来多一条终局路径（本轮之前就有三条）必然漏掉一边。
-    // 联机终局由 applied 在写入最后一手的服务器计时后记录。
-    if (!this.isOnlineGame || !decided) this.syncGameRecord();
+    this.syncGameRecord();
     this.updateClockHud(true);
   },
 
   /** 本地第一颗子落下时启动计时。**联机不走这里**（服务器在双方确认开局时定起点）。
    *  返回 false = 这一手不计时（没开计时 / 还没落第一颗子）。 */
   beginLocalClockIfNeeded() {
-    if (this.isOnlineGame) return this.clockStarted;
     if (!this.gameTimed) return false;
     if (this.clockStarted) return true;
     if (!this.session || this.session.moveCount < 1) return false;
@@ -20307,7 +20389,7 @@ const Game = {
     this.hideBanner(); this.onBoardChanged(false);
     // 悔棋之后这一手连同它的用时一起从账上消失；下一手从"现在"重新起算
     // （用户口径：联机悔棋/重开重置本步计时）。
-    if (!this.isOnlineGame && this.gameTimed && this.session.moveCount === 0) {
+    if (this.gameTimed && this.session.moveCount === 0) {
       // 悔到一颗子都不剩 = 计时还没开始；下一次落第一颗子时重新起算。
       this.clockStarted = false;
       this.recStart = Date.now();
@@ -20378,7 +20460,7 @@ const Game = {
     this.onBoardChanged(false);
     // 和 onMoveUndone 同一条：转出来的胜局被恢复回去，记录也要跟着撤；
     // 计时同样从"现在"重新起算。
-    if (!this.isOnlineGame && this.gameTimed && this.session.moveCount === 0) {
+    if (this.gameTimed && this.session.moveCount === 0) {
       this.clockStarted = false;
       this.recStart = Date.now();
       this.recLastEl = 0;
@@ -23741,6 +23823,13 @@ const Game = {
     this.closePanels();
     this.closeQuitConfirm();
     this.onQuitConfirmed = onConfirm;
+    if(!this.el.highSetup?.open){
+      const saved=this.session?.status==='Decided'&&this.recId&&GameRecords.load().some(r=>r.id===this.recId);
+      const k=['zh','en','ja','ko','ru','fr'].indexOf(LANG);
+      document.getElementById('quitBody').textContent=saved?['棋谱已保存，返回开局设置？','Game saved. Return to setup?','棋譜を保存しました。設定に戻りますか？','기보가 저장되었습니다. 설정으로 돌아갈까요?','Партия сохранена. Вернуться к настройкам?','Partie enregistrée. Revenir aux réglages ?'][k]:(STATIC_TEXT[LANG]?.quitBody||'确定退出？（退出将会清空此局）');
+      this.el.quitYes.textContent=saved?['返回设置','Setup','設定へ','설정','Настройки','Réglages'][k]:(STATIC_TEXT[LANG]?.quitYes||'是');
+      this.el.quitNo.textContent=saved?['继续查看','Stay','戻る','계속 보기','Остаться','Rester'][k]:(STATIC_TEXT[LANG]?.quitNo||'否');
+    }
     this.el.quitPanel.classList.remove("off");
     this.setHover(null);
   },
@@ -24928,11 +25017,10 @@ const Game = {
   /** 开关只影响本机点击，AI 和联机收包仍走原有落子通路。 */
   syncMoveControls() {
     const i = Math.max(0, ["zh","en","ja","ko","ru","fr"].indexOf(LANG));
-    const label = ["双击落子","Confirm move","着手確認","착수 확인","Подтверждение","Confirmation"][i];
     const restore = ["恢复大小","Restore size","サイズを戻す","크기 복원","Сброс масштаба","Rétablir la taille"][i];
     const help = ["开启后，在同一格双击确认落子；再次点击关闭", "When enabled, double-click the same point to place; click again to disable", "有効時は同じ点をダブルタップして着手", "켜면 같은 점을 두 번 눌러 착수", "Двойной щелчок по одной точке подтверждает ход", "Double-cliquez au même point pour jouer"][i];
     const b = this.el.confirmMoveBtn;
-    if (b) { b.textContent = label; b.setAttribute("aria-pressed", String(!!this.confirmMove)); b.title = help; }
+    if (b) { b.textContent = this.confirmMove?["双击确认","Double tap","ダブルタップ","두 번 탭","Двойное нажатие","Double appui"][i]:["单击落子","Single tap","シングルタップ","한 번 탭","Одно нажатие","Appui simple"][i]; b.setAttribute("aria-pressed", String(!!this.confirmMove)); b.title = help; }
     for (const id of ["restoreSizeGl","restoreSizeLayer"]) if (this.el[id]) this.el[id].textContent = restore;
   },
 
@@ -25017,20 +25105,6 @@ const Game = {
     if (this.el.orderRow) this.el.orderRow.classList.toggle("hide", dim);
     // 人人对战里「谁先下」没有意义（没有电脑可先下），一并跟着这个开关禁用
     this.syncOrderRow();
-    this.syncOnlineEntry();
-  },
-
-  /**
-   * 联机入口的显隐：人类 + 服务器托管时才出现。**通用代码只能碰
-   * this.el.onlineSlot / this.onlineReady** —— 联机专用的符号只活在
-   * ONLINE 块里，写到这里会被公开构建的符号自检判红。
-   * 无联机构建里 this.el.onlineSlot 是 undefined（元素表和标记一起被剥掉），
-   * 这里直接返回；槽位仍由隐藏的两行撑住，高度不变。
-   */
-  syncOnlineEntry() {
-    const slot = this.el.onlineSlot;
-    if (!slot) return;
-    slot.classList.toggle("off", !(this.onlineReady === true && this.setupAi === "human"));
   },
 
   /** 拖动拉条 / 键盘左右键都会走这里。i 是 0..4 的下标。 */
@@ -25505,7 +25579,7 @@ const Game = {
    *   注释和实现对不上。现在这一支真的在画，注释才和代码一致。）
    */
   loop() {
-    if (this.el.highSetup?.open) { this.previewPaused = true; return; }
+    if (this.el.highSetup?.open || this.ruleDeskOpen) { this.previewPaused = true; return; }
     const t = (typeof performance === "object" && performance && performance.now)
       ? performance.now() : Date.now();
     const dt = this.lastFrameT ? (t - this.lastFrameT) / 1000 : 0;   // 首帧没有上一帧，dt = 0
@@ -25954,13 +26028,12 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('setSetupCool',function(old,n){old.call(this,n);this.syncThreeDParams();});
   Game.closeTwoDSettings = function () {
     byId('twoDSettings').classList.add('off');
-    this.twoDSettingsNext = false;
+
     this.twoDSettingsDraft = null;
   };
-  Game.openTwoDSettings = function (onlineNext) {
-    this.twoDSettingsNext = !!onlineNext;
-    const v = onlineNext && isSession2(this.session) ? (this.nextConfig && this.nextConfig.variant || this.session.variant2) : this.setupVariant2;
-    if (![v.holes,v.float,v.age].some(p=>p.on)) {this.twoDSettingsNext=false;return;}
+  Game.openTwoDSettings = function () {
+    const v = this.setupVariant2;
+    if (![v.holes,v.float,v.age].some(p=>p.on)) {return;}
     this.twoDSettingsDraft = JSON.parse(JSON.stringify(v));
     byId('twoDRandom').value = v.holes.randomCount; byId('twoDRandom').max = Math.floor(v.w*v.h/15);
     byId('twoDPerPlayer').value = v.holes.perPlayer; byId('twoDCool').value = v.holes.cooldown;
@@ -26007,8 +26080,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     v.age.aura = v.holes.on && v.age.on;
     const check = validateVariant2(v, v.w, v.h);
     if (!check.ok) { byId('twoDSettingsError').textContent = d2Text('invalid'); return; }
-    if (this.twoDSettingsNext) {
-    } else this.setupVariant2 = v;
+    this.setupVariant2 = v;
     this.closeTwoDSettings();
     this.syncTwoDSetup(); this.refreshSetupSummary();
   };
@@ -26175,6 +26247,10 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     byId('twoDSettingsSave').addEventListener('click',()=>this.saveTwoDSettings());
     byId('twoDAgeMode').addEventListener('change',()=>{byId('twoDTurns').disabled=byId('twoDAgeMode').value==='5';this.syncTwoDSettingsFields();});
     byId('twoDReplayClose').addEventListener('click',()=>{byId('twoDReplay').classList.add('off');this.replayViewing=false;});
+    if(typeof ResizeObserver==='function'){
+      const replaySize=new ResizeObserver(()=>{if(!byId('twoDReplay').classList.contains('off'))this.renderTwoDReplay()});
+      replaySize.observe(byId('twoDReplayCanvas'));
+    }
     byId('twoDReplayRange').addEventListener('input',()=>this.renderTwoDReplay());
     for (const [id,delta] of [['twoDReplayPrev',-1],['twoDReplayNext',1]]) byId(id).addEventListener('click',()=>{
       const input=byId('twoDReplayRange');input.value=Math.max(0,Math.min(Number(input.max),Number(input.value)+delta));this.renderTwoDReplay();
@@ -26217,7 +26293,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
     const v=this.twoDConfig();v.holes.seed=(0x2d2026+this.startCount*2654435761)>>>0;
     this.session=Session2D.create(v.w,v.h,first,new RuleSet(),v);this.wireSession();
     this.resetViewState(1);this.resetClock();
-    this.isOnlineGame=false;this.gameTimed=!!this.setupTiming;
+    this.gameTimed=!!this.setupTiming;
     this.recLimitSec=this.gameTimed&&this.setupLimit?this.clampSetupLimitSec(this.setupLimitSec):0;
     this.recId=null;this.recSession=null;this.recordEndReason=0;this.clockReady=true;
     this.aiMode=this.setupAi!=='human';this.aiLevel=AI_LEVELS[this.setupLevel]||'medium';this.aiDeep=this.aiMode&&this.aiLevel==='ultra'&&this.setupDeep;this.aiMyColor=keepColor ?? this.setupMyColor;
@@ -26293,7 +26369,7 @@ function sessionFingerprint(s) { return isSession2(s) ? fingerprint2(s) : finger
   wrap('renderMoveListInto',function(old,box,rid){
     const r=this.histCache&&this.histCache[rid];if(!r||r.m!==2)return old.call(this,box,rid);
     box.innerHTML=this.recordTimedActions(r).map(({act:a,dt})=>{
-      const player=a.m?a.m[2]:a.r[4];const text=a.m?'('+a.m[0]+','+a.m[1]+') · '+d2Text(a.m[3]===0?'base':'top'):d2Text('swap')+' '+(a.r[0]?'↔':'↕')+' '+a.r[1]+' / '+a.r[2];
+      const player=a.m?a.m[2]:a.r[4];const text=a.m?'('+a.m[0]+','+a.m[1]+')'+(r.cfg2?.float?.on?' · '+d2Text(a.m[3]===0?'base':'top'):''):d2Text('swap')+' '+(a.r[0]?'↔':'↕')+' '+a.r[1]+' / '+a.r[2];
       return '<div class="histMove">'+(r.timed?'<span class="histTime">'+this.fmtMoveMs(dt)+'</span>':'')+'<span class="histDot '+(player===1?'black':'white')+'"></span>'+escapeHtml(text)+'</div>';
     }).join('');
   });
@@ -28647,13 +28723,13 @@ const GlobalRules = (() => {
   const mod=(x,n)=>(x%n+n)%n;
   function limits(c) {
     const v=c.variant||{};
-    return c.dim===2 ? v.holes?.on||v.float?.on||v.age?.on?[10,600,60]:[5,300,30]
-      : [[10,600,60],[15,600,90],[15,900,120],[20,900,120],[30,1200,180]][c.dim-3];
+    return c.dim===2 ? v.holes?.on||v.float?.on||v.age?.on?[10,600,60]:[5,600,30]
+      : [[10,600,60],[10,600,90],[10,900,120],[10,900,120],[10,1200,180]][c.dim-3];
   }
   function timing(c,t) {
     const [lo,hi]=limits(c);
     check(t&&int(t.total,0,86400)&&int(t.inc,0,600)&&(!t.inc||t.total>0)&&
-      (t.step===0||int(t.step,lo,hi)||c.spec?.type==='original'&&int(t.step,10,600)), '计时参数无效');
+      (t.step===0||int(t.step,lo,hi)), '计时参数无效');
     return {total:t.total,step:t.step,inc:t.inc};
   }
   function weave(c){return c.dim===7&&c.variant.variant==='strategy'}
@@ -28739,7 +28815,7 @@ const GlobalRules = (() => {
     const q=s.spec.quota;
     return q&&q[0]!==q[2]?[...DIRS13,...DIRS13.map(d=>d.map(x=>-x))]:DIRS13;
   }
-  function windows(s,i,visit){
+  function windows(s,i,visit,allWorlds=false){
     const b=s.board(i),v=s.volume,k=s.spec.k,seg=s.spec.quota||[2,1,2];
     const w=Math.floor(i/v);
     for(const d of directions(s)){
@@ -28750,7 +28826,7 @@ const GlobalRules = (() => {
         if(line.length!==k)continue;
         if(!s.woven){visit(line.map(p=>w*v+p),d,null);continue}
         const slot=t=>t<seg[0]?0:t<seg[0]+seg[1]?1:2;
-        for(const order of orders)if(order[slot(j)]===w)visit(line.map((p,t)=>p+v*order[slot(t)]),d,order);
+        for(const order of orders)if(allWorlds||order[slot(j)]===w)visit(line.map((p,t)=>p+v*order[slot(t)]),d,order);
       }
     }
   }
@@ -28814,7 +28890,21 @@ const GlobalRules = (() => {
         }
       }
     });
-    const pairs=[],merged=new Set();
+    const pairs=[],merged=new Set(),supports=new Map();
+    // Woven open fours can use different stones at the same spatial point.
+    // Include the other wing when it is supported by a different world.
+    if(s.woven)windows(s,i,(line,d,order)=>{
+      if(line.includes(i)||!exact(s,line,d,v))return;
+      const missing=line.filter(p=>s.cell(p)!==v),hole=missing[0];
+      if(missing.length!==1||!s.vacant(hole)||hole!==line[0]&&hole!==line.at(-1))return;
+      const key=d.join()+'|'+order.join()+'|';
+      const start=hole===line[0]?line[1]:line[0],tag=key+start%s.volume;
+      const m=starts.get(tag);
+      if(m&&m.size===1&&!m.has(hole)){
+        const id=key+line.filter(p=>p!==hole).sort((a,b)=>a-b).join();
+        fours.set(id,{line,d,hole});m.set(hole,id);
+      }
+    },true);
     for(const [tag,m] of starts)if(m.size===2){
       const ids=[...m.values()];if(ids[0]===ids[1]&&s.woven)continue;
       pairs.push({tag,ids});if(ids[0]!==ids[1])merged.add(ids[1]);
@@ -28829,15 +28919,19 @@ const GlobalRules = (() => {
           if(triples.has(key)||tried.has(key+'@'+p))continue;
           tried.add(key+'@'+p);
           temporary(s,p,v,()=>{
-            const candidate=threats(s,p,v,false);
-            if(!candidate.pairs.some(g=>g.tag.startsWith(key+'|')&&g.ids.every(id=>candidate.fours.get(id).line.includes(i))))return;
+            const candidate=threats(s,s.woven?i:p,v,false);
+            const group=candidate.pairs.find(g=>g.tag.startsWith(key+'|')&&g.ids.some(id=>candidate.fours.get(id).line.includes(i))&&g.ids.some(id=>candidate.fours.get(id).line.includes(p)));
+            if(!group)return;
             const r=analyze(s,p,v);
-            if(!r.win&&!r.foul)triples.add(key);
+            if(!r.win&&!r.foul){
+              triples.add(key);
+              supports.set(key,group.ids.flatMap(id=>candidate.fours.get(id).line.filter(x=>x!==p&&s.cell(x)===v)));
+            }
           });
         }
       });
     }
-    return {fours,pairs,triples,count:fours.size-merged.size};
+    return {fours,pairs,triples,supports,count:fours.size-merged.size};
   }
   function analyze(s,i,v){
     const b=s.board(i),k=s.spec.k,c=colourOf(v),edge=s.spec.edge,good=[];
@@ -28903,14 +28997,32 @@ const GlobalRules = (() => {
       }
     }
   }
-  function rotationIssues(s){
+  function rotationIssues(s,move){
     const b=s.board(0),v=cellOf(s.first,s.g.phase),marks=new Set();
     if(s.spec.type!=='renju'||s.color!==s.first)return marks;
+    const mapped=i=>{
+      if(!move)return i;
+      const [x,y,z]=xyz(b,i);
+      const p=RotationOps.mapCoord(move.axis,move.layer,b.nx,{x,y,z},move.turns);
+      return index(b,[p.x,p.y,p.z]);
+    };
+    const key=stones=>[...new Set(stones.map(mapped))].sort((a,b)=>a-b).join();
     for(let i=0;i<b.cells.length;i++)if(b.cells[i]===v){
       const r=analyze(s,i,v);
       if(!r.foul)continue;
-      const f=threats(s,i,v);
-      marks.add(r.foul+'|'+i+'|'+[...f.fours.keys(),...f.triples].join(';'));
+      const prefix=r.foul+'|'+mapped(i)+'|';
+      if(r.foul==='overline'){
+        for(const l of RuleEngine.fullScan(b,s.spec.k+1)){
+          if(l.player!==v)continue;
+          const line=s.refs([l])[0];
+          if(line.includes(i))marks.add(prefix+key(line));
+        }
+      }else{
+        const f=threats(s,i,v);
+        const groups=r.foul==='double4'?[...f.fours.values()].map(t=>t.line.filter(p=>p!==t.hole)):[...f.supports.values()];
+        const ids=[...new Set(groups.map(key))].sort();
+        for(let j=0;j<ids.length;j++)for(let h=0;h<j;h++)marks.add(prefix+ids[h]+';'+ids[j]);
+      }
     }
     return marks;
   }
@@ -29054,7 +29166,12 @@ const GlobalRules = (() => {
       if(ph==='color'||ph==='finalColor'){
         check(kind==='side'&&[one,two].includes(a.c));
         this.side=a.c===one?this.actor:other(this.actor);
-        this.next(type==='renju'?'move4':'play',two);return;
+        this.next(type==='renju'?'move4':'play',two);
+        if(ph==='finalColor'&&this.woven&&this.spec.k===3){
+          const r=this.probe(this.open.at(-1),one);
+          if(r.win){this.lines=r.good;this.result=this.seat(one);this.g.result=one}
+        }
+        return;
       }
       if(ph==='pro'||ph==='tara'||ph==='move4'){
         check(kind==='place'&&this.allowed(p),'开局限位');
@@ -29117,7 +29234,13 @@ const GlobalRules = (() => {
           }else check(g.commit(m));
         }else check(g.commit(m));
         if(kind==='swap'&&a.swap)this.side=other(this.side);
-        if(g.result!==null)this.result=g.result?this.seat(g.result):0;
+        if(g.result!==null){
+          this.result=g.result?this.seat(g.result):0;
+          if(!this.lines.length&&g.result){
+            const woven=g.history.at(-1)?.events.find(e=>e.kind==='woven');
+            this.lines=woven?[woven.line]:g.boards.filter(b=>b.status===g.result&&b.line?.length).map(b=>b.line);
+          }
+        }
         this.next('play',g.turn);
       }else {
         if(kind==='place'){
@@ -29129,7 +29252,7 @@ const GlobalRules = (() => {
           check(['row','col'].includes(a.axis)&&g.swapLines(a.axis,a.i,a.j).status!==MoveStatus.Rejected);
         }else{
           check(kind==='rotate'&&this.dim>2&&int(a.axis,0,2)&&int(a.layer,0,g.board.nx-1)&&int(a.turns,1,3));
-          const old=custom?rotationIssues(this):new Set();
+          const old=custom?rotationIssues(this,a):new Set();
           const out=g.rotate(RotationMove.fromClockwiseTurns(a.axis,a.layer,a.turns));
           check(out.status===RotateStatus.Rotated,out.reason);
           if(custom&&g.status==='Playing'){
@@ -29138,7 +29261,11 @@ const GlobalRules = (() => {
           }
           if(custom)this.lines=this.refs(scan(g.board));
         }
-        if(g.status==='Decided')this.result=g.winner?this.seat(g.winner):0;
+        if(g.status==='Decided'){
+          this.result=g.winner?this.seat(g.winner):0;
+          if(g.winner&&!g.lastOutcome?.isOverlineFoul&&!this.reason)
+            this.lines=this.refs(scan(g.board).filter(l=>colourOf(l.player)===g.winner&&phaseOf(l.player)===(g.phase||0)));
+        }
         this.next('play',g.currentPlayer);
       }
       if(!['swap','choose'].includes(kind))this.count++;
@@ -29172,7 +29299,16 @@ const GlobalRules = (() => {
     apply(a,seat=this.actor){
       check(this.result===null&&seat===this.actor&&a&&typeof a.kind==='string');
       const ph=this.phase,oldCount=this.count;
-      if(ph==='play')this.play(a);else this.opening(a);
+      if(this.high&&Array.isArray(a.rolls)){
+        let cursor=0;
+        this.g.randomIndex=weights=>{
+          const pick=a.rolls[cursor++];
+          check(int(pick,0,weights.length-1)&&weights[pick]>0,'非法观测结果');
+          return pick;
+        };
+        try{if(ph==='play')this.play(a);else this.opening(a);check(cursor===a.rolls.length)}
+        finally{delete this.g.randomIndex}
+      }else if(ph==='play')this.play(a);else this.opening(a);
       this.log.push({...a,seat,earned:this.count>oldCount});
       if(this.dim===2&&this.spec.type!=='original'&&this.phase==='play'&&this.g.variant.age.on){
         const g=this.g;
@@ -29189,9 +29325,14 @@ const GlobalRules = (() => {
       if(clock.remaining(now)<=0){clock.stop(now+clock.remaining(now));this.end(seat,'timeout');return}
       const moves=this.count;
       this.apply(a,seat);
-      this.log.at(-1).elapsed=clock.elapsed(now);
-      if(a.kind==='choose'&&this.result===null)return;
+      const entry=this.log.at(-1);
+      entry.elapsed=clock.elapsed(now);
       clock.stop(now,this.count>moves);
+      entry.left=clock.step;
+      entry.bank=clock.bank.slice();entry.used=clock.used.slice();
+      if((a.kind==='choose'||a.kind==='swap'&&!a.swap)&&this.result===null&&this.actor===seat){
+        clock.resume(now);return;
+      }
       if(this.result===null)clock.begin(this.actor,this.factor(),now);
     }
     rewind(n=1,now=Date.now()){
@@ -29200,7 +29341,14 @@ const GlobalRules = (() => {
       this.clock.stop(now);
       for(const a of this.log.slice(-n))if(this.clock.t.total&&a.earned)this.clock.bank[a.seat]=Math.max(0,this.clock.bank[a.seat]-this.clock.t.inc*1000);
       x.clock=this.clock;x.reminded=this.reminded;
-      x.clock.begin(x.actor,x.factor(),now);return x;
+      const undone=this.log.at(-n),last=x.log.at(-1);
+      const shared=a=>a&&(a.kind==='choose'||a.kind==='swap'&&!a.swap);
+      if(shared(undone)&&n===1&&x.clock.seat===x.actor)x.clock.resume(now);
+      else {
+        x.clock.begin(x.actor,x.factor(),now);
+        if(shared(last)&&last.seat===x.actor)x.clock.step=Math.min(x.clock.step,undone.left??last.left??x.clock.step);
+      }
+      return x;
     }
   }
   function replay(c,log){
@@ -29213,7 +29361,13 @@ const GlobalRules = (() => {
     const random=twoDRng((s.c.variant?.seed||s.c.variant?.holes?.seed||271)+s.log.length*717+level);
     const choose=arr=>arr[Math.floor(random()*arr.length)];
     const options=()=>Array.from({length:s.size},(_,i)=>i).sort((a,b)=>dist(a)-dist(b));
-    if(ph==='holes')return {kind:'hole',p:options().find(i=>g.canPlaceHole(...coords(i))&&!s.center(i)&&coords(i)[1]!==1)};
+    if(ph==='holes'){
+      const short=s.spec.type!=='original'&&g.variant.age.on&&g.variant.age.turns===5;
+      const p=options().find(i=>g.canPlaceHole(...coords(i))&&
+        !(short&&coords(i)[1]===1&&coords(i)[0]<=5)&&
+        (s.spec.type!=='pro'||!s.center(i)||g.hole.some((h,j)=>!h&&j!==i&&s.center(j))));
+      check(p!=null,'黑洞布局不可用');return {kind:'hole',p};
+    }
     if(ph==='exchange'||ph==='branch')return {kind:'exchange',swap:random()<.5};
     if(ph==='color'||ph==='finalColor'){
       const score=t=>s.open.reduce((a,i,j)=>a+(j%2===t?1/(1+dist(i)):0),0);
@@ -29232,12 +29386,27 @@ const GlobalRules = (() => {
       return {kind:'set3',ps,n:Math.min(3,s.countMax())};
     }
     if(ph!=='play'&&ph!=='pick6')return {kind:'place',p:choose(options().filter(i=>s.allowed(i)).slice(0,6)),n:3};
+    // Original matches use the same legal action search as the main board.
+    if(s.spec.type==='original'){
+      const opts={level:AI_LEVELS[Math.min(level,4)],seed:Math.floor(random()*4294967296)};
+      if(s.high){
+        const job=HigherGame.search(g,level,level===5);
+        let next;do{next=job.next()}while(!next.done);
+        const a=next.value;
+        if(a)return {...a,kind:a.kind==='solid'?'place':a.kind,p:a.main};
+      }else{
+        const a=s.dim===2?ai2ChooseMove(g,opts):aiChooseMove(g,opts);
+        if(a.kind==='place')return {kind:'place',p:index(b,[a.x,a.y,a.z||0]),mode:a.mode||0};
+        if(a.kind==='rotate')return a;
+        if(a.kind==='swap')return {...a,kind:'lines'};
+      }
+    }
     if(g.opening==='swap')return {kind:'swap',swap:random()<.5};
     if(g.offer)return {kind:'choose',p:g.offer.refs.slice().sort((x,y)=>Number(s.probe(x,g.offer.color).win)-Number(s.probe(y,g.offer.color).win))[0]};
     const shadows=s.high?g.shadows():new Map(),pick=s.points[0],candidates=new Set();
     let fallback=null;
     const add=i=>{
-      if(i<0||i===pick||shadows.has(i)||candidates.has(i))return;
+      if(i<0||i===pick||candidates.has(i))return;
       if(s.dim===2?!g.canPlace(...coords(i).slice(0,2)):!s.vacant(i))return;
       candidates.add(i);
     };
@@ -29250,10 +29419,27 @@ const GlobalRules = (() => {
     }
     for(let w=0;w<s.size/V;w++)add(w*V+index(b,b.dims.map(n=>Math.floor(n/2))));
     let best=-Infinity,bestMove;
+    let backup;
+    if(shadows.size)for(let j=0;j<s.size;j++){
+      if(!shadows.has(j)&&s.vacant(j)&&g.gateChoices([j]).length){backup=j;break}
+    }
     const rank=i=>{
       const a={kind:ph==='pick6'?'pick6':'place',p:i};if(ph==='pick6')a.pick=pick;
+      if(shadows.has(i)){if(backup==null)return;a.backup=backup}
+      const gates=s.high?g.gateChoices([i]):null;
+      if(gates&&!gates.length)return;
       fallback ||= a;
       let score=-dist(i)*.2+random()*[14,7,3,1,.3,.05][level];
+      if(gates){
+        let bestGate=-Infinity;
+        for(const {gate,targets} of gates){
+          const values=targets.map(p=>s.probe(p,c).win?5000:s.probe(p,other(c)).win?1000:10-dist(p));
+          const value=values.length?Math.min(...values):0;
+          if(value>bestGate){bestGate=value;a.gate=gate}
+        }
+        score+=bestGate;
+      }
+      if(shadows.has(i))score-=12;
       if(s.dim===2&&g.variant.float.on&&!g.base[i])score-=8;
       else{
         const me=s.probe(i,c);if(me.foul)return;
@@ -29272,6 +29458,24 @@ const GlobalRules = (() => {
     if(!bestMove&&!fallback&&s.high){
       for(const cloud of g.clouds)if(cloud.pair&&cloud.color===c)for(const outcome of [0,1]){
         const a={kind:'anchor',target:cloud.id,outcome};if(g.validate(a))return a;
+      }
+    }
+    if(ph==='play'&&best<1000000&&g.canRotate&&g.moveCount>=s.spec.k-1){
+      for(let axis=0;axis<3;axis++)for(let layer=0;layer<b.nx;layer++)for(let turns=1;turns<=3;turns++){
+        const r=g.probeRotate(RotationMove.fromClockwiseTurns(axis,layer,turns));
+        if(r.status===RotateStatus.Rotated&&r.lineLengths?.length)return {kind:'rotate',axis,layer,turns};
+      }
+    }
+    if(ph==='play'&&best<1000000&&g.canSwap&&g.moveCount>=s.spec.k){
+      // A hole swap can uncover an exact line by swallowing an overline's end.
+      const t=g.clone();t.board.globalMatch=s;
+      for(const axis of ['row','col']){
+        const n=axis==='row'?t.h:t.w;
+        for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(t.canSwapLines(axis,i,j)){
+          t.swapLines(axis,i,j);
+          const runs=scan(t.board);t.undo();
+          if(runs.length&&runs.every(r=>colourOf(r.player)===c))return {kind:'lines',axis,i,j};
+        }
       }
     }
     return bestMove||fallback;
@@ -30431,9 +30635,10 @@ function bindHigherMatch(container, onSwapFirst) {
     el.undo.title = rollback.observed ? text('观测结果已公开，本局不能撤回这一步。', 'The outcome has been revealed and cannot be undone in this match.') : '';
     if (rollback.observed) el.undo.textContent = text('悔棋（已观测）', 'Undo (revealed)');
     el.swapFirst.hidden = teaching;
-    yieldHigh.hidden=!!settings.network||teaching||s.result!==null;
+    yieldHigh.hidden=teaching||s.result!==null;
     yieldHigh.textContent=RuleDesk?.quit()||'投降';
-    if(!teaching&&s.result===null&&s.time>=300&&!s.gdReminded){s.gdReminded=true;setTimeout(()=>alert(RuleDesk.remind()),0)}
+    if(!teaching&&s.result===null&&s.time>=300&&!s.gdReminded){s.gdReminded=true;Game.toast(RuleDesk.remind(),true)}
+    /* yield display end */
     el.playNow.hidden = !(aiTurn() && settings.deep && best && nowMs() - aiSince >= 10000);
     el.resetView.hidden = zoom === 1;
     clock();
@@ -30446,6 +30651,13 @@ function bindHigherMatch(container, onSwapFirst) {
     if (document.activeElement === document.body && !container.closest('[inert]')) el.status.focus({preventScroll:true});
   }
 
+  function pauseLocal(blocked) {
+    if(!active||s.result!==null||blocked===(pausedAt!==null))return;
+    if(blocked){pausedAt=nowMs();stopAi();clearInterval(clockTimer);return}
+    const delay=nowMs()-pausedAt;pausedAt=null;
+    if(gameStartedAt!==null)gameStartedAt+=delay;
+    phaseStart+=delay;startedAt+=delay;runTurn(nowMs(),true,true);
+  }
   function stopAi() {
     epoch++;
     clearTimeout(aiTimer);
@@ -30517,7 +30729,7 @@ function bindHigherMatch(container, onSwapFirst) {
     mode = 'solid';
     draft = {};
     centerTurn();
-    runTurn(atDeadline == null ? acceptedAt : nowMs(), action.kind === 'choose');
+    runTurn(atDeadline == null ? acceptedAt : nowMs(), action.kind === 'choose'||action.kind==='swap'&&!action.swap);
   }
 
   function newGame() {
@@ -30586,10 +30798,17 @@ function bindHigherMatch(container, onSwapFirst) {
   const yieldHigh=document.createElement('button');
   yieldHigh.type='button';yieldHigh.className='mini';yieldHigh.id='gdHighYield';
   el.restart.after(yieldHigh);
-  yieldHigh.addEventListener('click',()=>{
-    if(teaching||settings.network||!active||s.result!==null||!confirm(RuleDesk.quit()+'？'))return;
+  yieldHigh.addEventListener('click',async()=>{
+    if(teaching||!active||s.result!==null||pausedAt!==null)return;
+    const previous=s;
+    pauseLocal(true);
+    const ok=await RuleDesk.ask(RuleDesk.quit()+'？');
+    if(previous!==s||!active)return;
+    pauseLocal(false);
+    if(!ok||s.result!==null)return;
+    stopAi();
     s.result=settings.opponent==='cpu'?(s.swapped?opponentOf(initialCpuColor):initialCpuColor):opponentOf(s.turn);
-    finishedAt=nowMs();draft={};runTurn(finishedAt);
+    const at=nowMs();finishedAt=gameStartedAt===null?null:at;draft={};runTurn(at);
   });
   el.restart.addEventListener('click', () => {
     newGame();
@@ -30674,22 +30893,7 @@ function bindHigherMatch(container, onSwapFirst) {
 
   return {
     get active() { return active; },
-    pauseLocal(blocked) {
-      if (!active || s.result !== null || blocked === (pausedAt !== null)) return;
-      if (blocked) {
-        pausedAt = nowMs();
-        stopAi();
-        clearInterval(clockTimer);
-      } else {
-        const frozen = pausedAt;
-        pausedAt = null;
-        const delay = nowMs() - frozen;
-        if (gameStartedAt !== null) gameStartedAt += delay;
-        phaseStart += delay;
-        startedAt += delay;
-        runTurn(nowMs(), true, true);
-      }
-    },
+    pauseLocal,
     start(nextDimension, options, practice) {
       active = true;
       dimension = nextDimension;
@@ -31322,7 +31526,8 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
       });
       button.dataset.highAction = id;
       button.disabled = original.disabled;
-      if (!match.active && !compact) {
+      let allowCompact=true;
+      if (!match.active && !compact && allowCompact) {
         shortcuts.append(button);
         return [];
       }
@@ -31505,6 +31710,11 @@ function bindHighAtmosphere(dialog, canvas, reducedMotion) {
     renderHighRuleFooter(selection);
   }
 
+  Game.setHighStep=step=>{
+    const v=selections[focused];v.timed=v.limit=!!step;
+    if(step)v.seconds=step;
+    renderHighRuleFooter(v);
+  };
   function renderHighRuleFooter(selection) {
     const timing = byId('highTimingBtn');
     timing.textContent = !selection.timed ? say(() => "不计时", "timing.off") : selection.limit ?
@@ -32954,6 +33164,73 @@ const RuleDesk=(()=>{
   "Jouer le 4e coup"
  ]
 };
+  Object.assign(glossary,{"聊天":["チャット","채팅","Чат","Discussion"],
+    "拒绝":["拒否","거절","Отклонить","Refuser"],
+    "云子":["雲石","구름돌","Облако","Nuage"],
+    "观测":["観測","관측","Наблюдение","Observation"],
+    "锚定":["固定","고정","Якорь","Ancrage"],
+    "漂移":["移動","이동","Сдвиг","Dérive"],
+    "界门":["ゲート","관문","Врата","Porte"],
+    "实子":["実石","실돌","Камень","Pierre"],
+    "行":["行","행","Строка","Ligne"],
+    "列":["列","열","Столбец","Colonne"],
+    "分":["分","분","мин","min"],
+    "秒 / 步":["秒 / 手","초 / 수","с / ход","s / coup"],
+    "推荐":["推奨","권장","Рекомендуется","Conseillé"],
+    "对手退出":["相手が退出","상대 퇴장","Соперник вышел","Départ de l’adversaire"],
+    "三次重复":["同一局面3回","3회 반복","Троекратное повторение","Triple répétition"],
+    "长连禁手":["長連","장목","Перебор","Ligne trop longue"],
+    "双重活威胁禁手":["三三","쌍삼","Двойная тройка","Double trois"],
+    "双重直接威胁禁手":["四四","쌍사","Двойная четвёрка","Double quatre"],
+    "交换执棋权？":["交換しますか？","교환할까요?","Сменить сторону?","Échanger les couleurs ?"],
+    "选择第五手流程":["第五手を選択","다섯 번째 수 선택","Выберите пятый ход","Choisissez le cinquième coup"],
+    "查看棋谱":["棋譜を見る","기보 보기","Запись партии","Voir la partie"],
+    "黎明":["夜明け","새벽","Рассвет","Aube"],
+    "永夜":["夜","밤","Ночь","Nuit"],
+    "仍要落子？":["打ちますか？","그래도 둘까요?","Всё равно сыграть?","Jouer quand même ?"],
+    "· 边界不堵":["· 辺は開放","· 가장자리 열림","· Край открыт","· Bord ouvert"],
+    "· 边界算堵":["· 辺は閉鎖","· 가장자리 막힘","· Край закрыт","· Bord fermé"],
+    "存储空间不足，请导出棋谱":["容量不足。棋譜を書き出してください","공간이 부족합니다. 기보를 내보내세요","Недостаточно места. Экспортируйте партию","Espace insuffisant. Exportez la partie"],
+    "请选择两个云子位置":["雲石を2点選択","구름돌 두 점 선택","Выберите две точки облака","Choisissez deux points du nuage"],
+    "请再选备用实子":["予備の実石を選択","예비 실돌 선택","Выберите запасную точку","Choisissez un point de secours"],
+    "依次选主、备用落点，再点观测":["主点と予備点を順に選択","주 위치와 예비 위치를 차례로 선택","Укажите основную и запасную точки","Choisissez les points principal et de secours"],
+    "请先选择落点":["位置を選択","위치를 선택하세요","Выберите точку","Choisissez un point"],
+    "无可用界门":["ゲートなし","관문 없음","Нет доступных врат","Aucune porte disponible"],
+    "拖动查看立体全盘 · 绿色为当前层":["ドラッグで回転 · 緑は現在層","드래그하여 회전 · 현재 층은 녹색","Перетащите для поворота · Текущий слой зелёный","Glisser pour tourner · Plan actif en vert"],
+    "三界顺序任意，同向每格前进一次。配额依次为":["三界の順序は自由。同方向に1点ずつ。配分","세 세계 순서는 자유. 같은 방향으로 한 칸씩. 할당","Три мира в любом порядке, шаг в одном направлении. Длины","Trois mondes dans un ordre libre, un pas dans la même direction. Longueurs"],
+    "，各段可以更长。":["、各区間の延長可。",", 각 구간 연장 가능."," или больше для каждого отрезка."," ou plus par segment."],
+    "三连档仅限制先手长连。":["三連は先手の長連だけ禁止。","3목은 선공 장목만 금지.","При цели три запрещён только перебор первого.","Pour trois, seul le dépassement du premier est interdit."],
+    "保留当前维度的原版判定和特色机制。":["この次元の基本ルール。","현재 차원의 기본 규칙입니다.","Исходные правила этого измерения.","Règles d’origine de cette dimension."],
+    "先手恰好达标优先，否则长连、双重直接威胁、双重活威胁判负。后手达到或超过目标即胜。":["先手は目標一致優先。それ以外の長連・四四・三三は負け。後手は目標以上で勝ち。","선공은 정확한 승리 우선. 그 외 장목, 쌍사, 쌍삼은 패배. 후공은 목표 이상 승리.","Точная победа первого приоритетна. Иначе перебор, две четвёрки или две открытые тройки проигрывают. Второй может превысить цель.","La victoire exacte prime pour le premier. Sinon, dépassement, double quatre ou double trois ouvert font perdre. Le second peut dépasser la cible."],
+    "甲摆先、后、先三子，乙选阵营。后手方续下，恰好达标获胜。":["Aが三手を置きBが色を選択。後手が続行。目標一致で勝利。","A가 세 돌을 놓고 B가 색을 정합니다. 후공 차례이며 정확한 길이로 승리합니다.","A ставит три камня, B выбирает цвет. Ход второго. Нужна точная длина.","A pose trois pierres, B choisit sa couleur. Le second joue. Longueur exacte."],
+    "甲摆三子，乙选阵营或追加后、先两子让甲选。后手方续下，恰好达标获胜。":["Aが三手。Bは色を選ぶか二手追加してAに選択を返します。後手が続行。目標一致で勝利。","A가 세 돌을 놓고 B가 색을 고르거나 두 돌을 추가해 A에게 선택을 돌립니다. 후공 차례. 정확한 길이로 승리.","После трёх ходов A игрок B выбирает цвет или добавляет два камня и возвращает выбор A. Ход второго. Нужна точная длина.","Après trois pierres de A, B choisit sa couleur ou ajoute deux pierres et rend le choix à A. Le second joue. Longueur exacte."],
+    "第一手占中心，第三手须在以首子为中心的禁区外。前三手冻结老化、冷却、晨昏、界门和道具，第四手恢复，不补算。恰好达标获胜。":["初手は中央、三手目は中央制限外。特殊効果は四手目から。目標一致で勝利。","첫 수는 중앙, 세 번째는 중앙 제한 밖입니다. 특수 효과는 네 번째부터. 정확한 길이로 승리.","Первый ход в центре, третий вне центральной зоны. Эффекты с четвёртого хода. Нужна точная длина.","Premier coup au centre, troisième hors de la zone centrale. Effets actifs dès le quatrième coup. Longueur exacte."],
+    "0 表示关闭。加时需设置总时间。总时与步时同时启用时先到期者生效。摆三子、追加两子、选五落六给 1.5 倍步时，提 5 个及以上候选给 2 倍。":["0で無効。加算には総時間が必要。先に切れた制限を適用。複数手は1.5倍、5候補以上は2倍。","0은 끄기. 추가에는 총시간이 필요하며 먼저 끝나는 제한을 적용합니다. 묶음 수는 1.5배, 후보 5개 이상은 2배.","0 выключает лимит. Для добавления нужно общее время. Действует первый истёкший лимит. Группа ходов ×1,5, от пяти вариантов ×2.","0 désactive la limite. L’incrément exige un total. Le premier délai atteint s’applique. Coups groupés ×1,5, cinq propositions ou plus ×2."]});
+  const errors={"计时参数无效":["Check the clock settings","時間設定を確認してください","시간 설정을 확인하세요","Проверьте время","Vérifiez la pendule"],
+    "开局位置无效":["Choose a legal opening point","指定の開局位置を選択","허용된 시작점을 선택하세요","Выберите допустимую начальную точку","Choisissez un point d’ouverture autorisé"],
+    "开局限位":["Choose a legal opening point","指定の開局位置を選択","허용된 시작점을 선택하세요","Выберите допустимую начальную точку","Choisissez un point d’ouverture autorisé"],
+    "保留中心":["Choose a legal opening point","指定の開局位置を選択","허용된 시작점을 선택하세요","Выберите допустимую начальную точку","Choisissez un point d’ouverture autorisé"],
+    "候选点数量、位置或对称性无效":["Check the number, position and symmetry of candidates","候補の数、位置、対称性を確認","후보 수, 위치, 대칭을 확인하세요","Проверьте число, положение и симметрию точек","Vérifiez le nombre, la position et la symétrie des points"],
+    "候选对称":["Check the number, position and symmetry of candidates","候補の数、位置、対称性を確認","후보 수, 위치, 대칭을 확인하세요","Проверьте число, положение и симметрию точек","Vérifiez le nombre, la position et la symétrie des points"],
+    "5 手风化需要黑洞和四或五连":["5-turn aging requires holes and 4 or 5 in a row","5手制は穴ありの四連か五連のみ","5수 풍화에는 블랙홀과 4목 또는 5목이 필요합니다","Для 5 ходов нужны дыры и цель 4 или 5","Durée de 5 coups avec trous et cible de 4 ou 5"],
+    "三段各至少 1，非贯通时总长不能超过边长，贯通时每段不能超过边长":["Use positive lengths. Without wrap the sum must fit, with wrap each segment must fit.","各区間は正。通常は合計、接続時は各区間を辺長以内に","각 구간은 양수입니다. 일반은 합계, 연결은 각 구간이 한 변 이내여야 합니다","Длины положительны. Без замыкания ограничена сумма, с ним каждый отрезок","Longueurs positives. La somme doit tenir sur un côté, ou chaque segment si les bords sont reliés"],
+    "中心禁区覆盖全盘":["The center zone covers the board","中央制限が盤全体を覆います","중앙 제한이 보드 전체를 덮습니다","Центральная зона занимает всё поле","La zone centrale couvre tout le plateau"],
+    "黑洞布局不可用":["Change the black hole layout","穴の配置を変更してください","블랙홀 배치를 변경하세요","Измените расположение дыр","Modifiez la disposition des trous"],
+    "保留风化获胜路线":["Change the black hole layout","穴の配置を変更してください","블랙홀 배치를 변경하세요","Измените расположение дыр","Modifiez la disposition des trous"],
+    "经典高维暂未开放连珠":["Renju unavailable in classic higher dimensions","高次元クラシックでは連珠は使えません","고차원 기본 모드에서 렌주 사용 불가","Рэндзю недоступно в классических старших измерениях","Renju indisponible en mode classique supérieur"],
+    "浮空铺基与规定开局冲突":["This opening conflicts with the chosen board features","盤面設定と開局が両立しません","보드 설정과 시작 방식이 충돌합니다","Дебют несовместим с настройками поля","Ouverture incompatible avec ce plateau"],
+    "定色前不能手放黑洞":["This opening conflicts with the chosen board features","盤面設定と開局が両立しません","보드 설정과 시작 방식이 충돌합니다","Дебют несовместим с настройками поля","Ouverture incompatible avec ce plateau"],
+    "塔拉古奇需要至少 9 路":["Taraguchi requires at least 9 lines","タラグチは9路以上","타라구치는 9줄 이상 필요","Тарагути требует не менее 9 линий","Taraguchi exige au moins 9 lignes"],
+    "连子数不可用":["Check rule and target settings","棋則と目標を確認","규칙 및 목표 확인","Проверьте правила и цель","Vérifiez les règles et la cible"],
+    "连珠设置无效":["Check rule and target settings","棋則と目標を確認","규칙 및 목표 확인","Проверьте правила и цель","Vérifiez les règles et la cible"],
+    "多余棋规参数":["Check rule and target settings","棋則と目標を確認","규칙 및 목표 확인","Проверьте правила и цель","Vérifiez les règles et la cible"],
+    "未知棋规":["Check rule and target settings","棋則と目標を確認","규칙 및 목표 확인","Проверьте правила и цель","Vérifiez les règles et la cible"],
+    "非法行动":["Action unavailable","この操作はできません","할 수 없는 행동입니다","Действие недоступно","Action indisponible"],
+    "该界门或行动不可用":["Action unavailable","この操作はできません","할 수 없는 행동입니다","Действие недоступно","Action indisponible"],
+    "非法观测结果":["Action unavailable","この操作はできません","할 수 없는 행동입니다","Действие недоступно","Action indisponible"],
+    "无效操作":["Action unavailable","この操作はできません","할 수 없는 행동입니다","Действие недоступно","Action indisponible"],
+  };
+  const localMessage=text=>Object.hasOwn(errors,text)?tr(text,...errors[text]):text;
   const copyText=(a,b)=>{
     if(LANG==='zh')return a;
     const translated=glossary[a.trim()]?.[['ja','ko','ru','fr'].indexOf(LANG)];
@@ -32973,17 +33250,52 @@ const RuleDesk=(()=>{
   const select=(id,arr,val)=>'<select id="gd'+id+'">'+arr.map(([v,n])=>'<option value="'+v+'" '+(v===val?'selected':'')+'>'+n+'</option>').join('')+'</select>';
   const get=id=>el('gd'+id), val=id=>get(id)?.value,num=id=>Number(val(id));
   const on=(id,fn,event='click')=>{if(get(id))get(id)['on'+event]=fn};
-  const error=e=>{if(get('Error'))get('Error').textContent=e.message||String(e);else alert(e.message||e)};
+  const toast=Game.toast.bind(Game);
+  let noticeTimer;
+  Game.toast=(msg,dim)=>{
+    if(!dlg.open)return toast(msg,dim);
+    let notice=get('Notice');
+    if(!notice){notice=document.createElement('div');notice.id='gdNotice';notice.setAttribute('role','status');dlg.append(notice)}
+    notice.textContent=msg;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>notice.remove(),3200);
+  };
+  const error=e=>{
+    let text=localMessage(e?.message||String(e));
+    if(get('Error'))get('Error').textContent=text;else Game.toast(text,false);
+  };
+  function ask(message){
+    return new Promise(resolve=>{
+      const q=document.createElement('dialog');q.className='gd';
+      q.innerHTML='<section></section><footer>'+btn('Dismiss',copyText('取消','Cancel'))+btn('Accept',quit(),'danger')+'</footer>';
+      q.querySelector('section').textContent=message;
+      document.body.append(q);
+      q.onclose=()=>{q.remove();resolve(q.returnValue==='ok')};
+      on('Dismiss',()=>q.close());on('Accept',()=>q.close('ok'));q.showModal();
+    });
+  }
+  dlg.addEventListener('close',()=>{
+    if(dlg.open)return;
+    Game.ruleDeskOpen=false;
+    if(!Game.el.highSetup?.open){
+      if(Game.setupOpen&&!window.GomokuIntro?.active)InkField.start();
+      if(Game.previewPaused){Game.previewPaused=false;Game.lastFrameT=0;Game.loop()}
+    }
+  });
   const guard=fn=>(...args)=>{try{return fn(...args)}catch(e){error(e)}};
   let closeAction=null;
   function show(html,match=false,close=null){
     dlg.className='gd'+(match?' match':'');dlg.innerHTML=html;closeAction=close;
-    if(!dlg.open)dlg.showModal();
+    if(!dlg.open){dlg.showModal();Game.ruleDeskOpen=true;InkField.stop()}
     dlg.scrollTop=0;
   }
   dlg.oncancel=e=>{e.preventDefault();closeAction?.()};
-  window.addEventListener('keydown',e=>{if(dlg.open&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeAction?.()}},true);
-  dlg.addEventListener('keydown',e=>e.stopPropagation());
+  window.addEventListener('keydown',e=>{if(dlg.open&&!get('Dismiss')&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();closeAction?.()}},true);
+  dlg.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(e.repeat||e.altKey||e.metaKey||e.ctrlKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+    const id=({undo:'Undo',prev:review?'Before':'Prev',next:review?'After':'Next',place:'Submit',cancel:'Clear',rotate:'Rotate'})[Keymap.action(e)]||
+      ({ArrowLeft:review?'Before':'Prev',ArrowRight:review?'After':'Next'})[e.key];
+    if(id&&get(id)&&!(e.key==='Enter'&&e.target.tagName==='BUTTON')){e.preventDefault();get(id).click()}
+  });
   function card(title,body,foot='',back=()=>dlg.close()){
     show('<header><h2>'+title+'</h2>'+btn('Back','×')+'</header><section>'+body+'</section><footer><span class="err" role="alert" id="gdError"></span>'+foot+'</footer>',false,back);
     on('Back',back);
@@ -33022,13 +33334,13 @@ const RuleDesk=(()=>{
     const k=s.k;
     const desc={
       original:copyText('保留当前维度的原版判定和特色机制。','Original rules and features for this dimension.'),
-      free:copyText('至少 '+k+' 连获胜，长连有效。','Win with '+k+' or more.'),
-      standard:copyText('恰好 '+k+' 连获胜，超长继续。','Exactly '+k+' wins. Longer lines do not count.'),
+      free:tr('至少 '+k+' 连获胜，长连有效。','Win with '+k+' or more.',k+'連以上で勝ち。',k+'목 이상이면 승리.',k+' или больше.',k+' ou plus.'),
+      standard:tr('恰好 '+k+' 连获胜，超长继续。','Exactly '+k+' wins. Longer lines do not count.','ちょうど'+k+'連で勝ち。','정확히 '+k+'목이면 승리.','Нужно ровно '+k+'.','Exactement '+k+'.'),
       renju:copyText('先手恰好达标优先，否则长连、双重直接威胁、双重活威胁判负。后手达到或超过目标即胜。','First side wins with an exact line, otherwise loses on an overline or double threat. Second side may exceed the target.'),
       swap:copyText('甲摆先、后、先三子，乙选阵营。后手方续下，恰好达标获胜。','A places three stones. B picks a side. Second side moves next. Exact lines win.'),
       swap2:copyText('甲摆三子，乙选阵营或追加后、先两子让甲选。后手方续下，恰好达标获胜。','B can add two stones after the initial three and let A choose. Exact lines win.'),
       pro:copyText('第一手占中心，第三手须在以首子为中心的禁区外。前三手冻结老化、冷却、晨昏、界门和道具，第四手恢复，不补算。恰好达标获胜。','Open at center. Move 3 outside the indicated zone. Aging, cooldown, phase, gates and powers are frozen for 3 moves. Exact lines win.'),
-      caro:copyText('恰好 '+k+' 连且两端不能同时被封堵。长连不胜。','Exactly '+k+' wins unless blocked on both ends.')
+      caro:tr('恰好 '+k+' 连且两端不能同时被封堵。长连不胜。','Exactly '+k+' wins unless blocked on both ends.',k+'連で両端閉鎖は無効。',k+'목이고 양끝이 모두 막히면 무효.','Ровно '+k+', хотя бы один конец открыт.','Exactement '+k+', au moins un bout libre.')
     };
     return desc[s.type]+(R.weave(c)?copyText(' 三界顺序任意，同向每格前进一次。配额依次为 ',' Three distinct worlds in any order. Segments ')+(s.quota||[2,1,2]).join('+')+
       (s.type==='free'?copyText('，各段可以更长。',' or longer per segment.'):''):'')+
@@ -33092,11 +33404,15 @@ const RuleDesk=(()=>{
       const spec=readSpec(c);
       if(done)return done(spec);
       const time=R.timing({...c,spec},readTime());
-      prefs.set(c.dim,{spec,time});drafts.set(c.dim+spec.type,spec);
-      dlg.close();sync();Game.globalChanged?.(c,spec,time);
+      if(spec.type==='original'&&!time.total&&(!time.step||time.step>=10&&time.step<=600)){
+        if(c.dim<5){Game.setupTiming=time.step>0;Game.setupLimit=time.step>0;if(time.step)Game.setupLimitSec=time.step;Game.syncTimingUi()}
+        else Game.setHighStep?.(time.step);
+        prefs.set(c.dim,{spec,time:null});
+      }else prefs.set(c.dim,{spec,time});drafts.set(c.dim+spec.type,spec);
+      dlg.close();sync();
     }));
   }
-  let active=null,wire=null,plane=0,world=0,choice=[],plan={},review=null,aiJob=null,focus=null,recordKey='';
+  let active=null,plane=0,world=0,choice=[],plan={},review=null,aiJob=null,focus=null,recordKey='';
   const read=(k,d)=>{try{return JSON.parse(localStorage.getItem('gc540.'+k))??d}catch{return d}};
   function write(k,obj){try{localStorage.setItem('gc540.'+k,JSON.stringify(obj))}catch{error(copyText('存储空间不足，请导出棋谱','Storage full. Export your game.'))}}
   function snapshot(s){
@@ -33105,7 +33421,7 @@ const RuleDesk=(()=>{
   function save(){
     if(!active||review)return;
     const r=snapshot(active);
-    if(!wire)write('resume',r.result==null?r:null);
+    write('resume',r.result==null?r:null);
     if(r.result!==null)write('records',[r,...read('records',[]).filter(x=>x.id!==r.id)].slice(0,40));
   }
   function records(){
@@ -33114,22 +33430,31 @@ const RuleDesk=(()=>{
       list.map((x,i)=>btn('Record'+i,x.c.dim+'D · '+summary(x.c.spec)+' · '+(x.result?player(x.result):copyText('和棋','Draw')))).join('')+
       '</div><input type="file" id="gdImport" accept=".json">');
     on('Resume',guard(()=>{
-      const s=R.replay(r.c,r.log);Object.assign(s.clock,r.clock);s.clock.start=Date.now();s.reminded=r.reminded;
-      start(s,null,r.id);
+      const s=R.replay(r.c,r.log);Object.assign(s.clock,r.clock);s.clock.resume(Date.now());s.reminded=r.reminded;
+      start(s,r.id);
     }));
     list.forEach((x,i)=>on('Record'+i,()=>revisit(x,x.log.length)));
     on('Import',async()=>{try{
       const f=get('Import').files[0];if(!f||f.size>4e6)throw Error('JSON');
-      const x=JSON.parse(await f.text()),c=x.c;
+      const x=JSON.parse(await f.text()),c=x?.c;
+      if(!c||typeof c!=='object'||!c.time||!c.spec||!c.rules||!c.variant&&c.dim!==3&&c.dim!==4)throw Error('JSON');
       if(x.schemaVersion!==2||x.ruleEngineVersion!=='540.1'||!Array.isArray(x.log)||x.log.length>50000||
         ![null,0,1,2].includes(x.result)||![1,2].includes(c.first)||![2,3,4,5,6,7].includes(c.dim)||
         !Array.isArray(c.dims)||c.dims.length!==(c.dim===2?2:3)||!c.dims.every(i=>Number.isInteger(i)&&i>0&&i<=30))throw Error('JSON');
       revisit(x,x.log.length);
     }catch(e){error(e)}},'change');
   }
-  function revisit(x,n){
+  function revisit(x,n,external=review?.external||false){
     const s=R.replay(x.c,x.log.slice(0,n));if(n===x.log.length){s.result=x.result;s.reason=x.reason}
-    review={x,n};active=s;wire=null;focus=s.log.at(-1)?.p;position();render();
+    const last=s.log.at(-1);
+    if(n===x.log.length&&x.clock){for(const k of ['bank','used','step','seat'])if(x.clock[k]!=null)s.clock[k]=x.clock[k]}
+    else if(last?.bank&&last.used){s.clock.bank=last.bank;s.clock.used=last.used}
+    else for(const a of s.log){
+      const dt=Number(a.elapsed)||0;s.clock.used[a.seat]+=dt;
+      if(s.clock.t.total)s.clock.bank[a.seat]+=Number(!!a.earned)*s.clock.t.inc*1000-dt;
+    }
+    s.clock.running=false;
+    review={x,n,external};active=s;choice=[];plan={};focus=last?.p??last?.ps?.at(-1);position();render();
   }
   function position(){
     const s=active,b=s.board(0);
@@ -33137,34 +33462,34 @@ const RuleDesk=(()=>{
     plane=focus==null?Math.floor((b.nz-1)/2):R.xyz(b,focus%s.volume)[2];
     world=focus==null?0:Math.floor(focus/s.volume);
   }
-  function start(s,channel=null,key=String(Date.now())){
-    clearTimeout(aiJob);recordKey=key;wire=channel;active=s;choice=[];plan={};review=null;
-    if(!wire&&!s.clock.running)s.clock.begin(s.actor,s.factor(),Date.now());
-    focus=s.log.at(-1)?.p;position();refresh();
+  function start(s,key=String(Date.now())){
+    clearTimeout(aiJob);recordKey=key;active=s;choice=[];plan={};review=null;
+    if(!s.clock.running)s.clock.begin(s.actor,s.factor(),Date.now());
+    focus=s.log.at(-1)?.p??s.log.at(-1)?.ps?.at(-1);position();refresh();
   }
   function refresh(){
     const s=active;choice=[];plan={};clearTimeout(aiJob);
-    if(s.count>=300&&!s.reminded&&s.result===null){s.reminded=true;Game.toast(remind(),true)}
-    render();save();
-    if(!wire&&s.result===null&&s.c.cpu===s.actor)aiJob=setTimeout(guard(()=>{
+    render();if(s.count>=300&&!s.reminded&&s.result===null){s.reminded=true;Game.toast(remind(),true)}
+    save();
+    if(s.result===null&&s.c.cpu===s.actor)aiJob=setTimeout(guard(()=>{
       if(s!==active||s.result!==null)return;
       const a=R.ai(s,s.c.level||0);if(!a)throw Error('AI');
       submit(a);
     }),240);
   }
   function leave(){
-    if(wire){if(active.result===null&&!confirm(copyText('退出本局将判负，确认退出？','Leaving forfeits this game. Continue?')))return;wire.exit();return}
-    if(!review)save();
-    const back=review;active=review=null;clearTimeout(aiJob);dlg.close();if(back)records();
+
+    if(!review){tick();active.clock.stop(Date.now());save()}
+    const back=review;active=review=null;clearTimeout(aiJob);dlg.close();if(back&&!back.external)records();
   }
   function submit(a){
-    if(wire)return wire.move(a);
+
     const s=active;s.act(a,s.actor);
     focus=a.p??a.ps?.at(-1)??focus;position();refresh();
   }
   function localStart(){
     const c=config(),pr=current(c);
-    if(pr.spec.type==='original'&&(!pr.time||!pr.time.total&&!pr.time.step&&!c.step))return false;
+    if(pr.spec.type==='original'&&!pr.time)return false;
     try{
       c.spec=R.normalize(c,pr.spec);c.time=pr.time||{step:c.step,total:0,inc:0};c.starter=1;
       start(new R.Match(c));
@@ -33172,11 +33497,11 @@ const RuleDesk=(()=>{
     return true;
   }
   Game.globalStart=localStart;
-  function now(){return Date.now()+(wire?.offset||0)}
+  function now(){return Date.now()}
   function tick(){
-    const s=active;if(!s||review||!dlg.open||!get('Clock1'))return;
+    const s=active;if(!s||!dlg.open||!get('Clock1'))return;
     const c=s.clock,dt=now();
-    if(s.result===null&&!wire&&c.running&&c.remaining(dt)<=0){c.stop(dt+c.remaining(dt));s.end(s.actor,'timeout');refresh();return}
+    if(!review&&s.result===null&&c.running&&c.remaining(dt)<=0){c.stop(dt+c.remaining(dt));s.end(s.actor,'timeout');refresh();return}
     const time=n=>{const a=Math.max(0,Math.ceil(n/1000));return Math.floor(a/60)+':'+String(a%60).padStart(2,'0')};
     for(const n of [1,2]){
       const elapsed=c.seat===n?c.elapsed(dt):0;
@@ -33185,11 +33510,14 @@ const RuleDesk=(()=>{
     }
   }
   setInterval(tick,200);
-  function resign(){
-    const s=active,seat=wire?wire.seat:s.c.cpu?3-s.c.cpu:s.actor;
-    if(!confirm(player(seat)+' · '+quit()+'？ '+copyText('确认后立即判负。','You lose immediately.')))return;
-    if(wire)return wire.send('resign');
+  async function resign(){
+    const s=active,seat=s.c.cpu?3-s.c.cpu:s.actor;
     tick();if(s.result!==null)return;
+    {clearTimeout(aiJob);s.clock.stop(Date.now())}
+    const ok=await ask(player(seat)+' · '+quit()+'？ '+copyText('确认后立即判负。','You lose immediately.'));
+    if(s!==active)return;
+
+    if(!ok){s.clock.resume(Date.now());refresh();return}
     s.clock.stop(Date.now());s.end(seat,'resign');refresh();
   }
   const msg={
@@ -33200,14 +33528,14 @@ const RuleDesk=(()=>{
     pick6:['先选保留点，再落第六手','Pick stone 5 then play stone 6'],play:['请选择落点','Select a point'],
     choose:['为对手选择镜影，随后仍由你行动','Choose a mirror, then move'],swap:['交换执棋权？','Swap sides?'],
     overline:['长连禁手','Overline'],double3:['双重活威胁禁手','Double three'],double4:['双重直接威胁禁手','Double four'],
-    repeat:['三次重复','Repetition'],timeout:['超时','Time out'],resign:['投降','Resigned']
+    exit:['对手退出','Opponent left'],repeat:['三次重复','Repetition'],timeout:['超时','Time out'],resign:['投降','Resigned']
   };
   function message(k){return Object.hasOwn(msg,k)?copyText(...msg[k]):''}
   function render(){
     const s=active,g=s.g,b=s.board(0),result=s.result,end=result!==null,ph=s.phase;
-    const mine=!review&&!end&&(wire?wire.seat===s.actor&&!wire.pending:s.c.cpu!==s.actor);
+    const mine=!review&&!end&&(s.c.cpu!==s.actor);
     const stage=g.opening==='swap'?'swap':g.offer?'choose':ph;
-    const title=end?(result?player(result)+copyText(' 获胜',' wins'):copyText('和棋','Draw'))+' '+message(s.reason):player(s.actor)+' · '+sides(s.color)+' '+(wire&&!mine?copyText('等待','Waiting'):!wire&&!mine&&!review?'AI…':message(stage));
+    const title=end?(result?player(result)+copyText(' 获胜',' wins'):copyText('和棋','Draw'))+' '+message(s.reason):player(s.actor)+' · '+sides(s.color)+' '+(!mine&&!review?'AI…':message(stage));
     let controls='',loc='';
     if(s.high)loc+=select('World',[0,1,2].map(w=>[w,'ABC'[w]+(g.boards[w].status==null?'':g.boards[w].status?' ✓'+sides(g.boards[w].status):' =')]),world);
     if(b.nz>1)loc+=btn('Prev','−')+select('Layer',Array.from({length:b.nz},(_,i)=>[i,'Z '+(i+1)+' · '+s.board(world*s.volume).cells.subarray(i*b.nx*b.ny,(i+1)*b.nx*b.ny).filter(Boolean).length]),plane)+btn('Next','+');
@@ -33225,7 +33553,7 @@ const RuleDesk=(()=>{
         if(['play','pick6'].includes(ph)&&!g.offer){
           if(s.dim===4)controls+=select('Mode',[[0,copyText('正常','Normal')],[1,copyText('缓','Slow')],[2,copyText('催','Fast')]],plan.mode||0);
           if(s.high&&choice.length&&choice[0]!=null){
-            const ref=choice.at(-1),gates=g.gateChoices([ref]);
+            const ref=plan.backup??(plan.cloud?choice[0]:choice.at(-1)),gates=plan.special==='Cloud'?[]:g.gateChoices([ref]);
             if(gates.length)controls+=select('Gate',gates.map(x=>[x.gate??-1,x.gate===null?copyText('实子','Solid'):copyText('界门 ','Gate ')+'ABC'[x.gate]]),plan.gate??gates[0].gate??-1);
           }
           if(ph==='play'){
@@ -33233,8 +33561,8 @@ const RuleDesk=(()=>{
             if(g.canRotate||s.high&&g.resources[s.color].rotation)controls+=btn('Rotate',copyText('转层','Rotate'));
             if(s.high&&!g.strategy&&s.dim>=6){
               const r=g.resources[s.color];
-              if(r.cloud)controls+=btn('Cloud',copyText('云子','Cloud')+' ×'+r.cloud);
-              for(const k of ['observe','anchor','drift'])if(g.clouds.length&&r[k])controls+=btn(k,copyText(({observe:'观测',anchor:'锚定',drift:'漂移'})[k],k));
+              if(r.cloud&&g.clouds.filter(t=>t.color===s.color).length<2)controls+=btn('Cloud',copyText('云子','Cloud')+' ×'+r.cloud);
+              for(const k of ['observe','anchor','drift'])if(r[k]&&targets(k).length)controls+=btn(k,copyText(({observe:'观测',anchor:'锚定',drift:'漂移'})[k],k));
             }
           }
         }
@@ -33250,7 +33578,7 @@ const RuleDesk=(()=>{
       '<div class="bar">'+loc+'</div><div class="bar">'+controls+'</div><p class="err" role="alert" id="gdError">'+message(hint)+'</p>'+
       (s.count===300&&!end?'<p class="note">'+remind()+'</p>':'')+'<div id="gdExtra"></div><div class="bar">'+(review?btn('Before','‹')+review.n+' / '+review.x.log.length+btn('After','›'):
         end?btn('Again',copyText('再来一局','Again'),'major'):btn('Undo',copyText('悔棋','Undo'))+btn('Resign',quit(),'danger'))+
-      btn('Export',copyText('导出棋谱','Export'))+btn('Leave',copyText('返回','Back'))+'</div>'+(b.nz>1?'<canvas id="gdOrbit" width="620" height="386" style="width:100%;border-radius:12px;background:#edf0e5;cursor:grab"></canvas><p class="meter">'+copyText('拖动查看立体全盘 · 绿色为当前层','Drag to rotate · Green = active slice')+'</p>':'')+'<details><summary>'+label()+'</summary><p>'+explain(s.c,s.spec)+'</p></details></aside></div>',true,()=>{if(choice.length){choice=[];render()}else leave()});
+      btn('Export',copyText('导出棋谱','Export'))+btn('Leave',copyText('返回','Back'))+'</div>'+(b.nz>1?'<canvas id="gdOrbit" width="620" height="386" style="width:100%;border-radius:12px;background:#edf0e5;cursor:grab"></canvas><p class="meter">'+copyText('拖动查看立体全盘 · 绿色为当前层','Drag to rotate · Green = active slice')+'</p>':'')+'<details><summary>'+label()+'</summary><p>'+explain(s.c,s.spec)+'</p></details></aside></div>',true,()=>{if(choice.length||plan.special||plan.backup!=null){choice=[];plan={};render()}else leave()});
     tick();draw();
     on('World',()=>{world=num('World');render()},'change');on('Layer',()=>{plane=num('Layer');draw()},'change');
     for(const [id,n] of [['Prev',-1],['Next',1]])on(id,()=>{plane=(plane+n+b.nz)%b.nz;get('Layer').value=plane;draw()});
@@ -33261,7 +33589,9 @@ const RuleDesk=(()=>{
     on('Ten',guard(()=>submit({kind:'ten'})));
     on('Clear',()=>{choice=[];plan={};render()});
     on('N',()=>plan.n=num('N'),'input');on('Mode',()=>plan.mode=num('Mode'),'change');
+    on('Gate',()=>plan.gate=num('Gate'),'change');
     on('Submit',guard(()=>{
+      if(plan.special)return get('Act')?.click();
       if(hint&&!confirm(message(hint)+' · '+copyText('仍要落子？','Play anyway?')))return;
       if(plan.add||ph==='set3'||ph==='offer')return submit({kind:plan.add?'add':ph,ps:choice.slice(),n:plan.n||2});
       if(q==null)throw Error(copyText('请先选择落点','Select a point'));
@@ -33269,20 +33599,30 @@ const RuleDesk=(()=>{
       if(get('Gate'))a.gate=num('Gate')===-1?null:num('Gate');
       if(ph==='pick6'){if(choice.length!==2)throw Error(message(ph));a.pick=choice[0]}
       if(s.high&&!g.strategy&&g.shadows().has(q)){
-        if(plan.backup==null){plan.backup=q;choice=[];render();error(copyText('请再选备用实子','Choose a backup point'));return}
+        if(plan.backup==null){plan.gate=a.gate??-1;plan.backup=q;choice=[];render();error(copyText('请再选备用实子','Choose a backup point'));return}
       }
-      if(plan.backup!=null){a.backup=q;a.p=plan.backup;delete a.gate}
+      if(plan.backup!=null){
+        a.backup=q;a.p=plan.backup;
+        if(q===a.p||!g.empty(q)||g.shadows().has(q)||!g.gateChoices([q]).length){
+          plan={};choice=[];render();throw Error(copyText('请再选备用实子','Choose a backup point'));
+        }
+        plan={};choice=[];
+      }
       submit(a);
     }));
-    for(const name of ['Lines','Rotate','Cloud','observe','drift','anchor'])on(name,()=>special(name));
+    for(const name of ['Lines','Rotate','Cloud','observe','drift','anchor'])on(name,()=>{
+      if(plan.special!==name){choice=[];plan={special:name,cloud:['Cloud','observe'].includes(name)}}
+      render();
+    });
+    if(plan.special)special(plan.special);
     on('Leave',leave);on('Resign',resign);
     on('Undo',guard(()=>{
-      if(wire)return wire.send('undo');
+
       let n=1;while(s.c.cpu&&n<s.log.length&&s.log.at(-n).seat===s.c.cpu)n++;
       active=s.rewind(n);refresh();
     }));
     on('Again',guard(()=>{
-      if(wire)return wire.send('again');
+
       const c=structuredClone(s.c);c.starter=3-c.starter;
       if(s.high)c.variant.seed=Date.now()>>>0;
       if(s.dim===2){c.variant.holes.seed=Date.now()>>>0;c.variant.holes.layout=null}
@@ -33293,7 +33633,11 @@ const RuleDesk=(()=>{
       a.download='GomokuCube-'+Date.now()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);
     });
     on('Before',()=>revisit(review.x,Math.max(0,review.n-1)));on('After',()=>revisit(review.x,Math.min(review.x.log.length,review.n+1)));
-    wire?.extra();
+
+  }
+  function targets(kind){
+    const {g,color}=active;
+    return g.clouds.filter(c=>kind==='observe'||c.color===color&&(kind==='anchor'?!!c.pair:kind==='drift'));
   }
   function special(kind){
     const s=active,g=s.g,b=s.board(0),x=get('Extra'),range=n=>Array.from({length:n},(_,i)=>[i,i+1]);
@@ -33301,18 +33645,28 @@ const RuleDesk=(()=>{
     if(kind==='Lines')html=select('Axis',[['row',copyText('行','Row')],['col',copyText('列','Column')]],'row')+number('I',1,1,b.ny)+number('J',2,1,b.ny);
     else if(kind==='Rotate')html=select('Axis',[[0,'X'],[1,'Y'],[2,'Z']],2)+number('I',plane+1,1,b.nx)+select('Turns',[[1,'90°'],[2,'180°'],[3,'270°']],1);
     else if(kind==='Cloud'){
-      if(choice.length!==2){plan.cloud=true;choice=[];render();error(copyText('请选两个云子位置，再点云子','Select two points and press Cloud again'));return}
+      if(choice.length!==2){get('Submit').disabled=true;x.textContent=copyText('请选择两个云子位置','Select two cloud points')+' '+choice.length+'/2';return}
       const gates=g.gateChoices(choice,true);if(!gates.length)return error(copyText('无可用界门','No gate'));
-      html=select('Target',gates.map(x=>[x.gate??-1,'ABC'[x.gate]||'–']),gates[0].gate??-1)+select('Weight',[[1,'25%'],[2,'50%'],[3,'75%']],2)+
-        select('Link',[[-1,'–'],...g.clouds.map(x=>[x.id,'#'+x.id])],-1)+select('LinkMode',[['same','＝'],['opposite','≠']],'same');
-    }else html=select('Target',g.clouds.map(c=>[c.id,'#'+c.id+' '+sides(c.color)]),g.clouds[0].id)+select('I',range(kind==='drift'?6:2),0);
+      const r=g.resources[s.color],links=g.clouds.filter(t=>!t.pair&&r.link&&(t.color===s.color||r.rival));
+      html=select('Target',gates.map(x=>[x.gate??-1,'ABC'[x.gate]||'–']),gates[0].gate??-1)+
+        (r.bias?select('Weight',[[1,'25%'],[2,'50%'],[3,'75%']],2):'')+
+        (links.length?select('Link',[[-1,'–'],...links.map(x=>[x.id,'#'+x.id])],-1)+select('LinkMode',[['same','＝'],['opposite','≠']],'same'):'');
+    }else{
+      const list=targets(kind);
+      if(!list.length)return;
+      html=select('Target',list.map(c=>[c.id,'#'+c.id+' '+sides(c.color)]),plan.target??list[0].id);
+      if(kind==='observe')html+=copyText('依次选主、备用落点，再点观测','Choose main and backup')+' '+choice.length+'/2';
+      else html+=select('I',(kind==='drift'?['+X','−X','+Y','−Y','+Z','−Z']:['0','1']).map((label,i)=>[i,label]),0);
+    }
     x.innerHTML='<div class="bar">'+html+btn('Act',copyText('执行','Play'),'major')+'</div>';
+    on('Target',()=>plan.target=num('Target'),'change');
+    if(kind==='observe'&&choice.length!==2)get('Act').disabled=get('Submit').disabled=true;
     on('Axis',()=>{if(kind==='Lines')get('I').max=get('J').max=val('Axis')==='row'?b.ny:b.nx},'change');
     on('Act',guard(()=>{
       if(kind==='Lines')return submit({kind:'lines',axis:val('Axis'),i:num('I')-1,j:num('J')-1});
       if(kind==='Rotate')return submit({kind:s.high?'rotation':'rotate',w:world,axis:num('Axis'),layer:num('I')-1,turns:num('Turns')});
-      if(kind==='Cloud')return submit({kind:'cloud',p:choice[0],second:choice[1],gate:num('Target')===-1?null:num('Target'),weight:num('Weight'),link:num('Link')===-1?null:num('Link'),mode:val('LinkMode')});
-      if(kind==='observe'&&choice.length!==2){plan.cloud=true;choice=[];render();error(copyText('依次选主、备用落点，再点观测','Pick main and backup, then observe'));return}
+      if(kind==='Cloud')return submit({kind:'cloud',p:choice[0],second:choice[1],gate:num('Target')===-1?null:num('Target'),weight:num('Weight')||2,link:!get('Link')||num('Link')===-1?null:num('Link'),mode:val('LinkMode')||'same'});
+      if(kind==='observe')return submit({kind,target:num('Target'),p:choice[0],backup:choice[1],gate:num('Gate')===-1?null:num('Gate')});
       submit({kind,target:num('Target'),p:choice[0],backup:choice[1],direction:num('I'),outcome:num('I'),w:world});
     }));
   }
@@ -33388,8 +33742,10 @@ const RuleDesk=(()=>{
       const p=offset+y*w+x,i=p%s.volume,stone=s.cell(p),a=choice.indexOf(p),n=s.points.indexOf(p);
       const hole=s.high?g.boards[world].holes.has(i):g.hole?.[i];
       if(hole){dot(x,y,.37,'#624c41','#c69f77');dot(x,y,.23,'#180f18');continue}
+      if(g.base?.[i]&&g.baseOwner[i]===2)dot(x,y,.46,null,'#544739',.13);
       if(g.base?.[i])dot(x,y,.46,null,g.baseOwner[i]===1?'#323b36':'#fffcf0',.07);
-      if(g.top?.[i]===3)dot(x,y,.37,'#918675','#d8cfb9');
+      if(g.top?.[i]===3){dot(x,y,.37,'#746859','#d8cfb9');text(Math.ceil(g.remainingOf(x,y)),x,y,'white')}
+      else if(!stone&&g.base?.[i]&&g.floatLifeOf(x,y)>0)text(g.floatLifeOf(x,y),x,y,'#603923');
       if(shadow?.has(p))text('#'+shadow.get(p).cloud.id,x,y,'#265870');
       if(g.echoes?.some(e=>e.ref===p))dot(x,y,.32,null,'#4e917c',.075);
       if(s.result===null&&['pro','tara','move4','set3','offer'].includes(s.phase)&&s.allowed(p,s.open.length+(s.phase==='set3'?choice.length:0),s.open.concat(choice)))dot(x,y,.07,'#2a725d');
@@ -33398,7 +33754,7 @@ const RuleDesk=(()=>{
         grad.addColorStop(0,white?'#fff':'#626363');grad.addColorStop(1,white?'#ccc8b8':'#080e11');
         dot(x,y,.415,grad,winning.has(p)||g.boards?.[world].line?.includes(p)?'#d18b08':stone>3?'#546eca':'#453423',winning.has(p)||stone>3?.09:.025);
         if(g.variant?.age?.on)text(Math.ceil(g.remainingOf(x,y)),x,y,white?'#403525':'#f5edcf');
-        else if(focus===p)dot(x,y,.095,'#c55832');
+        else if(focus===p||review&&s.log.at(-1)?.ps?.includes(p))dot(x,y,.095,'#c55832');
       }
       if(n>=0||g.offer?.refs.includes(p)){dot(x,y,.37,'#145749');text(n<0?'◇':String.fromCharCode(65+n),x,y,'white',.44)}
       if(a>=0){dot(x,y,.43,'#b54529b0','#fff6de');text(a+1,x,y,'white',.42)}
@@ -33422,7 +33778,7 @@ const RuleDesk=(()=>{
       choice.push(i);
     }else choice=[i];
     const double=s.high?Game.globalHighConfig()?.confirm:Game.confirmMove;
-    const simple=ph==='play'&&!plan.cloud&&!s.high&&!(s.spec.hint&&s.color===s.first&&s.vacant(i)&&s.probe(i).foul);
+    const simple=ph==='play'&&!plan.special&&!plan.cloud&&!s.high&&!(s.spec.hint&&s.color===s.first&&s.vacant(i)&&s.probe(i).foul);
     if(simple&&!double&&choice.length&&window.matchMedia('(pointer:fine)').matches){
       try{submit({kind:'place',p:i,mode:plan.mode||0})}catch(e){choice=[];error(e)}
       return;
@@ -33452,7 +33808,7 @@ const RuleDesk=(()=>{
     const note=el(high?'highRuleSummary':c.dim===2?'twoDRuleNote':'ruleNote');
     let desc=null;
     if(s.type!=='original'){
-      try{desc=explain(c,R.normalize(c,s))}catch(e){desc=e.message}
+      try{desc=explain(c,R.normalize(c,s))}catch(e){desc=localMessage(e.message)}
     }
     replaceDisplay(note,desc);
     for(const id of ['Entry','High'])if(get(id)){
@@ -33464,14 +33820,24 @@ const RuleDesk=(()=>{
     const button=document.createElement('button');button.type='button';button.id='gd'+id;button.className='gdbtn rule-control';button.textContent=label();
     button.onclick=guard(()=>edit());el(anchor)?.before(button);
     el(anchor)?.addEventListener('click',e=>{
+      const pr=current(config());
+      if(pr.spec.type==='original'&&!pr.time)return;
       e.stopImmediatePropagation();edit();get('Total')?.focus();
     },true);
   }
   const yieldBtn=document.createElement('button');yieldBtn.id='gdYield';yieldBtn.className='mini';yieldBtn.style.display='none';
   el('undoBtn')?.after(yieldBtn);
-  yieldBtn.onclick=()=>{
+  yieldBtn.onclick=async()=>{
     const s=Game.session,loser=Game.aiMode?Game.aiMyColor:s.currentPlayer;
-    if(s.status!=='Playing'||!confirm(sides(loser)+' · '+quit()+'？'))return;
+    if(!s||s.status!=='Playing')return;
+    const at=Date.now(),left=Game.clockDeadline?Game.clockDeadline-at:undefined;
+    if(left!=null&&left<=0)return;
+    Game.resignPausedAt=at;Game.cancelAiTimer();Game.clearLocalLimitClock();
+    const ok=await ask(sides(loser)+' · '+quit()+'？');
+    Game.resignPausedAt=0;
+    if(s!==Game.session||s.status!=='Playing')return;
+    if(Game.recStart)Game.recStart+=Date.now()-at;
+    if(!ok){Game.armLocalLimitClock(left);Game.maybeScheduleAi();return}
     Game.cancelAiTimer();Game.dropRotPreview();Game.clearLocalLimitClock();s.concede(loser);
     Game.onBoardChanged(false);Game.syncWinBanner();Game.updateClockHud(true);
   };
@@ -33479,13 +33845,37 @@ const RuleDesk=(()=>{
   setInterval(()=>{
     if(Game.setupOpen){sync();yieldBtn.style.display='none';return}
     const g=Game.session;
-    yieldBtn.textContent=quit();yieldBtn.style.display=g?.status==='Playing'&&!Game.tutActive&&!Game.replayViewing&&!Game.isOnlineGame?'':'none';
-    if(g?.status==='Playing'&&g.actionCount>=300&&!reminded.has(g)){reminded.add(g);alert(remind())}
+    yieldBtn.textContent=quit();yieldBtn.style.display=g?.status==='Playing'&&!Game.tutActive&&!Game.replayViewing?'':'none';
+    if(g?.status==='Playing'&&g.actionCount>=300&&!reminded.has(g)){reminded.add(g);Game.toast(remind(),true)}
     if(g?.actionCount===0)reminded.delete(g);
   },500);
-  return {edit,config,defaults,current,summary,clockText,card,btn,on,get,guard,copyText,glossary,error,start,refresh,save,remind,quit,dlg,player,
-    active:()=>active,clear:()=>{active=wire=review=null;dlg.close()}};
+  const zoom=document.createElement('button');zoom.type='button';zoom.id='sliceZoom';zoom.className='mini';
+  el('boardWrap').append(zoom);
+  function sliceSize(large){
+    el('panel').classList.toggle('slice-large',large);
+    zoom.setAttribute('aria-pressed',String(large));
+    zoom.textContent=large?'↙':'⛶';
+    zoom.title=zoom.ariaLabel=large?tr('还原切片','Restore slice','元に戻す','복원','Вернуть','Réduire'):tr('放大切片','Enlarge slice','拡大','확대','Увеличить','Agrandir');
+  }
+  sliceSize(false);
+  zoom.onclick=()=>{sliceSize(!el('panel').classList.contains('slice-large'));requestAnimationFrame(()=>Game.resize())};
+  const replay=document.createElement('button');replay.type='button';replay.className='mini';replay.id='gdViewRecord';
+  el('bannerExports').prepend(replay);
+  const exports=Game.syncBannerExports;
+  Game.syncBannerExports=function(){
+    exports.call(this);replay.hidden=this.session?.status!=='Decided'||this.tutActive;
+    replay.textContent=copyText('查看棋谱','Game record');
+    if(!replay.hidden)sliceSize(false);
+  };
+  replay.onclick=()=>{
+    const r=Game.currentRecord();if(!r)return;
+    if(r.m===2){Game.histCache??=Object.create(null);Game.histCache[r.id]=r;Game.openTwoDReplay(r.id)}
+    else Game.openHistory();
+  };
+  return {ask,revisit,edit,config,defaults,current,summary,clockText,card,btn,on,get,guard,copyText,glossary,error,start,refresh,save,remind,quit,dlg,player,
+    active:()=>active,clear:()=>{active=review=null;dlg.close()}};
 })();
+
 /* V540 ui END */
 </script>
 </body>

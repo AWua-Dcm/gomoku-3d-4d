@@ -1,5 +1,15 @@
 # Gomokucube · Rules
 
+## Rules and clocks · v5.4.1
+
+The base rules below describe Original. Choose one available rule set before play.
+
+- Freestyle allows longer lines. Standard needs the exact target. Caro also rejects a line blocked at both ends.
+- In Renju an exact win takes priority for the first player. Otherwise an overline, double four or double open three loses. The second player may exceed the target. At length three only overlines are restricted.
+- In Swap one player places three stones and the other chooses sides. Swap2 permits adding two stones and handing back the choice. Pro starts at the center and move three must leave the central zone across all worlds.
+- A 7D weave uses three distinct worlds with positive segment lengths such as 2+1+2. Set a total per player, a move limit or both. The earlier limit applies. Increment requires a total.
+- Online quick matches use three proposals, one choice and two confirmations. When only Original is available, go straight to confirmation.
+
 Gomoku (five in a row) played on a solid N×N×N board: **whoever first lines up five stones of one color along a single straight line wins**.
 
 The big difference from flat Gomoku is that there are far more straight lines — **13 directions** in all.
@@ -343,8 +353,8 @@ well. The last level simply waits there once cleared — the row's Setup button 
 
 ## 12. What this game does not do
 
-- **No double-three or double-four restrictions.** In traditional Renju (Gomoku's competitive form) the first player is also
-  barred from "one move making two open threes / two fours" and the like; this game implements the overline loss only. The
+- **Original · No double-three or double-four restrictions.** In traditional Renju (Gomoku's competitive form) the first player is also
+  barred from "one move making two open threes / two fours" and the like; the original rules apply the overline loss only. The
   penalty falls after the move — there is no cell you are forbidden to play.
 - **The computer opponent is not an engine.** Its threat counting uses a sliding window, so **it does
   recognise gapped shapes**, and a double three or four-three **on a single square**; **two separate**
@@ -361,7 +371,7 @@ This mode uses its own flat board. **Black holes (H), floating stones (F), and f
 ### 13.1 Classic 2D
 
 - Width and height each range from 10–30, default 15×15. Stones sit on **grid intersections**. Connect 5 in any of the 4 directions: horizontal, vertical, or either diagonal.
-- The first player always needs exactly 5; a line of 6 or more loses. The second player wins with 5 or more. If one move makes both five and an overline, the overline loss takes precedence. This restriction cannot be disabled in any 2D variant or combination.
+- **Original** · The first player always needs exactly 5; a line of 6 or more loses. The second player wins with 5 or more. If one move makes both five and an overline, the overline loss takes precedence.
 - With no playable intersection and no winner, the game is drawn. Empty points and gray stones break lines; stones never slide together or compress across a gap.
 
 ### 13.2 Black holes (H)
